@@ -11,7 +11,7 @@ android {
     compileSdk = 37
 
     androidResources {
-        localeFilters += setOf("en")
+        localeFilters += setOf("en", "zh")
     }
 
     defaultConfig {

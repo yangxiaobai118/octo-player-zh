@@ -50,7 +50,7 @@ class DesktopI18nTest {
         val here = SettingsHere(DesktopOs.Windows, tray = true, notifications = true, discord = true, engine = true, family = true)
 
         for (query in listOf("язык", "русский", "language", "russian")) {
-            assertFalse("no language choice is offered, so $query finds no Language row", searchDesktopSettings(query, here).any { it.entry.row == "language.language" })
+            assertTrue("a language choice is offered, so $query finds the Language row", searchDesktopSettings(query, here).any { it.entry.row == "language.language" })
         }
         assertTrue("finds sound by Russian query", searchDesktopSettings("звук", here).any { it.entry.page == SettingsKey.Sound })
         assertTrue("finds appearance by Russian query", searchDesktopSettings("оформление", here).any { it.entry.page == SettingsKey.Look })
@@ -59,6 +59,15 @@ class DesktopI18nTest {
         assertTrue("finds crossfade by English keyword", searchDesktopSettings("crossfade", here).any { it.entry.page == SettingsKey.Playback })
         assertTrue("finds lrclib by English keyword", searchDesktopSettings("lrclib", here).any { it.entry.page == SettingsKey.Lyrics })
         assertTrue("finds codec by English keyword", searchDesktopSettings("opus", here).isNotEmpty())
+    }
+
+    @Test
+    fun chineseSettingsSearchFindsTheLanguageRow() {
+        OctoStrings.setLocale(OctoLocale.Zh)
+        val here = SettingsHere(DesktopOs.Windows, tray = true, notifications = true, discord = true, engine = true, family = true)
+
+        assertTrue("finds the Language row by Chinese query", searchDesktopSettings("语言", here).any { it.entry.row == "language.language" })
+        assertTrue("finds sound by Chinese query", searchDesktopSettings("声音", here).any { it.entry.page == SettingsKey.Sound })
     }
 
     @Test

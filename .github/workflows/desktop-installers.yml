@@ -30,6 +30,10 @@ on:
         description: Build the signed and notarized Mac DMG too (Apple silicon; needs the five MACOS_* secrets)
         type: boolean
         default: false
+      desktop_version:
+        description: Version to build when run by hand (empty means 1.0.<commit count>)
+        type: string
+        default: ''
   push:
     tags: ["desktop-v*"]
 
@@ -57,6 +61,13 @@ jobs:
             version="${GITHUB_REF_NAME#desktop-v}"
             if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
               echo "::error::$GITHUB_REF_NAME must look like desktop-v1.2.0 or desktop-v1.3.0-beta.1."
+              exit 1
+            fi
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          elif [[ -n "${{ inputs.desktop_version }}" ]]; then
+            version="${{ inputs.desktop_version }}"
+            if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+              echo "::error::desktop_version must look like 1.18.0 or 1.18.0-zh."
               exit 1
             fi
             echo "version=$version" >> "$GITHUB_OUTPUT"

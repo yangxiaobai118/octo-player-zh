@@ -83,6 +83,7 @@ class OctoCatalog internal constructor(
         AppLanguage.System -> systemOptionLabel(resolvedSystemLocale)
         AppLanguage.En -> OctoLocale.En.nativeName
         AppLanguage.Ru -> OctoLocale.Ru.nativeName
+        AppLanguage.Zh -> OctoLocale.Zh.nativeName
     }
 
     // Single-pass token scanner so parameter values containing "{other}" never re-expand.

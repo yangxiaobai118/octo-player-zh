@@ -152,12 +152,12 @@ class LanguageStoreTest {
     }
 
     @Test
-    fun onlyEnglishIsBuiltAndOfferedToAndroid() {
-        assertEquals(setOf(OctoLocale.En), OFFERED_LOCALES)
+    fun englishAndChineseAreBuiltAndOfferedToAndroid() {
+        assertEquals(setOf(OctoLocale.En, OctoLocale.Zh), OFFERED_LOCALES)
         val config = File("src/main/res/xml/locales_config.xml").readText()
-        assertEquals(listOf("en"), Regex("""android:name="([^"]+)"""").findAll(config).map { it.groupValues[1] }.toList())
+        assertEquals(listOf("en", "zh"), Regex("""android:name="([^"]+)"""").findAll(config).map { it.groupValues[1] }.toList())
         val build = File("build.gradle.kts").readText()
-        assertTrue("the build keeps only English resources", build.contains("""localeFilters += setOf("en")"""))
+        assertTrue("the build keeps English and Chinese resources", build.contains("""localeFilters += setOf("en", "zh")"""))
     }
 
     @Test

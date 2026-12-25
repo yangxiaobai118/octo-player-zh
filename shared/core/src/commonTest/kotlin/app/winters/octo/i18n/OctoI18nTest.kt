@@ -165,13 +165,22 @@ class OctoI18nTest {
     }
 
     @Test
-    fun aStoredOrSystemRussianShowsEnglishWhileOnlyEnglishIsOffered() {
-        assertEquals(setOf(OctoLocale.En), OFFERED_LOCALES)
-        assertFalse(LANGUAGE_CHOICE_OFFERED)
+    fun russianStaysEnglishWhileEnglishAndChineseAreOffered() {
+        assertEquals(setOf(OctoLocale.En, OctoLocale.Zh), OFFERED_LOCALES)
+        assertTrue(LANGUAGE_CHOICE_OFFERED)
         assertEquals(OctoLocale.En, AppLanguage.Ru.resolve("en-US"))
         assertEquals(OctoLocale.En, AppLanguage.System.resolve("ru-RU"))
         assertEquals(OctoLocale.En, OctoStrings.setLanguage(AppLanguage.Ru, "ru-RU"))
         assertEquals("Home", OctoStrings.t("nav.home"))
+
+        for (tag in listOf("zh", "zh-CN", "zh_CN", "zh-Hans", "ZH-tw")) {
+            assertEquals(tag, OctoLocale.Zh, OctoLocale.resolve(tag))
+        }
+        assertEquals(OctoLocale.Zh, AppLanguage.Zh.resolve("en-US"))
+        assertEquals(OctoLocale.Zh, AppLanguage.System.resolve("zh-CN"))
+        assertEquals(OctoLocale.Zh, OctoStrings.setLanguage(AppLanguage.Zh, "en-US"))
+        assertEquals("首页", OctoStrings.t("nav.home"))
+        OctoStrings.setLanguage(AppLanguage.En)
 
         val both = OctoLocale.entries.toSet()
         assertEquals(OctoLocale.Ru, AppLanguage.Ru.resolve("en-US", offered = both))
