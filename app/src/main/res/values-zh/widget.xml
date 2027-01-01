@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_now_playing_description">正在播放的歌曲，带播放、暂停和切换曲目的按钮。</string>
+    <string name="widget_quick_play_label">快捷播放</string>
+    <string name="widget_quick_play_description">我喜欢的音乐、最新专辑、专辑混播或上次的播放队列，点一下就开始。</string>
+    <string name="widget_nothing_playing">未在播放</string>
+    <string name="widget_open_player">打开播放器</string>
+    <string name="widget_play">播放</string>
+    <string name="widget_pause">暂停</string>
+    <string name="widget_previous">上一首</string>
+    <string name="widget_next">下一首</string>
+    <string name="widget_quick_liked">我喜欢的音乐</string>
+    <string name="widget_quick_recent">最近添加</string>
+    <string name="widget_quick_mix">专辑混播</string>
+    <string name="widget_quick_resume">继续播放</string>
+</resources>

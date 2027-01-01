@@ -67,6 +67,7 @@ import app.winters.octo.discovery.LIBRARY_ONLY_SETTING
 import app.winters.octo.i18n.AppLanguage
 import app.winters.octo.i18n.LANGUAGE_CHOICE_OFFERED
 import app.winters.octo.i18n.LocalOctoStrings
+import app.winters.octo.i18n.OFFERED_LANGUAGES
 import app.winters.octo.i18n.OctoLocale
 import app.winters.octo.i18n.OctoStrings
 import app.winters.octo.server.serverOffers
@@ -213,7 +214,7 @@ private fun AppearanceCards(app: AppState, settings: AppSettings) {
             ChoiceRow(
                 strings["lang.row_title"],
                 strings["lang.helper"],
-                AppLanguage.entries,
+                OFFERED_LANGUAGES,
                 selectedLanguage,
                 { strings.choiceLabel(it, systemLocale) },
                 stable = "Language",

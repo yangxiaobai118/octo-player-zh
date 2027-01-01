@@ -88,6 +88,16 @@ The desktop app carries its own Java 25 runtime, so nothing else needs installin
 
 A sideloaded iPhone copy stops opening when its signing ends (every 7 days with a free Apple ID). Refresh it in AltStore or SideStore before then; Settings > About shows the date. A free Apple ID can register 10 App IDs a week and Octo uses 3 of them. If you run out, choose **Remove App Extensions** when AltStore asks: Octo then uses 1, without its widgets and its entry in the share sheet.
 
+## 简体中文汉化（本仓库）
+
+本仓库在上游基础上做了简体中文汉化，Android、iPhone、Windows、macOS、Linux 五个客户端共用同一份语言包：
+
+- **语言包**：`fixtures/i18n/zh.json`（2163 条字符串 + 75 组复数）。改完运行 `python scripts/sync-i18n.py` 同步到 `shared/core/src/commonMain/resources/.../i18n/` 和 `ios/Sources/OctoWords/Locales/`；`python scripts/sync-i18n.py --check` 会检查键集合、占位符与禁用标点，`python scripts/i18n_guard.py` 守着代码里没进语言包的英文。
+- **术语依据**：[docs/i18n/GLOSSARY_zh-CN.md](docs/i18n/GLOSSARY_zh-CN.md)（曲库、歌单、艺人、电台、播放队列、多端接力、家庭成员等统一叫法）。
+- **语言选择**：English / 简体中文，默认跟随系统（系统语言 `zh*` 即简体中文）。iOS 的 `CFBundleLocalizations` 已含 `zh`；Android 的 `locales_config.xml` 与 `localeFilters` 只保留 `en`、`zh`，桌面小部件、快捷方式的系统级文案在 `app/src/main/res/values-zh/`。
+- **一键出全部包**：Actions → **zh-all-packages** → Run workflow（也可推送 `zh-v*` 标签）。一次构建 Android debug/release APK、Windows MSI + portable zip、Linux deb / rpm / AppImage / pacman / Flatpak / portable zip 以及 native Wayland 便携包、macOS DMG；勾选 `ios` 时再在 `xcode-27` runner 上出未签名 IPA。所有产物都在该次 run 的 Artifacts 里。
+- **签名**：Android release APK 在仓库有 `OCTO_ANDROID_KEYSTORE_BASE64` 等四个 secrets 时自动签名，没有就留未签名（debug APK 照常可装）；macOS DMG 在有五个 `MACOS_*` secrets 时签名，没有时只出未签名测试版且要求版本号留空。
+
 ## Build from source
 
 You need JDK 25 (the desktop app runs on it; the shared code and the Android app are built with it but keep Java 17 classes, which Android needs). The Android app also needs the Android SDK (platform 37). The desktop app plays through its own audio engine, written in Rust, so it needs Rust 1.88 or newer and:

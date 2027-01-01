@@ -158,21 +158,36 @@ struct OctoI18nTests {
         for tag in ["ru", "ru-RU", "ru_RU", "ru-KZ", "RU-by"] {
             #expect(OctoLocale.resolve(tag) == .ru, "\(tag)")
         }
+        for tag in ["zh", "zh-CN", "zh_CN", "zh-Hans", "ZH-tw"] {
+            #expect(OctoLocale.resolve(tag) == .zh, "\(tag)")
+        }
         for tag in [nil, "", "en", "en-US", "de-DE", "fr_FR"] {
             #expect(OctoLocale.resolve(tag) == .en, "\(String(describing: tag))")
         }
     }
 
-    @Test func aStoredOrSystemRussianShowsEnglishWhileOnlyEnglishIsOffered() {
-        #expect(AppLanguage.offeredLocales == [.en])
-        #expect(!AppLanguage.choiceOffered)
+    @Test func englishAndChineseAreOfferedWhileRussianFallsBackToEnglish() {
+        #expect(AppLanguage.offeredLocales == [.en, .zh])
+        #expect(AppLanguage.choiceOffered)
+        #expect(AppLanguage.offered == [.system, .en, .zh])
+        #expect(SettingsIndex.searchable(updaterOn: true, octoServer: true).contains { $0.id == SettingsIndex.language.id })
         #expect(AppLanguage.ru.resolve(systemLanguageTag: "en-US") == .en)
         #expect(AppLanguage.system.resolve(systemLanguageTag: "ru-RU") == .en)
-        #expect(!SettingsIndex.searchable(updaterOn: true, octoServer: true).contains { $0.id == SettingsIndex.language.id })
+        #expect(AppLanguage.zh.resolve(systemLanguageTag: "en-US") == .zh)
+        #expect(AppLanguage.system.resolve(systemLanguageTag: "zh-CN") == .zh)
+        #expect(OctoLocale.zh.nativeName == "简体中文")
 
         let both = Set(OctoLocale.allCases)
         #expect(AppLanguage.ru.resolve(systemLanguageTag: "en-US", offered: both) == .ru)
         #expect(AppLanguage.system.resolve(systemLanguageTag: "ru-RU", offered: both) == .ru)
+    }
+
+    @Test func chineseSettingsIndexIsSearchable() {
+        OctoStrings.$taskLocale.withValue(.zh) {
+            #expect(SettingsIndex.language.title == "语言")
+            #expect(searchSettings("语言").first?.id == "language")
+            #expect(searchSettings("language").contains { $0.id == "language" })
+        }
     }
 
     @Test func settingsIndexSearchesRussianAndEnglishInRussianLocale() {

@@ -40,9 +40,10 @@ struct SiriShortcutsPage: View {
         return AttributedString(parts[0]) + name + AttributedString(parts[1])
     }
 
-    /// The catalog Siri's own language reads from: Russian for a Russian Siri, else English.
+    /// The catalog Siri's own language reads from: the offered language that matches Siri, else English.
     private static func siriLocale() -> OctoLocale {
-        INPreferences.siriLanguageCode().lowercased().hasPrefix("ru") ? .ru : .en
+        let wanted = OctoLocale.resolve(INPreferences.siriLanguageCode())
+        return AppLanguage.offeredLocales.contains(wanted) ? wanted : .en
     }
 
     @MainActor

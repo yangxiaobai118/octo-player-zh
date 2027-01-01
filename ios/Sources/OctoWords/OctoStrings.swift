@@ -81,6 +81,7 @@ public final class OctoCatalog: @unchecked Sendable {
         case .system: systemOptionLabel(resolvedSystemLocale: resolvedSystemLocale)
         case .en: OctoLocale.en.nativeName
         case .ru: OctoLocale.ru.nativeName
+        case .zh: OctoLocale.zh.nativeName
         }
     }
 

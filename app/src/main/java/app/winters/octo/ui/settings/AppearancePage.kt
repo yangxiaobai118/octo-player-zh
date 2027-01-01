@@ -27,9 +27,9 @@ import app.winters.octo.design.LocalLookKit
 import app.winters.octo.design.OctoIcons
 import app.winters.octo.home.DefaultHomeSections
 import app.winters.octo.home.homeSectionsSummary
-import app.winters.octo.i18n.AppLanguage
 import app.winters.octo.i18n.LANGUAGE_CHOICE_OFFERED
 import app.winters.octo.i18n.LocalLanguageStore
+import app.winters.octo.i18n.OFFERED_LANGUAGES
 import app.winters.octo.i18n.LocalOctoStrings
 import app.winters.octo.i18n.OctoStrings
 import app.winters.octo.ui.nav.HomeSectionsRoute
@@ -125,7 +125,7 @@ fun AppearancePage(
         if (languages != null && LANGUAGE_CHOICE_OFFERED) {
             val selectedLanguage by languages.language.collectAsStateWithLifecycle()
             val systemLocale = languages.resolvedSystemLocale
-            val options = AppLanguage.entries
+            val options = OFFERED_LANGUAGES
             SettingsGroup(title = strings["lang.title"], icon = OctoIcons.Globe) {
                 ChoiceRow(
                     SettingsIndex.Language,

@@ -12,6 +12,19 @@ val OFFERED_LOCALES: Set<OctoLocale> = setOf(OctoLocale.En, OctoLocale.Zh)
 /** Whether the apps offer a language choice at all. */
 val LANGUAGE_CHOICE_OFFERED: Boolean get() = OFFERED_LOCALES.size > 1
 
+/**
+ * The entries a language picker shows: System, and each language whose locale is offered. A
+ * language kept only so old backups and stored choices still read stays out of the picker.
+ */
+val OFFERED_LANGUAGES: List<AppLanguage> = AppLanguage.entries.filter { language ->
+    when (language) {
+        AppLanguage.System -> true
+        AppLanguage.En -> OctoLocale.En in OFFERED_LOCALES
+        AppLanguage.Ru -> OctoLocale.Ru in OFFERED_LOCALES
+        AppLanguage.Zh -> OctoLocale.Zh in OFFERED_LOCALES
+    }
+}
+
 // Persisted app language choice. Unknown or corrupted values degrade to System.
 @Serializable
 enum class AppLanguage(val code: String) {

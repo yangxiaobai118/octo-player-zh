@@ -17,7 +17,7 @@ public func formatSize(_ bytes: Int64, locale: OctoLocale? = nil) -> String {
 
 public func formatDay(_ date: Date, locale: OctoLocale? = nil, zone: TimeZone = .current) -> String {
     let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: (locale ?? OctoStrings.shared.currentLocale) == .ru ? "ru_RU" : "en_US")
+    formatter.locale = foundationLocale(locale ?? OctoStrings.shared.currentLocale)
     formatter.dateStyle = .medium
     formatter.timeStyle = .none
     formatter.timeZone = zone
@@ -30,6 +30,15 @@ public func formatClock(_ date: Date, zone: TimeZone = .current) -> String {
     formatter.dateFormat = "HH:mm"
     formatter.timeZone = zone
     return formatter.string(from: date)
+}
+
+/// The Foundation locale a date is written in, for each catalog the app ships.
+private func foundationLocale(_ locale: OctoLocale) -> Locale {
+    switch locale {
+    case .en: Locale(identifier: "en_US")
+    case .ru: Locale(identifier: "ru_RU")
+    case .zh: Locale(identifier: "zh_CN")
+    }
 }
 
 private func decimal(_ value: Double, places: Int, _ locale: OctoLocale) -> String {

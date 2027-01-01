@@ -5,15 +5,29 @@ public enum AppLanguage: String, CaseIterable, Sendable, Equatable, Hashable, Co
     case system = "system"
     case en = "en"
     case ru = "ru"
+    case zh = "zh"
 
     public var code: String { rawValue }
 
     /// The languages the apps show. A language joins only once every screen has it; until then a
     /// stored choice or a phone set to it falls back to English, and no app offers a language choice.
-    public static let offeredLocales: Set<OctoLocale> = [.en]
+    public static let offeredLocales: Set<OctoLocale> = [.en, .zh]
 
     /// Whether the apps offer a language choice at all.
     public static var choiceOffered: Bool { offeredLocales.count > 1 }
+
+    /// The entries a language picker shows: System, and each language whose locale is offered. A
+    /// language kept only so old backups and stored choices still read stays out of the picker.
+    public static var offered: [AppLanguage] {
+        allCases.filter { language in
+            switch language {
+            case .system: true
+            case .en: offeredLocales.contains(.en)
+            case .ru: offeredLocales.contains(.ru)
+            case .zh: offeredLocales.contains(.zh)
+            }
+        }
+    }
 
     public func resolve(systemLanguageTag: String? = AppLanguage.defaultSystemLanguageTag(),
                         offered: Set<OctoLocale> = AppLanguage.offeredLocales) -> OctoLocale {
@@ -21,6 +35,7 @@ public enum AppLanguage: String, CaseIterable, Sendable, Equatable, Hashable, Co
         case .system: OctoLocale.resolve(systemLanguageTag)
         case .en: .en
         case .ru: .ru
+        case .zh: .zh
         }
         return offered.contains(wanted) ? wanted : .en
     }
@@ -39,6 +54,7 @@ public enum AppLanguage: String, CaseIterable, Sendable, Equatable, Hashable, Co
 public enum OctoLocale: String, CaseIterable, Sendable, Equatable, Hashable {
     case en = "en"
     case ru = "ru"
+    case zh = "zh"
 
     public var code: String { rawValue }
 
@@ -46,6 +62,7 @@ public enum OctoLocale: String, CaseIterable, Sendable, Equatable, Hashable {
         switch self {
         case .en: "English"
         case .ru: "Русский"
+        case .zh: "简体中文"
         }
     }
 
@@ -54,11 +71,14 @@ public enum OctoLocale: String, CaseIterable, Sendable, Equatable, Hashable {
         if tag == "ru" || tag.hasPrefix("ru-") || tag.hasPrefix("ru_") {
             return .ru
         }
+        if tag == "zh" || tag.hasPrefix("zh-") || tag.hasPrefix("zh_") {
+            return .zh
+        }
         return .en
     }
 }
 
-/// CLDR cardinal plural categories used across English and Russian catalogs.
+/// CLDR cardinal plural categories used across the English, Russian and Chinese catalogs.
 public enum PluralCategory: String, Sendable, Equatable {
     case one
     case few
@@ -72,6 +92,9 @@ public func pluralCategory(locale: OctoLocale, count: Int64) -> PluralCategory {
     switch locale {
     case .en:
         return n == 1 ? .one : .other
+    case .zh:
+        // Chinese has one form for every count.
+        return .other
     case .ru:
         let mod10 = n % 10
         let mod100 = n % 100

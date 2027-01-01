@@ -161,6 +161,34 @@ class LanguageStoreTest {
     }
 
     @Test
+    fun chineseSettingsSearchAndWidgetsUseTheChineseCatalog() {
+        OctoStrings.setLocale(OctoLocale.Zh)
+        assertEquals("外观", SettingsPage.Appearance.title)
+        assertEquals("语言", SettingsIndex.Language.title)
+        assertTrue(SettingsIndex.Language in searchSettings("语言"))
+        assertTrue(SettingsIndex.Language in searchSettings("language"))
+        assertTrue(SettingsIndex.Equalizer in searchSettings("声音"))
+
+        val shortcutLabels = LauncherShortcut.entries.map { shortcutLabel(it) }
+        assertEquals(listOf("全部随机播放", "红心", "最近添加", "继续播放"), shortcutLabels)
+        val tileLabels = QuickPick.entries.map { quickPlayTileLabel(it) }
+        assertEquals(listOf("红心", "最近添加", "专辑混播", "继续播放"), tileLabels)
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun chinesePerAppLanguageFromAndroidSettingsIsPickedUp() {
+        val store = LanguageStore(context)
+        val manager = context.getSystemService(LocaleManager::class.java)!!
+
+        // A per-app language chosen in Android's own settings lands on Simplified Chinese.
+        manager.applicationLocales = LocaleList.forLanguageTags("zh-CN")
+        store.syncFromPlatformLocale()
+        assertEquals(AppLanguage.Zh, store.language.value)
+        assertEquals(OctoLocale.Zh, OctoStrings.currentLocale)
+    }
+
+    @Test
     fun backupRoundTripsLanguageAndFallsBackOnUnknownCode() {
         val original = Backup(player = PlayerBackup(PlayerPrefs(), language = AppLanguage.Ru.code))
         val encoded = encodeBackup(original)

@@ -80,7 +80,13 @@ class LanguageStore @Inject constructor(@ApplicationContext private val context:
         val beforeLocale = OctoStrings.currentNonReactive().locale
         val next: AppLanguage? = if (!appLocales.isEmpty) {
             val tag = appLocales[0]?.toLanguageTag()
-            if (OctoLocale.resolve(tag) == OctoLocale.Ru) AppLanguage.Ru else AppLanguage.En
+            // Every offered language, so a per-app choice made in Android's own settings lands on
+            // the matching AppLanguage; a locale the app no longer offers resolves to English.
+            when (OctoLocale.resolve(tag)) {
+                OctoLocale.Zh -> AppLanguage.Zh
+                OctoLocale.Ru -> AppLanguage.Ru
+                OctoLocale.En -> AppLanguage.En
+            }
         } else if (state.value != AppLanguage.System && prefs.getBoolean(PLATFORM_SYNCED, false)) {
             AppLanguage.System
         } else {

@@ -1,0 +1,467 @@
+# 汉化版一键出包：把一个 run 里客户端目前支持的所有包都构建出来，全部作为该 run 的 artifact 上传。
+#
+# - Android   : debug APK + release APK（仓库 secrets 里有 Android 签名密钥时自动签名，
+#               没有时 release APK 未签名，debug APK 照常可装）
+# - Windows   : MSI 安装包 + portable zip
+# - Linux     : deb、rpm、AppImage、pacman、Flatpak、portable zip，以及 opt-in 的
+#               native Wayland 便携包（Octo-Wayland-<版本>-linux-x64.tar.gz）
+# - macOS     : DMG（Apple silicon）。仓库有 5 个 MACOS_* secrets 时签名；没有证书时只出
+#               未签名的测试版 DMG，且要求 version 留空（上游只允许 release 版本签名出包）
+# - iPhone    : 未签名 IPA（xcode-27 runner 上 xcodebuild 出的 Release 包，打包成 Payload/Octo.app），
+#               由 AltStore / SideStore 侧载时再签。仓库没有 xcode-27 runner 时不要勾选 ios。
+#
+# 触发：Actions 页手动 Run workflow；推送 zh-v<版本> 标签（如 zh-v1.20.0-zh.1）；或 main 上
+# 改了语言包 / 这个工作流文件。
+# 版本号留空时：Android 记 0.2.0.<提交数>，桌面记 1.0.<提交数>，与上游手动出包一致。
+name: zh-all-packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本号，如 1.20.0 或 1.20.0-zh.1；留空则按提交数出测试版"
+        required: false
+        type: string
+        default: ""
+      ios:
+        description: "同时构建未签名 iOS IPA（需要本仓库有 xcode-27 runner，与 iOS store assets 工作流同款）"
+        required: false
+        type: boolean
+        default: false
+  push:
+    tags: ["zh-v*"]
+    # 语言包或这个工作流一改，main 上自动重出全套包（标签推送不受 paths 过滤影响）。
+    branches: ["main"]
+    paths:
+      - ".github/workflows/zh-all-packages.yml"
+      - "fixtures/i18n/zh.json"
+      - "fixtures/i18n/en.json"
+
+permissions:
+  contents: read
+
+env:
+  # xcode-27 runner 上的 Xcode build，与 iOS store assets 工作流用的同一个。
+  XCODE_BUILD: 27A9275
+
+jobs:
+  checks:
+    name: i18n 校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 语言包与英文键、占位符、标点一致
+        run: |
+          python3 scripts/sync-i18n.py --check
+          python3 scripts/i18n_guard.py
+
+  version:
+    name: 版本号
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 提交数是构建号，所以每次构建都往上数。
+          fetch-depth: 0
+      - name: 版本与构建号
+        id: v
+        run: |
+          version="${INPUT_VERSION}"
+          if [[ "$GITHUB_REF" == refs/tags/zh-v* ]]; then
+            version="${GITHUB_REF_NAME#zh-v}"
+          fi
+          if [ -n "$version" ] && ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            echo "::error::版本号 '$version' 必须像 1.20.0 或 1.20.0-zh.1。"
+            exit 1
+          fi
+          echo "build=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "版本：${version:-按提交数出测试版}，构建号 $(git rev-list --count HEAD)"
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+
+  android:
+    name: Android APK
+    needs: [checks, version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: 构建号
+        run: echo "OCTO_BUILD=${{ needs.version.outputs.build }}" >> "$GITHUB_ENV"
+
+      - name: Release 签名密钥（有 secrets 才解码）
+        env:
+          KEYSTORE: ${{ secrets.OCTO_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            umask 077
+            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/octo-release.jks"
+            echo "OCTO_ANDROID_KEYSTORE=$RUNNER_TEMP/octo-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::notice::未设置 OCTO_ANDROID_KEYSTORE_BASE64：release APK 未签名，debug APK 照常可装。"
+          fi
+
+      - name: debug 与 release APK
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          OCTO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.OCTO_ANDROID_KEYSTORE_PASSWORD }}
+          OCTO_ANDROID_KEY_ALIAS: ${{ secrets.OCTO_ANDROID_KEY_ALIAS }}
+          OCTO_ANDROID_KEY_PASSWORD: ${{ secrets.OCTO_ANDROID_KEY_PASSWORD }}
+        run: |
+          # 没有签名密钥时也别把空的密码交给 Gradle：空环境变量会让 signingConfigs 以为密钥在。
+          if [ -z "${OCTO_ANDROID_KEYSTORE:-}" ]; then
+            unset OCTO_ANDROID_KEYSTORE_PASSWORD OCTO_ANDROID_KEY_ALIAS OCTO_ANDROID_KEY_PASSWORD
+          fi
+          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
+          if [ -n "$VERSION" ]; then args+=(-PoctoAndroidVersion="$VERSION"); fi
+          ./gradlew :app:assembleDebug :app:assembleRelease "${args[@]}"
+
+      - name: 清掉签名密钥
+        if: always()
+        run: rm -f "$RUNNER_TEMP/octo-release.jks"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Octo-android
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: 签名结果
+        if: always()
+        run: |
+          {
+            echo "### Android"
+            echo
+            ls -la app/build/outputs/apk/debug app/build/outputs/apk/release 2>/dev/null || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  windows:
+    name: Windows MSI + portable zip
+    needs: [checks, version]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            audio-engine
+            desktop/system-shim -> ../build/system-shim
+
+      - name: MSI 与 portable zip
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          OCTO_BUILD: ${{ needs.version.outputs.build }}
+        run: |
+          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
+          if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
+          ./gradlew :desktop:packageMsi :desktop:packagePortableZip "${args[@]}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Octo-windows-x64
+          path: |
+            desktop/build/compose/binaries/main/msi/*.msi
+            desktop/build/compose/binaries/main/zip/*.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux 各安装包 + Wayland 便携包
+    needs: [checks, version]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 构建依赖
+        # ALSA 头文件给音频引擎；deb/rpm/Flatpak 的工具；AppImage 的 desktop-file-utils。
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config fakeroot rpm flatpak flatpak-builder desktop-file-utils
+
+      - name: Flatpak 运行时
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          for try in 1 2 3; do
+            flatpak install --user -y --noninteractive flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 && exit 0
+            sleep 20
+          done
+          exit 1
+
+      - name: 打包脚本自检
+        run: |
+          python3 desktop/packaging/linux/flatpak/flatpak.py self-test
+          python3 desktop/packaging/linux/packages.py self-test
+          python3 scripts/release/release_assets.py self-test
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            audio-engine
+            desktop/system-shim -> ../build/system-shim
+
+      - name: deb、rpm、portable zip、Flatpak、AppImage、pacman
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          OCTO_BUILD: ${{ needs.version.outputs.build }}
+        run: |
+          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
+          if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
+          for task in :desktop:packageDeb :desktop:packageRpm :desktop:packagePortableZip :desktop:packageFlatpak :desktop:packageAppImage :desktop:packagePacman; do
+            # 每个包单独构建，失败的重试一次只重跑那一个。
+            python3 scripts/release/release_assets.py retry --what "$task" --tries 2 -- ./gradlew "$task" "${args[@]}"
+          done
+
+      - name: native Wayland 便携包
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          OCTO_BUILD: ${{ needs.version.outputs.build }}
+        run: |
+          args=(-PoctoBuild="$OCTO_BUILD" -Poctowayland=true --no-daemon)
+          if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
+          ./gradlew :desktop-wayland:packagePortable "${args[@]}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Octo-linux-x64
+          path: |
+            desktop/build/compose/binaries/main/deb/*.deb
+            desktop/build/compose/binaries/main/rpm/*.rpm
+            desktop/build/compose/binaries/main/flatpak/*.flatpak
+            desktop/build/compose/binaries/main/appimage/*.AppImage
+            desktop/build/compose/binaries/main/pacman/*.pkg.tar.zst
+            desktop/build/compose/binaries/main/zip/*.zip
+            desktop-wayland/build/distributions/Octo-Wayland-*-linux-x64.tar.gz
+          if-no-files-found: error
+
+  macos:
+    name: macOS DMG（Apple silicon）
+    needs: [checks, version]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 构建号
+        shell: bash
+        run: echo "OCTO_BUILD=${{ needs.version.outputs.build }}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            audio-engine
+            desktop/system-shim -> ../build/system-shim
+
+      - name: Mac 签名身份（5 个 secrets 齐全才建 keychain）
+        env:
+          CERTIFICATE: ${{ secrets.MACOS_SIGNING_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+        run: |
+          missing=()
+          [ -n "$CERTIFICATE" ] || missing+=(MACOS_SIGNING_CERTIFICATE)
+          [ -n "$CERTIFICATE_PASSWORD" ] || missing+=(MACOS_SIGNING_CERTIFICATE_PASSWORD)
+          [ -n "$NOTARY_KEY" ] || missing+=(MACOS_NOTARY_KEY)
+          [ -n "$NOTARY_KEY_ID" ] || missing+=(MACOS_NOTARY_KEY_ID)
+          [ -n "$NOTARY_ISSUER_ID" ] || missing+=(MACOS_NOTARY_ISSUER_ID)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::notice::没有 Mac 签名证书（缺少 ${missing[*]}），只构建未签名测试版 DMG。"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/octo-signing.keychain-db"
+          password=$(openssl rand -base64 30)
+          certificate="$RUNNER_TEMP/octo-signing.p12"
+          trap 'rm -f "$certificate"' EXIT
+          printf '%s' "$CERTIFICATE" | base64 --decode > "$certificate"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$certificate" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          if curl --fail --silent --show-error --location --output "$RUNNER_TEMP/DeveloperIDG2CA.cer" https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer; then
+            security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$keychain" || true
+          fi
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identities=$(security find-identity -v -p codesigning "$keychain" | grep -o '"Developer ID Application: [^"]*"' | tr -d '"' | sort -u)
+          if [ "$(printf '%s\n' "$identities" | grep -c .)" -ne 1 ]; then
+            echo "::error::MACOS_SIGNING_CERTIFICATE 应该只有一张带私钥的 Developer ID Application 证书，实际：${identities:-无}。"
+            exit 1
+          fi
+          echo "MAC_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+          echo "MAC_IDENTITY=${identities#Developer ID Application: }" >> "$GITHUB_ENV"
+          echo "用 $identities 签名。"
+
+      - name: DMG
+        id: dmg
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if [ -z "${MAC_IDENTITY:-}" ] && [ -n "$VERSION" ]; then
+            echo "::notice::没有签名证书又指定了版本号：release DMG 只允许签名出包，已跳过。version 留空可出未签名测试版 DMG。"
+            echo "built=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
+          if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
+          if [ -n "${MAC_IDENTITY:-}" ]; then
+            args+=(-Pcompose.desktop.mac.sign=true -Pcompose.desktop.mac.signing.identity="$MAC_IDENTITY" -Pcompose.desktop.mac.signing.keychain="$MAC_KEYCHAIN")
+          fi
+          ./gradlew :desktop:packageDmg "${args[@]}"
+          echo "built=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.dmg.outputs.built == 'true'
+        with:
+          name: Octo-macos-arm64
+          path: desktop/build/compose/binaries/main/dmg/*.dmg
+          if-no-files-found: error
+
+      - name: Mac 签名 keychain 清理
+        if: always() && runner.os == 'macOS'
+        run: |
+          if [ -n "${MAC_KEYCHAIN:-}" ]; then security delete-keychain "$MAC_KEYCHAIN" || true; fi
+
+  ios:
+    name: iOS 未签名 IPA
+    needs: [checks, version]
+    # 只在手动勾选时跑：需要本仓库有 xcode-27 runner（与 ios-store-assets.yml 同款）。
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    runs-on: xcode-27
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 选 Xcode build
+        run: bash ios/scripts/release/pick-xcode.sh "$XCODE_BUILD"
+
+      - name: XcodeGen 2.46.0
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          bin=$(find "$RUNNER_TEMP/xcodegen" -type f -name xcodegen -perm -u+x | head -n 1)
+          test -n "$bin"
+          dirname "$bin" >> "$GITHUB_PATH"
+
+      - name: 生成 Xcode 工程
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: 未签名 Release 构建
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Octo.xcodeproj \
+            -scheme Octo \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: 打成 IPA
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          BUILD: ${{ needs.version.outputs.build }}
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Octo.app"
+          test -d "$app"
+          version="${VERSION:-1.0.$BUILD}"
+          mkdir -p dist/Payload
+          cp -R "$app" dist/Payload/Octo.app
+          (cd dist && zip -qry "../Octo-$version-unsigned.ipa" Payload)
+          ls -la Octo-*-unsigned.ipa
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Octo-ios-unsigned
+          path: Octo-*-unsigned.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Octo-ios-build-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore
+
+  summary:
+    name: 汇总
+    needs: [version, android, windows, linux, macos, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 写入运行摘要
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          BUILD: ${{ needs.version.outputs.build }}
+          R_ANDROID: ${{ needs.android.result }}
+          R_WINDOWS: ${{ needs.windows.result }}
+          R_LINUX: ${{ needs.linux.result }}
+          R_MACOS: ${{ needs.macos.result }}
+          R_IOS: ${{ needs.ios.result }}
+        run: |
+          {
+            echo "### Octo 汉化版出包"
+            echo
+            echo "版本：${VERSION:-未指定（Android 0.2.0.${BUILD}，桌面 1.0.${BUILD}）}"
+            echo
+            echo "| 目标 | 包 | 结果 |"
+            echo "| --- | --- | --- |"
+            echo "| Android | debug APK、release APK | $R_ANDROID |"
+            echo "| Windows x64 | MSI、portable zip | $R_WINDOWS |"
+            echo "| Linux x64 | deb、rpm、AppImage、pacman、Flatpak、portable zip | $R_LINUX |"
+            echo "| Linux x64 (Wayland) | Octo-Wayland-*.tar.gz | $R_LINUX |"
+            echo "| macOS arm64 | DMG | $R_MACOS |"
+            echo "| iOS | 未签名 IPA（勾选 ios 时） | $R_IOS |"
+            echo
+            echo "所有包都在本次 run 的 Artifacts 里下载。"
+          } >> "$GITHUB_STEP_SUMMARY"
