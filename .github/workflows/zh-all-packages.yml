@@ -123,13 +123,18 @@ jobs:
           if [ -z "${OCTO_ANDROID_KEYSTORE:-}" ]; then
             unset OCTO_ANDROID_KEYSTORE_PASSWORD OCTO_ANDROID_KEY_ALIAS OCTO_ANDROID_KEY_PASSWORD
           fi
-          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon --console=plain)
+          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon --console=plain -Pkotlin.daemon.jvmargs=-Xmx3g)
           if [ -n "$VERSION" ]; then args+=(-PoctoAndroidVersion="$VERSION"); fi
           set -o pipefail
-          if ! ./gradlew :app:assembleDebug :app:assembleRelease "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle-android.log"; then
-            bash scripts/ci/annotate-gradle-failure.sh "$RUNNER_TEMP/gradle-android.log" "Android 构建失败"
-            exit 1
-          fi
+          # debug 与 release 分两次 Gradle 调用：同一次里两个变体一起编译会把 Kotlin 编译进程撑到
+          # OutOfMemoryError（2027-01-01 那次出包就是这样挂的），分开跑各占一份堆就行。
+          for target in :app:assembleDebug :app:assembleRelease; do
+            log="$RUNNER_TEMP/gradle-android-${target##*:}.log"
+            if ! ./gradlew "$target" "${args[@]}" 2>&1 | tee "$log"; then
+              bash scripts/ci/annotate-gradle-failure.sh "$log" "Android 构建失败：$target"
+              exit 1
+            fi
+          done
 
       - name: 清掉签名密钥
         if: always()
