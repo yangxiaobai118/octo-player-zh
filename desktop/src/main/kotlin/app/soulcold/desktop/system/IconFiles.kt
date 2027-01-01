@@ -12,7 +12,7 @@ import javax.imageio.ImageIO
 import kotlin.math.ceil
 import kotlin.math.floor
 
-// The app's icon files, each size drawn from the vector (SnowflakeArt):
+// The app's icon files, each size drawn from the picture (SnowflakeArt):
 // a PNG for Linux and the window, an ICO for Windows and an ICNS for macOS.
 // Each is the art in a rounded square, the way each system draws app icons.
 //

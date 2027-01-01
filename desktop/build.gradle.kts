@@ -57,10 +57,10 @@ val desktopVersion = releaseVersion ?: "1.0.${soulcoldBuild ?: 0}"
 val packageNumbers = releaseParts?.let { (major, minor, patch) -> "$major.$minor.$patch" } ?: desktopVersion
 val msiNumbers = releaseParts?.let { (major, minor, _) -> "$major.$minor.$soulcoldBuild" } ?: desktopVersion
 
-// The one vector every icon and the logo are drawn from, for the app to
+// The one picture every icon and the logo are drawn from, for the app to
 // draw its snowflake and its icons (window, tray, opening, About) at any size.
 val shareIcon by tasks.registering(Sync::class) {
-    from(rootProject.file("tools/appicon/snowflake.svg")) { rename { "soulcold-snowflake.svg" } }
+    from(rootProject.file("tools/appicon/snowflake.png")) { rename { "soulcold-art.png" } }
     into(layout.buildDirectory.dir("generated/appIcon"))
 }
 
@@ -230,7 +230,7 @@ sourceSets.main {
 }
 
 // Writes the installers' and the systems' icon files (icons/), each size
-// drawn from the vector (tools/appicon/snowflake.svg). Run by hand when the
+// drawn from the picture (tools/appicon/snowflake.png). Run by hand when the
 // icon changes; the files are kept in the repository.
 val makeIcons by tasks.registering(JavaExec::class) {
     classpath = sourceSets.main.get().runtimeClasspath

@@ -148,6 +148,7 @@ import app.soulcold.ui.common.LocalReduceMotion
 import app.soulcold.ui.common.PopupQuestion
 import app.soulcold.ui.common.glideTo
 import app.soulcold.ui.common.soulcoldIcon
+import androidx.compose.ui.res.painterResource
 import app.soulcold.ui.common.rememberLast
 import app.soulcold.ui.family.LocalQrScanner
 import app.soulcold.ui.family.passwordStrength
@@ -762,7 +763,7 @@ private fun Modifier.entrance(shown: Animatable<Float, *>, rise: Float, still: B
 // which keeps a wide margin round it.
 @Composable
 private fun rememberSnowflake(): Painter {
-    val picture = soulcoldIcon(R.drawable.splash_snowflake)
+    val picture = painterResource(R.drawable.splash_snowflake)
     return remember(picture) { SnowflakePainter(picture) }
 }
 
@@ -780,9 +781,9 @@ private class SnowflakePainter(private val picture: Painter) : Painter() {
 // The opening's picture, in its own units: its side, and where in it the
 // snowflake starts and how wide it is.
 private const val PICTURE_SIDE = 288f
-private const val SNOWFLAKE_LEFT = 72.6376f
-private const val SNOWFLAKE_TOP = 78.3519f
-private const val SNOWFLAKE_WIDE = 537f * 0.265782f
+private const val SNOWFLAKE_LEFT = 72.64f
+private const val SNOWFLAKE_TOP = 72.64f
+private const val SNOWFLAKE_WIDE = 142.72f
 
 // The scheme of a typed address, at its line's end (see SchemeWord). A tap
 // switches between https and http; it is picked by itself as the address is

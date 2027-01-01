@@ -7,86 +7,83 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Color
-import org.jetbrains.skia.Data
-import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Color4f
+import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Gradient
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Paint
 import org.jetbrains.skia.Point
 import org.jetbrains.skia.RRect
-import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.Rect
+import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.Shader
 import org.jetbrains.skia.Surface
-import org.jetbrains.skia.svg.SVGDOM
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
-// SoulCold's snowflake and its icon, drawn from the one vector every icon comes
-// from (tools/appicon/snowflake.svg, bundled as /soulcold-snowflake.svg), so each is
-// sharp at any size and density. The icon is the snowflake on its lavender
-// tile, as tools/appicon/make_app_icon.py draws the square: a diagonal
-// gradient, a soft white light in the middle, the snowflake over it.
+// SoulCold's snowflake mark and its icon, drawn from the one picture every icon comes from
+// (tools/appicon/snowflake.png, bundled as /soulcold-art.png), encoded once and drawn at
+// whatever size it is asked for. The icon is the mark on the picture's navy tile, as
+// tools/appicon/make_app_icon.py draws the square.
 object SnowflakeArt {
-    // The snowflake's box, in the vector's own units.
-    const val Width = 537f
-    const val Height = 494f
+    // The mark's box, in the picture's own pixels.
+    const val Width = 863f
+    const val Height = 863f
 
-    // How far the snowflake's ink reaches from its box's centre, in the
-    // vector's units: the measure the snowflake is placed by everywhere (an
-    // snowflake "reaching a share of the side" has this distance be that
-    // share of the side).
-    const val Reach = 314.24f
+    // How far the mark's ink reaches from its box's centre: the measure the mark is placed
+    // by everywhere (a mark "reaching a share of the side" has this distance be that share
+    // of the side).
+    const val Reach = 429f
 
-    // The opening's and About's snowflake: its ink reaches this share of
-    // the square it is drawn in.
+    // The opening's and About's mark: its ink reaches this share of the square it is drawn in.
     const val OpeningReach = 0.48f
 
-    // The icon's snowflake on its tile.
+    // The icon's mark on its tile.
     const val SquareReach = 0.44f
 
-    private val SkyTop = Color.makeRGB(0xC9, 0xBE, 0xFF)
-    private val SkyBottom = Color.makeRGB(0x9C, 0x8A, 0xF0)
-    private const val GlowAlpha = 0.45f
+    // The picture's ground, lighter at the top left, with a soft light in the middle.
+    private val SkyTop = Color.makeRGB(0x04, 0x11, 0x21)
+    private val SkyBottom = Color.makeRGB(0x05, 0x12, 0x22)
+    private const val GlowAlpha = 0.22f
     private const val GlowRadius = 0.50f
 
     // A plain raster surface of the size asked for.
     private val Raster: (Int, Int) -> Surface = { width, height -> Surface.makeRasterN32Premul(width, height) }
 
     // Read once; drawn from one thread at a time.
-    private val dom: SVGDOM by lazy {
-        val bytes = SnowflakeArt::class.java.getResourceAsStream("/soulcold-snowflake.svg")!!.use { it.readBytes() }
-        SVGDOM(Data.makeFromBytes(bytes)).apply { setContainerSize(Width, Height) }
+    private val mark: Image by lazy {
+        val bytes = SnowflakeArt::class.java.getResourceAsStream("/soulcold-art.png")!!.use { it.readBytes() }
+        Image.makeFromEncoded(bytes)
     }
 
-    // The snowflake centred in the square from (0, 0) to `side`, its ink
-    // reaching `share` of the side.
+    // The mark's picture in the rectangle from (left, top), `width` by `height`.
+    private fun drawMark(canvas: Canvas, left: Float, top: Float, width: Float, height: Float) {
+        val source = Rect.makeWH(mark.width.toFloat(), mark.height.toFloat())
+        canvas.drawImageRect(mark, source, Rect.makeXYWH(left, top, width, height), SamplingMode.CUBIC, null, true)
+    }
+
+    // The mark centred in the square from (0, 0) to `side`, its ink reaching `share` of the
+    // side.
     fun drawSnowflake(canvas: Canvas, side: Float, share: Float) {
         val scale = side * share / Reach
-        canvas.save()
-        canvas.translate(side / 2f, side / 2f)
-        canvas.scale(scale, scale)
-        canvas.translate(-Width / 2f, -Height / 2f)
-        synchronized(dom) { dom.render(canvas) }
-        canvas.restore()
+        val width = Width * scale
+        val height = Height * scale
+        drawMark(canvas, (side - width) / 2f, (side - height) / 2f, width, height)
     }
 
-    // The snowflake's own box, from (0, 0), drawn `width` across.
+    // The mark's own box, from (0, 0), drawn `width` across.
     fun drawInBox(canvas: Canvas, width: Float) {
-        canvas.save()
-        canvas.scale(width / Width, width / Width)
-        synchronized(dom) { dom.render(canvas) }
-        canvas.restore()
+        drawMark(canvas, 0f, 0f, width, width * Height / Width)
     }
 
-    // The tile and the snowflake over it, filling the square from (0, 0) to `side`.
+    // The tile and the mark over it, filling the square from (0, 0) to `side`.
     fun drawSquare(canvas: Canvas, side: Float) {
         Paint().use { sky ->
             Shader.makeLinearGradient(Point(0f, 0f), Point(side, side), gradient(SkyTop, SkyBottom)).use { shader ->
@@ -104,14 +101,13 @@ object SnowflakeArt {
         drawSnowflake(canvas, side, SquareReach)
     }
 
-    // The icon `size` pixels square: the square art in a rounded square
-    // with clear corners, or the bare square with `shape` null. The art is
-    // drawn from the vector several times larger and halved step by step with a
-    // sharp cubic filter, which keeps a small icon's thin arms crisp, and
-    // the rounded outline is cut at the icon's own size. At small sizes the
-    // outline's edges sit on whole pixels, so it stays crisp at 100% scaling.
-    // Each surface it draws on comes from `surfaces` and closes once its
-    // picture is taken (the picture keeps the pixels).
+    // The icon `size` pixels square: the square art in a rounded square with clear corners, or
+    // the bare square with `shape` null. The art is drawn several times larger and halved step
+    // by step with a sharp cubic filter, which keeps a small icon's thin flakes crisp, and the
+    // rounded outline is cut at the icon's own size. At small sizes the outline's edges sit on
+    // whole pixels, so it stays crisp at 100% scaling.
+    // Each surface it draws on comes from `surfaces` and closes once its picture is taken
+    // (the picture keeps the pixels).
     fun icon(size: Int, shape: IconShape? = FlatShape, surfaces: (Int, Int) -> Surface = Raster): Image {
         val surface = surfaces(size, size)
         try {
@@ -135,9 +131,9 @@ object SnowflakeArt {
         }
     }
 
-    // The square art `side` pixels across, drawn at a power of two times
-    // that (at least four times, and at least ArtDrawnAt pixels) and halved
-    // step by step, as the icon was always made from its large square.
+    // The square art `side` pixels across, drawn at a power of two times that (at least four
+    // times, and at least ArtDrawnAt pixels) and halved step by step, as the icon was always
+    // made from its large square.
     private fun art(side: Int, surfaces: (Int, Int) -> Surface): Image {
         var steps = 2
         while (side shl steps < ArtDrawnAt && steps < MaxHalvings) steps++
@@ -167,9 +163,8 @@ object SnowflakeArt {
 
     fun iconImage(size: Int, shape: IconShape? = FlatShape): BufferedImage = ImageIO.read(ByteArrayInputStream(iconPng(size, shape)))
 
-    // The window's icons, one drawn for each size Windows may ask for (the
-    // title bar, Alt+Tab and the taskbar, at every scaling), so none is a
-    // smaller copy of a bigger one.
+    // The window's icons, one drawn for each size Windows may ask for (the title bar, Alt+Tab
+    // and the taskbar, at every scaling), so none is a smaller copy of a bigger one.
     fun windowIcons(shape: IconShape? = null): List<BufferedImage> = WindowIconSizes.map { iconImage(it, shape) }
 
     // At and below this size, the icon's outline sits on whole pixels.
@@ -182,14 +177,13 @@ object SnowflakeArt {
 // Every size Windows draws an app's icon at, from 100% to 400% scaling.
 val WindowIconSizes = listOf(16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 128, 256)
 
-// The snowflake as a picture for Compose, drawn from the vector at whatever
-// size it is laid out at: centred, its ink reaching `share` of the
-// smaller side.
+// The mark as a picture for Compose, drawn at whatever size it is laid out at: centred, its
+// ink reaching `share` of the smaller side.
 class SnowflakePainter(private val share: Float = SnowflakeArt.OpeningReach) : Painter() {
     override val intrinsicSize: Size = Size.Unspecified
 
     override fun DrawScope.onDraw() {
-        val side = minOf(size.width, size.height)
+        val side = min(size.width, size.height)
         drawIntoCanvas { canvas ->
             val native = canvas.nativeCanvas
             native.save()
@@ -200,21 +194,21 @@ class SnowflakePainter(private val share: Float = SnowflakeArt.OpeningReach) : P
     }
 }
 
-// The snowflake filling a box of its own shape, for a place that sets the box
-// by how wide the snowflake is.
+// The mark filling a box of its own shape, for a place that sets the box by how wide the mark
+// is.
 class SnowflakeBoxPainter : Painter() {
     override val intrinsicSize: Size = Size.Unspecified
 
     override fun DrawScope.onDraw() = drawIntoCanvas { SnowflakeArt.drawInBox(it.nativeCanvas, size.width) }
 }
 
-// The icon for Compose (the tray), drawn from the vector at the size it is
-// asked for, so the tray's small icon is drawn at its own size.
+// The icon for Compose (the tray), drawn at the size it is asked for, so the tray's small icon
+// is drawn at its own size.
 class SoulColdIconPainter(private val shape: IconShape? = FlatShape) : Painter() {
     override val intrinsicSize: Size = Size.Unspecified
 
     override fun DrawScope.onDraw() {
-        val side = max(1, minOf(size.width, size.height).roundToInt())
+        val side = max(1, min(size.width, size.height).roundToInt())
         drawIntoCanvas { canvas ->
             SnowflakeArt.icon(side, shape).use { canvas.nativeCanvas.drawImage(it, (size.width - side) / 2f, (size.height - side) / 2f) }
         }

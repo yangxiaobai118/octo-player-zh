@@ -19,7 +19,7 @@ spec.loader.exec_module(store_inputs)
 def tree(root: Path) -> Path:
     files = {
         "ios/AppIcon.icon/icon.json": "{}",
-        "ios/AppIcon.icon/Assets/snowflake.svg": "<svg/>",
+        "ios/AppIcon.icon/Assets/snowflake.png": "png",
         "ios/Launch.xcassets/Contents.json": "{}",
         "ios/Package.swift": "// swift-tools-version: 6.0",
         "ios/project.yml": "name: SoulCold",
@@ -56,7 +56,7 @@ class StoreInputsTests(unittest.TestCase):
     def test_icon_inputs_are_both_catalogs_and_the_workflow(self):
         self.assertEqual(store_inputs.files(self.root, "icon"), [
             ".github/workflows/ios-store-assets.yml",
-            "ios/AppIcon.icon/Assets/snowflake.svg",
+            "ios/AppIcon.icon/Assets/snowflake.png",
             "ios/AppIcon.icon/icon.json",
             "ios/Launch.xcassets/Contents.json",
         ])
