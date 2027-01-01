@@ -1,15 +1,15 @@
-# Octo's own F-Droid repository, https://winters27.github.io/octo/fdroid/repo,
+# SoulCold's own F-Droid repository, https://yangxiaobai118.github.io/soulcold/fdroid/repo,
 # which F-Droid, Droid-ify or Neo Store can add so the phone app updates there
 # like any other app. Rebuilt after every Android release (and by hand from
 # the Actions tab): the newest stable releases' APKs are taken from the public
-# Octo repository, indexed and signed with the repo key, and published as the
-# GitHub Pages site of winters27/octo.
+# SoulCold repository, indexed and signed with the repo key, and published as the
+# GitHub Pages site of yangxiaobai118/soulcold.
 #
 # Secrets: FDROID_KEYSTORE_BASE64 (the repo key, a PKCS12 file, base64) and
 # FDROID_KEYSTORE_PASSWORD, made 2026-10-03; its public fingerprint is on the
-# site and in the Brain runbook Publish_Octo_Players. Losing the key means
-# every phone has to remove and re-add the repository. OCTO_RELEASES_TOKEN
-# (Contents on winters27/octo) pushes the site.
+# site and in the Brain runbook Publish_SoulCold_Players. Losing the key means
+# every phone has to remove and re-add the repository. SOULCOLD_RELEASES_TOKEN
+# (Contents on yangxiaobai118/soulcold) pushes the site.
 name: fdroid-repo
 
 on:
@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  REPO_URL: https://winters27.github.io/octo/fdroid/repo
+  REPO_URL: https://yangxiaobai118.github.io/soulcold/fdroid/repo
   # How many of the newest stable releases the repository keeps.
   KEEP: 3
 
@@ -57,12 +57,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p work/repo
-          gh release list --repo winters27/octo --limit 100 --json tagName,isPrerelease,isDraft \
+          gh release list --repo yangxiaobai118/soulcold --limit 100 --json tagName,isPrerelease,isDraft \
             --jq '.[] | select(.tagName | startswith("android-v")) | select(.isPrerelease | not) | select(.isDraft | not) | .tagName' \
             | head -n "$KEEP" > tags.txt
           if [ ! -s tags.txt ]; then echo "::error::No Android release to index."; exit 1; fi
           while read -r tag; do
-            gh release download "$tag" --repo winters27/octo --pattern '*.apk' --dir work/repo
+            gh release download "$tag" --repo yangxiaobai118/soulcold --pattern '*.apk' --dir work/repo
           done < tags.txt
           ls -la work/repo
 
@@ -76,22 +76,22 @@ jobs:
           printf '%s' "$FDROID_KEYSTORE_BASE64" | base64 -d > keystore.p12
           cp -r ../fdroid/metadata .
           mkdir -p repo/icons
-          cp ../fdroid/octo.png octo.png
-          cp ../fdroid/octo.png repo/icons/octo.png
+          cp ../fdroid/soulcold.png soulcold.png
+          cp ../fdroid/soulcold.png repo/icons/soulcold.png
           # The passwords are read from the environment, never written here.
           cat > config.yml <<EOF
           repo_url: $REPO_URL
-          repo_name: Octo
-          repo_icon: octo.png
+          repo_name: SoulCold
+          repo_icon: soulcold.png
           repo_description: >-
-            The Octo music player for Android, for your Octo or Navidrome server.
-            Releases come from https://github.com/winters27/octo/releases.
+            The SoulCold music player for Android, for your SoulCold or Navidrome server.
+            Releases come from https://github.com/yangxiaobai118/soulcold/releases.
           archive_older: 0
           keystore: keystore.p12
-          repo_keyalias: octo-fdroid
+          repo_keyalias: soulcold-fdroid
           keystorepass: {env: FDROID_KEYSTORE_PASSWORD}
           keypass: {env: FDROID_KEYSTORE_PASSWORD}
-          keydname: CN=Octo F-Droid repo, O=winters27
+          keydname: CN=SoulCold F-Droid repo, O=yangxiaobai118
           EOF
           chmod 0600 config.yml
           fdroid update --use-date-from-apk --pretty
@@ -100,22 +100,22 @@ jobs:
             test -s "repo/$file" || { echo "::error::fdroid made no $file"; exit 1; }
           done
           # The fingerprint phones check the repository against.
-          keytool -list -v -keystore keystore.p12 -storepass:env FDROID_KEYSTORE_PASSWORD -alias octo-fdroid \
+          keytool -list -v -keystore keystore.p12 -storepass:env FDROID_KEYSTORE_PASSWORD -alias soulcold-fdroid \
             | sed -n 's/^.*SHA256: //p' | head -n 1 | tr -d ':\r\n' > fingerprint.txt
           test -s fingerprint.txt
           echo "Fingerprint: $(cat fingerprint.txt)"
           rm -f keystore.p12
 
-      - name: Publish to GitHub Pages on winters27/octo
+      - name: Publish to GitHub Pages on yangxiaobai118/soulcold
         env:
-          TOKEN: ${{ secrets.OCTO_RELEASES_TOKEN }}
+          TOKEN: ${{ secrets.SOULCOLD_RELEASES_TOKEN }}
         run: |
           site="$RUNNER_TEMP/site"
           mkdir -p "$site/fdroid"
           cp -r work/repo "$site/fdroid/repo"
           sed "s/__FINGERPRINT__/$(cat work/fingerprint.txt)/g" fdroid/index.html > "$site/fdroid/index.html"
           cp "$site/fdroid/index.html" "$site/index.html"
-          sed -i 's#src="repo/icons/octo.png"#src="fdroid/repo/icons/octo.png"#' "$site/index.html"
+          sed -i 's#src="repo/icons/soulcold.png"#src="fdroid/repo/icons/soulcold.png"#' "$site/index.html"
           touch "$site/.nojekyll"
           cd "$site"
           git init --quiet -b gh-pages
@@ -124,4 +124,4 @@ jobs:
           git add -A
           git commit --quiet -m "F-Droid repository for $(cat "$GITHUB_WORKSPACE/tags.txt" | head -n 1)"
           # One commit each time, so old APKs never pile up in the branch's history.
-          git push --force --quiet "https://x-access-token:${TOKEN}@github.com/winters27/octo.git" gh-pages
+          git push --force --quiet "https://x-access-token:${TOKEN}@github.com/yangxiaobai118/soulcold.git" gh-pages

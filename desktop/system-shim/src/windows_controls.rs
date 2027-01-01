@@ -2,7 +2,7 @@
 //! keys, the volume flyout, the lock screen and Bluetooth headset buttons.
 //!
 //! A desktop app reaches them through a window of its own. This library
-//! makes a hidden one on its own thread, so they keep working while Octo's
+//! makes a hidden one on its own thread, so they keep working while SoulCold's
 //! window is closed to the tray, and that window also hears the machine
 //! going to sleep and waking, a display changing mode, and the console
 //! display going off, on or dim.
@@ -262,22 +262,22 @@ fn describe() -> windows::core::Result<String> {
 fn hidden_window() -> Result<isize, i32> {
     let (sender, receiver) = mpsc::channel::<Result<isize, i32>>();
     thread::Builder::new()
-        .name("octo-system-window".into())
+        .name("soulcold-system-window".into())
         .spawn(move || unsafe {
             let made = (|| -> windows::core::Result<HWND> {
                 let module = GetModuleHandleW(None)?;
                 let class = WNDCLASSW {
                     lpfnWndProc: Some(window_messages),
                     hInstance: module.into(),
-                    lpszClassName: w!("OctoSystemWindow"),
+                    lpszClassName: w!("SoulColdSystemWindow"),
                     ..Default::default()
                 };
                 // A second start after a stop finds the class already there.
                 RegisterClassW(&class);
                 CreateWindowExW(
                     WINDOW_EX_STYLE(0),
-                    w!("OctoSystemWindow"),
-                    w!("Octo"),
+                    w!("SoulColdSystemWindow"),
+                    w!("SoulCold"),
                     WS_OVERLAPPEDWINDOW,
                     0,
                     0,

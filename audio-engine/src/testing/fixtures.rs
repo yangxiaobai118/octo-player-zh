@@ -15,7 +15,7 @@ const KEPT_FOR: Duration = Duration::from_secs(60 * 60);
 pub fn temp_dir() -> PathBuf {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     static PRUNED: Once = Once::new();
-    let root = std::env::temp_dir().join("octo-audio-tests");
+    let root = std::env::temp_dir().join("soulcold-audio-tests");
     PRUNED.call_once(|| {
         if let Some(cutoff) = SystemTime::now().checked_sub(KEPT_FOR) {
             prune(&root, cutoff);
@@ -121,7 +121,7 @@ fn with_vorbis_comments(bytes: Vec<u8>, tags: &[(&str, &str)]) -> Vec<u8> {
     }
     let block_end = at + 4 + u32::from_be_bytes([0, bytes[at + 1], bytes[at + 2], bytes[at + 3]]) as usize;
     let mut body = Vec::new();
-    let vendor = b"octo-audio tests";
+    let vendor = b"soulcold-audio tests";
     body.extend_from_slice(&(vendor.len() as u32).to_le_bytes());
     body.extend_from_slice(vendor);
     body.extend_from_slice(&(tags.len() as u32).to_le_bytes());

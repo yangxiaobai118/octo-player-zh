@@ -399,9 +399,9 @@ fn ticks(value: i64) -> Duration {
     Duration::from_micros((value.max(0) / TICKS_PER_MICRO) as u64)
 }
 
-/// Set OCTO_VIDEO_SOFTWARE to decode on the processor only, for comparing.
+/// Set SOULCOLD_VIDEO_SOFTWARE to decode on the processor only, for comparing.
 fn software_only() -> bool {
-    std::env::var_os("OCTO_VIDEO_SOFTWARE").is_some()
+    std::env::var_os("SOULCOLD_VIDEO_SOFTWARE").is_some()
 }
 
 unsafe fn open_reader(

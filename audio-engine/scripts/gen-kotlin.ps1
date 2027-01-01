@@ -9,7 +9,7 @@ if (-not $OutDir) { $OutDir = 'bindings/kotlin' }
 cargo build --release --lib
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$lib = 'target/release/octo_audio.dll'
+$lib = 'target/release/soulcold_audio.dll'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 cargo run --release --features bindgen --bin uniffi-bindgen -- `
     generate --library $lib --language kotlin --out-dir $OutDir --no-format

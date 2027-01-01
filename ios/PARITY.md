@@ -2,7 +2,7 @@
 
 What the iPhone app has to match, read from the Android app on `origin/main`
 (0f11df0f, 2026-10-11). On iPhone the look is Apple's Liquid Glass and its
-native controls; the layout, behaviour, features and words are Octo's.
+native controls; the layout, behaviour, features and words are SoulCold's.
 
 `[x]` done and seen on the phone, `[~]` built, needs work, `[ ]` not built.
 
@@ -29,7 +29,7 @@ native controls; the layout, behaviour, features and words are Octo's.
 - [ ] Rating stars row
 - [x] Line slider, times, quality badge, speed mark
 - [x] Transport
-- [ ] Volume row aligned between the speakers, Octo's line slider
+- [ ] Volume row aligned between the speakers, SoulCold's line slider
 - [x] Action row: lyrics, up next, sleep timer, shuffle, repeat
 - [~] Lyrics: synced lines follow and tap to seek
 - [ ] Lyrics menu: source heading, Find or Choose other lyrics (server candidates, search), Adjust timing (this song, this output), Hide or Show lyrics
@@ -47,7 +47,7 @@ native controls; the layout, behaviour, features and words are Octo's.
 - [x] Sign-in page: scheme button, connection note, Advanced (legacy, API key, home address, headers, client certificate), certificate trust
 - [x] Server list: switch, edit, sign out, remove, add
 - [ ] Family: QR scan, invite sign-up, hand-over (receive and approve)
-- [ ] Octo detection through /api/admin/status checked against a real Octo
+- [ ] SoulCold detection through /api/admin/status checked against a real SoulCold
 
 ## Home
 
@@ -87,5 +87,5 @@ native controls; the layout, behaviour, features and words are Octo's.
 
 - [~] Now playing widget (small, medium, large): cover, title, artist, play or pause, previous and next, fed by the app
 - [~] Quick play widget: Liked songs, Recently added, Album mix, Resume
-- [~] Siri: "Play Drake in Octo" (SiriKit media request, in the car too), and App Shortcuts for play, shuffle all, resume, liked songs, recently added, album mix and radio
+- [~] Siri: "Play Drake in SoulCold" (SiriKit media request, in the car too), and App Shortcuts for play, shuffle all, resume, liked songs, recently added, album mix and radio
 - [~] Home Screen quick actions play Quick play's lists

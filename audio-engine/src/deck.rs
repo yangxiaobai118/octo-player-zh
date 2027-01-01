@@ -143,7 +143,7 @@ impl Deck {
         });
         let worker = shared.clone();
         let first = first_secs.max(AHEAD_SECS);
-        let spawned = thread::Builder::new().name("octo-deck".into()).spawn(move || {
+        let spawned = thread::Builder::new().name("soulcold-deck".into()).spawn(move || {
             let watch = worker.clone();
             // Whatever goes wrong in there, the player hears of it.
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(worker, source, http, first)))
@@ -499,7 +499,7 @@ fn run(shared: Arc<Shared>, source: String, http: HttpOptions, first_secs: f64) 
 
 // Opens a song's own address again from its first byte and seeks it to
 // `secs`: what a server that let go of the file a play was reading asks of
-// its player (Octo answers a later part 503 when a kept copy is gone). One of
+// its player (SoulCold answers a later part 503 when a kept copy is gone). One of
 // the song's reopens.
 fn reopen_from_start(
     source: &str,
@@ -756,16 +756,16 @@ mod tests {
         assert!(server.targets_asked().last().unwrap().ends_with("timeOffset=2"));
     }
 
-    fn sent_by_octo(format: &str, second: u32) -> Vec<u8> {
+    fn sent_by_soulcold(format: &str, second: u32) -> Vec<u8> {
         let name = format!("../app/src/test/resources/timed/{format}-{second}.{format}");
         std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(name)).unwrap()
     }
 
     #[test]
-    fn every_streaming_format_plays_whole_and_seeks_as_octo_sends_it() {
+    fn every_streaming_format_plays_whole_and_seeks_as_soulcold_sends_it() {
         use std::io::Write;
         for (format, kind) in [("opus", "audio/ogg"), ("aac", "audio/aac"), ("mp3", "audio/mpeg")] {
-            let (whole, rest) = (sent_by_octo(format, 0), sent_by_octo(format, 6));
+            let (whole, rest) = (sent_by_soulcold(format, 0), sent_by_soulcold(format, 6));
             let server = crate::testing::http_server::ScriptServer::start(move |asked, conn, _| {
                 let body = if asked.target.contains("timeOffset=6") { &rest } else { &whole };
                 let _ = conn.write_all(
@@ -930,7 +930,7 @@ mod tests {
         assert!(server.asked()[1].target.contains("timeOffset=0"), "{:?}", server.asked());
     }
 
-    // A plain stream whose server refuses a later part as busy (Octo does,
+    // A plain stream whose server refuses a later part as busy (SoulCold does,
     // when the kept copy a play read is gone) is opened again from its first
     // byte and goes on from where it was, to the song's end. Red when the 503
     // is asked again by bytes and the song fails.

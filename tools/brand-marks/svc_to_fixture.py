@@ -1,4 +1,4 @@
-"""Builds fixtures/brand-marks.json from the Octo server's service marks.
+"""Builds fixtures/brand-marks.json from the SoulCold server's service marks.
 
 Usage: python tools/brand-marks/svc_to_fixture.py <server>/scripts/admin-icons/brands > fixtures/brand-marks.json
 
@@ -112,7 +112,7 @@ def roles(layers):
 
 def main(folder):
     files = sorted(Path(folder).glob("svc-*.svg"))
-    result = {"viewBox": 48, "source": "Octo server scripts/admin-icons/brands/svc-*.svg", "sha256": {}, "marks": {}}
+    result = {"viewBox": 48, "source": "SoulCold server scripts/admin-icons/brands/svc-*.svg", "sha256": {}, "marks": {}}
     for path in files:
         result["sha256"][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
         root = ET.parse(path).getroot()

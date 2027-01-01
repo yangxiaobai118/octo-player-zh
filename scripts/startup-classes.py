@@ -1,12 +1,12 @@
 """Writes desktop/src/main/resources/startup-classes.txt, the classes a start
-of Octo loads in the order it loads them, which the app reads ahead on a
+of SoulCold loads in the order it loads them, which the app reads ahead on a
 thread of its own while it starts (system/ClassPreload.kt). Made from the
 class loading log of a real start of the packaged app, signed in:
 
     powershell -File scripts/measure-desktop.ps1 -WithLibrary -DryRun -ProfileDir <dir>
     set JAVA_TOOL_OPTIONS=-Xlog:class+load=info:file=<log>:uptime
-    set OCTO_PROFILE_DIR=<dir>   (and APPDATA and LOCALAPPDATA inside it)
-    start the app image's Octo.exe, wait for Home, close it
+    set SOULCOLD_PROFILE_DIR=<dir>   (and APPDATA and LOCALAPPDATA inside it)
+    start the app image's SoulCold.exe, wait for Home, close it
     PYTHONUTF8=1 python scripts/startup-classes.py <log>
 
 Classes the runtime's CDS archive already holds, and generated ones

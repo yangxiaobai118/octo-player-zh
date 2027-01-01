@@ -243,7 +243,7 @@ pub fn attach(window: isize, callback: Option<TaskbarCallback>) -> Result<(), i3
     });
     let hwnd = HWND(window as *mut _);
     unsafe {
-        // Lets the taskbar's messages through should Octo ever run raised.
+        // Lets the taskbar's messages through should SoulCold ever run raised.
         let _ = ChangeWindowMessageFilterEx(hwnd, created, MSGFLT_ALLOW, None);
         let _ = ChangeWindowMessageFilterEx(hwnd, WM_COMMAND, MSGFLT_ALLOW, None);
         APP_WINDOW.store(window, Ordering::SeqCst);
@@ -478,7 +478,7 @@ fn emit_click(button: u32) {
 fn worker_window() -> Result<isize, i32> {
     let (sender, receiver) = mpsc::channel::<Result<isize, i32>>();
     thread::Builder::new()
-        .name("octo-taskbar".into())
+        .name("soulcold-taskbar".into())
         .spawn(move || unsafe {
             let apartment = CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
             let made = (|| -> windows::core::Result<HWND> {
@@ -486,14 +486,14 @@ fn worker_window() -> Result<isize, i32> {
                 let class = WNDCLASSW {
                     lpfnWndProc: Some(worker_messages),
                     hInstance: module.into(),
-                    lpszClassName: w!("OctoTaskbarWorker"),
+                    lpszClassName: w!("SoulColdTaskbarWorker"),
                     ..Default::default()
                 };
                 RegisterClassW(&class);
                 CreateWindowExW(
                     WINDOW_EX_STYLE(0),
-                    w!("OctoTaskbarWorker"),
-                    w!("Octo taskbar"),
+                    w!("SoulColdTaskbarWorker"),
+                    w!("SoulCold taskbar"),
                     WS_OVERLAPPED,
                     0,
                     0,
@@ -678,14 +678,14 @@ mod tests {
             let class = WNDCLASSW {
                 lpfnWndProc: Some(test_messages),
                 hInstance: module.into(),
-                lpszClassName: w!("OctoTaskbarTestWindow"),
+                lpszClassName: w!("SoulColdTaskbarTestWindow"),
                 ..Default::default()
             };
             RegisterClassW(&class);
             CreateWindowExW(
                 WS_EX_TOOLWINDOW,
-                w!("OctoTaskbarTestWindow"),
-                w!("Octo taskbar test"),
+                w!("SoulColdTaskbarTestWindow"),
+                w!("SoulCold taskbar test"),
                 WS_POPUP,
                 -32000,
                 -32000,

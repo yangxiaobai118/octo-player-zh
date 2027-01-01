@@ -1,4 +1,4 @@
-"""Octo's icons: Phosphor Icons, turned into the Android vector drawables
+"""SoulCold's icons: Phosphor Icons, turned into the Android vector drawables
 both apps draw (design/src/main/res/drawable/sym_*.xml).
 
   python make_icons.py                 writes every icon icons.json names
@@ -40,7 +40,7 @@ GRID = 256.0
 
 # The release, unpacked once into the temp folder and reused after.
 def phosphor(spec: dict) -> Path:
-    where = Path(tempfile.gettempdir()) / f"octo-phosphor-{spec['version']}"
+    where = Path(tempfile.gettempdir()) / f"soulcold-phosphor-{spec['version']}"
     if (where / "package/assets/regular").is_dir():
         return where / "package"
     data = urllib.request.urlopen(spec["tarball"], timeout=60).read()

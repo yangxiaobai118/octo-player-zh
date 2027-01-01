@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "app.winters.octo.design"
+    namespace = "app.soulcold.design"
     compileSdk = 37
     defaultConfig { minSdk = 29 }
     buildFeatures { compose = true }

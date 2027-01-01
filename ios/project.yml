@@ -2,7 +2,7 @@
 # the App Intents metadata; the version comes from Info.plist. Store builds are made on Linux.
 # Day-to-day builds and installs use xtool (xtool.yml) from the same sources. The app and its
 # extensions compile their own folders here; the shared modules come from Package.swift.
-name: Octo
+name: SoulCold
 options:
   bundleIdPrefix: app.winters
   deploymentTarget:
@@ -16,14 +16,14 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
     GENERATE_INFOPLIST_FILE: YES
 packages:
-  OctoPackage:
+  SoulColdPackage:
     path: .
 targets:
-  Octo:
+  SoulCold:
     type: application
     platform: iOS
     sources:
-      - path: Sources/Octo
+      - path: Sources/SoulCold
         excludes:
           - "CoverArt"
           - "CoverArt/**"
@@ -32,15 +32,15 @@ targets:
           - "Licenses"
           - "Licenses/**"
       # Fonts and backgrounds for drawn playlist covers, read from a CoverArt folder.
-      - path: Sources/Octo/CoverArt
+      - path: Sources/SoulCold/CoverArt
         type: folder
         buildPhase: resources
       # The tone the phone plays once to find whether it plays the Opus files it writes.
-      - path: Sources/Octo/Probe
+      - path: Sources/SoulCold/Probe
         type: folder
         buildPhase: resources
-      # The notices of the code Octo bundles, shown in About.
-      - path: Sources/Octo/Licenses
+      # The notices of the code SoulCold bundles, shown in About.
+      - path: Sources/SoulCold/Licenses
         type: folder
         buildPhase: resources
       - path: XcodeSupport
@@ -50,57 +50,57 @@ targets:
       - path: PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
-      - package: OctoPackage
-        products: [OctoKit, ShareInbox, OctoSystem, OctoIntents]
-      - target: OctoShare
-      - target: OctoWidgets
+      - package: SoulColdPackage
+        products: [SoulColdKit, ShareInbox, SoulColdSystem, SoulColdIntents]
+      - target: SoulColdShare
+      - target: SoulColdWidgets
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.winters.octo
-        PRODUCT_NAME: Octo
+        PRODUCT_BUNDLE_IDENTIFIER: app.soulcold
+        PRODUCT_NAME: SoulCold
         INFOPLIST_FILE: Info.plist
-        CODE_SIGN_ENTITLEMENTS: Octo.entitlements
+        CODE_SIGN_ENTITLEMENTS: SoulCold.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-  OctoShare:
+  SoulColdShare:
     type: app-extension
     platform: iOS
     sources:
-      - path: Sources/OctoShare
+      - path: Sources/SoulColdShare
       - path: PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
-      - package: OctoPackage
-        products: [ShareInbox, OctoWords]
+      - package: SoulColdPackage
+        products: [ShareInbox, SoulColdWords]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.winters.octo.share
-        PRODUCT_NAME: OctoShare
-        INFOPLIST_FILE: OctoShare-Info.plist
-        CODE_SIGN_ENTITLEMENTS: OctoShare.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: app.soulcold.share
+        PRODUCT_NAME: SoulColdShare
+        INFOPLIST_FILE: SoulColdShare-Info.plist
+        CODE_SIGN_ENTITLEMENTS: SoulColdShare.entitlements
         SKIP_INSTALL: YES
-  OctoWidgets:
+  SoulColdWidgets:
     type: app-extension
     platform: iOS
     sources:
-      - path: Sources/OctoWidgets
+      - path: Sources/SoulColdWidgets
       - path: PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
-      - package: OctoPackage
-        products: [OctoSystem, OctoIntents]
+      - package: SoulColdPackage
+        products: [SoulColdSystem, SoulColdIntents]
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.winters.octo.widgets
-        PRODUCT_NAME: OctoWidgets
-        INFOPLIST_FILE: OctoWidgets-Info.plist
-        CODE_SIGN_ENTITLEMENTS: OctoWidgets.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: app.soulcold.widgets
+        PRODUCT_NAME: SoulColdWidgets
+        INFOPLIST_FILE: SoulColdWidgets-Info.plist
+        CODE_SIGN_ENTITLEMENTS: SoulColdWidgets.entitlements
         SKIP_INSTALL: YES
 schemes:
-  Octo:
+  SoulCold:
     build:
       targets:
-        Octo: all
+        SoulCold: all
     archive:
       config: Release

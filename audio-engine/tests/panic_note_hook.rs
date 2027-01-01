@@ -1,8 +1,8 @@
-use octo_audio::panic_note::{self, PanicHeader};
+use soulcold_audio::panic_note::{self, PanicHeader};
 
 #[test]
 fn a_panic_in_a_thread_writes_one_note_and_a_repeat_writes_none() {
-    let dir = std::env::temp_dir().join(format!("octo-panic-note-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("soulcold-panic-note-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     panic_note::install(
         &dir,
@@ -35,7 +35,7 @@ fn a_panic_in_a_thread_writes_one_note_and_a_repeat_writes_none() {
     assert_eq!(notes.len(), 1, "three panics from one place write one note");
     assert_eq!(panic_note::written(), 1);
     let text = std::fs::read_to_string(&notes[0]).unwrap();
-    assert!(text.starts_with("OCTO-ENGINE-PANIC 1\n"));
+    assert!(text.starts_with("SOULCOLD-ENGINE-PANIC 1\n"));
     assert!(text.contains("message=probe boom"));
     assert!(text.contains("thread=probe"));
     assert!(!dir.read_dir().unwrap().any(|e| e.unwrap().path().to_string_lossy().ends_with(".part")));

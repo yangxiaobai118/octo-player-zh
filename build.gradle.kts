@@ -77,11 +77,11 @@ class TestTempDir(@get:Internal val dir: File) : CommandLineArgumentProvider {
 
 object TestTemp {
     private val root = File(System.getProperty("java.io.tmpdir"))
-    private val name = Regex("octo-t[0-9a-f]{1,8}")
+    private val name = Regex("soulcold-t[0-9a-f]{1,8}")
     private const val STALE_MS = 24L * 60 * 60 * 1000
 
     /** A short folder name that stays the same for one test task of one module in one checkout. */
-    fun folderFor(key: String) = File(root, "octo-t" + Integer.toHexString(key.hashCode()))
+    fun folderFor(key: String) = File(root, "soulcold-t" + Integer.toHexString(key.hashCode()))
 
     /**
      * Removes other test tasks' folders untouched for a day: what the last,

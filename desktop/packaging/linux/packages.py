@@ -1,9 +1,9 @@
-"""Octo for Linux as an AppImage and as an Arch Linux (pacman) package, from
-the same app image as the DEB, RPM and Flatpak (createDistributable's Octo
+"""SoulCold for Linux as an AppImage and as an Arch Linux (pacman) package, from
+the same app image as the DEB, RPM and Flatpak (createDistributable's SoulCold
 folder, with its own Java runtime and the audio engine).
 
   packages.py appimage --image DIR --version 1.13.0 --out DIR [--appimagetool FILE]
-      Builds Octo-<version>-linux-x64.AppImage (run through
+      Builds SoulCold-<version>-linux-x64.AppImage (run through
       ./gradlew :desktop:packageAppImage). Needs curl and Linux x64: it
       fetches appimagetool at a pinned version (or takes FILE, fetched
       beforehand), checks its SHA-256, and
@@ -11,7 +11,7 @@ folder, with its own Java runtime and the audio engine).
       is the one inside that same appimagetool, so nothing else is fetched.
 
   packages.py pacman --image DIR --version 1.13.0 --out DIR
-      Builds Octo-<version>-linux-x64.pkg.tar.zst (./gradlew
+      Builds SoulCold-<version>-linux-x64.pkg.tar.zst (./gradlew
       :desktop:packagePacman) with makepkg on Arch, or elsewhere in a
       throwaway archlinux:base-devel container (Docker), which also
       installs the package and checks its files.
@@ -19,8 +19,8 @@ folder, with its own Java runtime and the audio engine).
   packages.py self-test
       Checks the layouts, names and versions, with no tools.
 
-The AppImage replaces itself when Octo updates (update/AppImageUpdate.kt):
-the app's updater takes Octo-<version>-linux-x64.AppImage from the release.
+The AppImage replaces itself when SoulCold updates (update/AppImageUpdate.kt):
+the app's updater takes SoulCold-<version>-linux-x64.AppImage from the release.
 A pacman install updates with sudo pacman -U, as Settings > About says.
 """
 import argparse
@@ -37,15 +37,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-APP_ID = "app.winters.octo"
+APP_ID = "app.soulcold"
 # The entry name the deb and rpm install and the app writes for itself
 # (system/LinkRegistration.kt); the media controls name it too.
-ENTRY = "octo-Octo.desktop"
+ENTRY = "soulcold-SoulCold.desktop"
 FLATPAK_ENTRY = HERE / "flatpak" / f"{APP_ID}.desktop"
 APPRUN = HERE / "appimage" / "AppRun"
 PKGBUILD = HERE / "pacman" / "PKGBUILD.in"
 CONTAINER = HERE / "pacman" / "build-in-container.sh"
-ICON = ROOT / "desktop" / "icons" / "octo.png"
+ICON = ROOT / "desktop" / "icons" / "soulcold.png"
 LICENSE = ROOT / "LICENSE"
 APPIMAGETOOL_VERSION = "1.9.1"
 APPIMAGETOOL_SHA256 = "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
@@ -74,10 +74,10 @@ def sha256(path: Path) -> str:
 # The image must be createDistributable's, made for this very version: the
 # launcher's settings carry the version the app shows and compares.
 def check_image(image: Path, version: str) -> None:
-    if not (image / "bin" / "Octo").is_file():
-        fail(f"{image} is not createDistributable's Octo folder (no bin/Octo)")
-    config = image / "lib" / "app" / "Octo.cfg"
-    if not config.is_file() or f"java-options=-Docto.version={version}" not in config.read_text(encoding="utf-8").splitlines():
+    if not (image / "bin" / "SoulCold").is_file():
+        fail(f"{image} is not createDistributable's SoulCold folder (no bin/SoulCold)")
+    config = image / "lib" / "app" / "SoulCold.cfg"
+    if not config.is_file() or f"java-options=-Dsoulcold.version={version}" not in config.read_text(encoding="utf-8").splitlines():
         fail(f"{image} was not built as version {version}")
 
 
@@ -105,15 +105,15 @@ def pkgver(version: str) -> str:
 # The AppImage's folder: the app under usr/, the start script, and the entry
 # and icon an AppImage keeps at its top.
 def appdir(image: Path, work: Path, version: str) -> Path:
-    folder = work / "Octo.AppDir"
+    folder = work / "SoulCold.AppDir"
     shutil.copytree(image, folder / "usr", symlinks=True)
     # The image comes from createDistributable, never the portable zip, but
     # an AppImage updates itself, so it must never carry the portable mark.
-    (folder / "usr" / "lib" / "app" / "octo-portable").unlink(missing_ok=True)
+    (folder / "usr" / "lib" / "app" / "soulcold-portable").unlink(missing_ok=True)
     shutil.copyfile(APPRUN, folder / "AppRun")
     (folder / "AppRun").chmod(0o755)
-    (folder / ENTRY).write_text(entry_for("Octo", "octo", [f"X-AppImage-Version={version}"]), encoding="utf-8", newline="\n")
-    shutil.copyfile(ICON, folder / "octo.png")
+    (folder / ENTRY).write_text(entry_for("SoulCold", "soulcold", [f"X-AppImage-Version={version}"]), encoding="utf-8", newline="\n")
+    shutil.copyfile(ICON, folder / "soulcold.png")
     shutil.copyfile(ICON, folder / ".DirIcon")
     return folder
 
@@ -141,7 +141,7 @@ def appimagetool(given: Path | None = None) -> Path:
 def appimage(image: Path, version: str, out: Path, tool: Path | None = None) -> Path:
     check_image(image, version)
     out.mkdir(parents=True, exist_ok=True)
-    target = out / f"Octo-{version}-linux-x64.AppImage"
+    target = out / f"SoulCold-{version}-linux-x64.AppImage"
     tool = appimagetool(tool)
     with tempfile.TemporaryDirectory(prefix="appimage-", dir=out.parent) as temp:
         work = Path(temp)
@@ -160,12 +160,12 @@ def appimage(image: Path, version: str, out: Path, tool: Path | None = None) -> 
 
 # The files the PKGBUILD packs: the app, its entry and icon, and the license.
 def pacman_sources(image: Path, work: Path) -> Path:
-    archive = work / "octo.tar.gz"
-    (work / ENTRY).write_text(entry_for("octo", APP_ID), encoding="utf-8", newline="\n")
+    archive = work / "soulcold.tar.gz"
+    (work / ENTRY).write_text(entry_for("soulcold", APP_ID), encoding="utf-8", newline="\n")
     shutil.copyfile(ICON, work / f"{APP_ID}.png")
     shutil.copyfile(LICENSE, work / "LICENSE")
     with tarfile.open(archive, "w:gz") as tar:
-        tar.add(image, arcname="Octo")
+        tar.add(image, arcname="SoulCold")
         for name in [ENTRY, f"{APP_ID}.png", "LICENSE"]:
             tar.add(work / name, arcname=name)
     return archive
@@ -178,7 +178,7 @@ def pkgbuild_for(version: str, checksum: str) -> str:
 def pacman(image: Path, version: str, out: Path) -> Path:
     check_image(image, version)
     out.mkdir(parents=True, exist_ok=True)
-    target = out / f"Octo-{version}-linux-x64.pkg.tar.zst"
+    target = out / f"SoulCold-{version}-linux-x64.pkg.tar.zst"
     with tempfile.TemporaryDirectory(prefix="pacman-", dir=out.parent) as temp:
         work = Path(temp)
         archive = pacman_sources(image, work)
@@ -201,13 +201,13 @@ def pacman(image: Path, version: str, out: Path) -> Path:
 
 # A made-up app image, as createDistributable lays one out.
 def fake_image(root: Path, version: str) -> Path:
-    image = root / "Octo"
+    image = root / "SoulCold"
     (image / "bin").mkdir(parents=True)
-    (image / "bin" / "Octo").write_text("#!/bin/sh\n", encoding="utf-8")
+    (image / "bin" / "SoulCold").write_text("#!/bin/sh\n", encoding="utf-8")
     (image / "lib" / "app").mkdir(parents=True)
-    (image / "lib" / "app" / "Octo.cfg").write_text(f"[JavaOptions]\njava-options=-Docto.version={version}\n", encoding="utf-8")
-    (image / "lib" / "app" / "octo-portable").write_text("", encoding="utf-8")
-    (image / "lib" / "Octo.png").write_bytes(b"png")
+    (image / "lib" / "app" / "SoulCold.cfg").write_text(f"[JavaOptions]\njava-options=-Dsoulcold.version={version}\n", encoding="utf-8")
+    (image / "lib" / "app" / "soulcold-portable").write_text("", encoding="utf-8")
+    (image / "lib" / "SoulCold.png").write_bytes(b"png")
     return image
 
 
@@ -231,18 +231,18 @@ def self_test() -> None:
     # The entries start each package's own program and name its own icon,
     # with every other line (types, window class) as the Flatpak's.
     flatpak = FLATPAK_ENTRY.read_text(encoding="utf-8").splitlines()
-    for program, icon in [("Octo", "octo"), ("octo", APP_ID)]:
+    for program, icon in [("SoulCold", "soulcold"), ("soulcold", APP_ID)]:
         lines = entry_for(program, icon).splitlines()
         assert f"Exec={program} %U" in lines and f"Icon={icon}" in lines, lines
         assert [l for l in lines if not l.startswith(("Exec=", "Icon="))] == [l for l in flatpak if not l.startswith(("Exec=", "Icon="))]
-    assert entry_for("octo", APP_ID) == FLATPAK_ENTRY.read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert entry_for("soulcold", APP_ID) == FLATPAK_ENTRY.read_text(encoding="utf-8").replace("\r\n", "\n")
     text = pkgbuild_for("1.13.0-beta.2", "ab" * 32)
     assert "pkgver=1.13.0pre.beta.2\n" in text and "sha256sums=('" + "ab" * 32 + "')" in text and "@" not in text
     assert f"/usr/share/applications/{ENTRY}" in text and f"{APP_ID}.png" in text
     container = CONTAINER.read_text(encoding="utf-8")
     assert f"/usr/share/applications/{ENTRY}" in container and "EARLY_PKGVER" in container
     assert 'if [ "$builder_uid" = 0 ]' in container, "a build started by root still needs a builder makepkg accepts"
-    assert 'exec "$here/usr/bin/Octo" "$@"' in APPRUN.read_text(encoding="utf-8")
+    assert 'exec "$here/usr/bin/SoulCold" "$@"' in APPRUN.read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         image = fake_image(root, "1.13.0")
@@ -254,16 +254,16 @@ def self_test() -> None:
         assert refuses(lambda: appimagetool(impostor)), "a tool that isn't the pinned one never runs"
         (root / "work-appimage").mkdir()
         folder = appdir(image, root / "work-appimage", "1.13.0")
-        for name in ["AppRun", ENTRY, "octo.png", ".DirIcon", "usr/bin/Octo", "usr/lib/Octo.png"]:
+        for name in ["AppRun", ENTRY, "soulcold.png", ".DirIcon", "usr/bin/SoulCold", "usr/lib/SoulCold.png"]:
             assert (folder / name).is_file(), name
-        assert not (folder / "usr/lib/app/octo-portable").exists(), "an AppImage must never look portable"
+        assert not (folder / "usr/lib/app/soulcold-portable").exists(), "an AppImage must never look portable"
         entry = (folder / ENTRY).read_text(encoding="utf-8")
-        assert "Exec=Octo %U" in entry and "Icon=octo\n" in entry and "X-AppImage-Version=1.13.0" in entry
+        assert "Exec=SoulCold %U" in entry and "Icon=soulcold\n" in entry and "X-AppImage-Version=1.13.0" in entry
         work = root / "work-pacman"
         work.mkdir()
         with tarfile.open(pacman_sources(image, work)) as tar:
             names = set(tar.getnames())
-        assert {"Octo/bin/Octo", "Octo/lib/app/Octo.cfg", ENTRY, f"{APP_ID}.png", "LICENSE"} <= names, names
+        assert {"SoulCold/bin/SoulCold", "SoulCold/lib/app/SoulCold.cfg", ENTRY, f"{APP_ID}.png", "LICENSE"} <= names, names
     for path in [APPRUN, PKGBUILD, CONTAINER, Path(__file__)]:
         text = path.read_text(encoding="utf-8")
         assert chr(0x2014) not in text and chr(0x2013) not in text, f"{path.name} has a long dash"

@@ -1,4 +1,4 @@
-//! The Octo desktop app's hooks into the operating system, as a few plain C
+//! The SoulCold desktop app's hooks into the operating system, as a few plain C
 //! functions the Kotlin side calls through JNA:
 //!
 //! - Windows: the system media controls (the media keys, the volume
@@ -171,14 +171,14 @@ unsafe fn text(value: *const c_char) -> String {
 
 /// Which version of these calls the library offers.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_system_version() -> i32 {
+pub extern "C" fn soulcold_system_version() -> i32 {
     4
 }
 
 /// Starts listening to the system: its media buttons, and sleep and wake.
 /// Calling it again only changes the callback.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_system_start(callback: Option<EventCallback>) -> i32 {
+pub extern "C" fn soulcold_system_start(callback: Option<EventCallback>) -> i32 {
     guarded(|| {
         *CALLBACK.lock().unwrap_or_else(|e| e.into_inner()) = callback;
         platform::start()
@@ -191,7 +191,7 @@ pub extern "C" fn octo_system_start(callback: Option<EventCallback>) -> i32 {
 /// The strings must be null or NUL terminated, and `art` must point to
 /// `art_len` bytes when it is not null.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn octo_system_set_track(
+pub unsafe extern "C" fn soulcold_system_set_track(
     title: *const c_char,
     artist: *const c_char,
     album: *const c_char,
@@ -222,20 +222,20 @@ pub unsafe extern "C" fn octo_system_set_track(
 /// Shows whether the song plays, where it is, and which buttons work, at
 /// the speed it was recorded. `status` is 1 stopped, 2 playing, 3 paused.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_system_set_playback(
+pub extern "C" fn soulcold_system_set_playback(
     status: i32,
     position_ms: i64,
     can_previous: i32,
     can_next: i32,
 ) -> i32 {
-    octo_system_set_playback_at_rate(status, position_ms, can_previous, can_next, 1.0)
+    soulcold_system_set_playback_at_rate(status, position_ms, can_previous, can_next, 1.0)
 }
 
 /// The same, with `rate`: how fast the place moves on while playing (1.5
 /// at one and a half times the speed, 0 while waiting for sound). Since
 /// version 2.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_system_set_playback_at_rate(
+pub extern "C" fn soulcold_system_set_playback_at_rate(
     status: i32,
     position_ms: i64,
     can_previous: i32,
@@ -256,13 +256,13 @@ pub extern "C" fn octo_system_set_playback_at_rate(
 
 /// Takes the song away, as when the queue is emptied.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_system_clear() -> i32 {
+pub extern "C" fn soulcold_system_clear() -> i32 {
     guarded(platform::clear)
 }
 
 /// Stops listening and lets go of everything.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_system_stop() {
+pub extern "C" fn soulcold_system_stop() {
     let _ = catch_unwind(|| {
         platform::stop();
         *CALLBACK.lock().unwrap_or_else(|e| e.into_inner()) = None;
@@ -278,7 +278,7 @@ pub extern "C" fn octo_system_stop() {
 /// # Safety
 /// `buffer` must point to `capacity` writable bytes, or be null with 0.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn octo_system_describe_sessions(buffer: *mut u8, capacity: usize) -> i64 {
+pub unsafe extern "C" fn soulcold_system_describe_sessions(buffer: *mut u8, capacity: usize) -> i64 {
     let result = catch_unwind(platform::describe_sessions);
     match result {
         Ok(Ok(text)) => {
@@ -304,7 +304,7 @@ pub type ButtonCallback = extern "C" fn(button: i32);
 /// Starts looking after the taskbar button of the app's window, `window`
 /// being its handle (an HWND). Clicks come back through `callback`.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_taskbar_attach(window: isize, callback: Option<ButtonCallback>) -> i32 {
+pub extern "C" fn soulcold_taskbar_attach(window: isize, callback: Option<ButtonCallback>) -> i32 {
     #[cfg(windows)]
     return guarded(|| taskbar::attach(window, callback));
     #[cfg(not(windows))]
@@ -316,7 +316,7 @@ pub extern "C" fn octo_taskbar_attach(window: isize, callback: Option<ButtonCall
 
 /// Lets go of the window's taskbar button.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_taskbar_detach() {
+pub extern "C" fn soulcold_taskbar_detach() {
     #[cfg(windows)]
     let _ = catch_unwind(taskbar::detach);
 }
@@ -324,7 +324,7 @@ pub extern "C" fn octo_taskbar_detach() {
 /// The size in pixels the thumbnail buttons' icons are drawn at, or a
 /// negative number where there are none.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_taskbar_icon_size() -> i32 {
+pub extern "C" fn soulcold_taskbar_icon_size() -> i32 {
     #[cfg(windows)]
     return catch_unwind(taskbar::icon_size).unwrap_or(PANICKED);
     #[cfg(not(windows))]
@@ -338,7 +338,7 @@ pub extern "C" fn octo_taskbar_icon_size() -> i32 {
 /// # Safety
 /// `pixels` must point to `length` readable bytes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn octo_taskbar_set_icons(pixels: *const u8, length: usize, size: i32) -> i32 {
+pub unsafe extern "C" fn soulcold_taskbar_set_icons(pixels: *const u8, length: usize, size: i32) -> i32 {
     if pixels.is_null() {
         return BAD_ARGUMENT;
     }
@@ -358,7 +358,7 @@ pub unsafe extern "C" fn octo_taskbar_set_icons(pixels: *const u8, length: usize
 /// The tips must be null or NUL terminated.
 #[unsafe(no_mangle)]
 #[allow(clippy::too_many_arguments)]
-pub unsafe extern "C" fn octo_taskbar_set_buttons(
+pub unsafe extern "C" fn soulcold_taskbar_set_buttons(
     shown: i32,
     playing: i32,
     previous: i32,
@@ -391,7 +391,7 @@ pub unsafe extern "C" fn octo_taskbar_set_buttons(
 /// The progress on the button: `kind` 0 none, 1 normal, 2 paused, 3 an
 /// error; `done` out of `total`, in any unit.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_taskbar_set_progress(kind: i32, done: i64, total: i64) -> i32 {
+pub extern "C" fn soulcold_taskbar_set_progress(kind: i32, done: i64, total: i64) -> i32 {
     #[cfg(windows)]
     return guarded(|| {
         let kind = taskbar::ProgressKind::from_code(kind).ok_or(BAD_ARGUMENT)?;
@@ -407,7 +407,7 @@ pub extern "C" fn octo_taskbar_set_progress(kind: i32, done: i64, total: i64) ->
 /// Applies the buttons and progress now and answers how the taskbar took
 /// them, for checking by hand. The app itself never waits on this.
 #[unsafe(no_mangle)]
-pub extern "C" fn octo_taskbar_sync_now() -> i32 {
+pub extern "C" fn soulcold_taskbar_sync_now() -> i32 {
     #[cfg(windows)]
     return guarded(taskbar::sync_now);
     #[cfg(not(windows))]
@@ -428,7 +428,7 @@ unsafe fn write_lines(lines: &[String], buffer: *mut u8, capacity: usize) -> i64
 }
 
 /// Replaces the jump list. `items` holds one entry per line, its fields
-/// split by tabs: heading, name, the command line Octo starts with, tip,
+/// split by tabs: heading, name, the command line SoulCold starts with, tip,
 /// icon file (empty for the program's own) and icon number. `program` is
 /// the program each entry starts. `app_id` is null for the app's own list.
 /// The command lines of entries the listener took out of the list come
@@ -439,7 +439,7 @@ unsafe fn write_lines(lines: &[String], buffer: *mut u8, capacity: usize) -> i64
 /// The strings must be null or NUL terminated, and `removed` must point to
 /// `capacity` writable bytes, or be null with 0.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn octo_jump_list_set(
+pub unsafe extern "C" fn soulcold_jump_list_set(
     app_id: *const c_char,
     program: *const c_char,
     items: *const c_char,
@@ -465,12 +465,12 @@ pub unsafe extern "C" fn octo_jump_list_set(
 }
 
 /// The command lines of the entries the listener took out of the jump
-/// list, one per line, written as `octo_jump_list_set` writes them.
+/// list, one per line, written as `soulcold_jump_list_set` writes them.
 ///
 /// # Safety
-/// As for `octo_jump_list_set`.
+/// As for `soulcold_jump_list_set`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn octo_jump_list_removed(
+pub unsafe extern "C" fn soulcold_jump_list_removed(
     app_id: *const c_char,
     removed: *mut u8,
     capacity: usize,
@@ -496,7 +496,7 @@ pub unsafe extern "C" fn octo_jump_list_removed(
 /// # Safety
 /// `app_id` must be null or NUL terminated.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn octo_jump_list_clear(app_id: *const c_char) -> i32 {
+pub unsafe extern "C" fn soulcold_jump_list_clear(app_id: *const c_char) -> i32 {
     #[cfg(windows)]
     {
         let id = unsafe { text(app_id) };
@@ -533,19 +533,19 @@ mod tests {
 
     #[test]
     fn the_rate_call_checks_its_status_too() {
-        assert_eq!(octo_system_set_playback_at_rate(9, 0, 0, 0, 1.5), BAD_ARGUMENT);
-        assert_eq!(octo_system_version(), 4);
+        assert_eq!(soulcold_system_set_playback_at_rate(9, 0, 0, 0, 1.5), BAD_ARGUMENT);
+        assert_eq!(soulcold_system_version(), 4);
     }
 
     #[test]
     fn lines_are_written_as_far_as_they_fit() {
-        let lines = vec!["octo://play/album/1".to_string(), "octo://play/album/2".to_string()];
+        let lines = vec!["soulcold://play/album/1".to_string(), "soulcold://play/album/2".to_string()];
         let mut small = [0u8; 10];
         let full = unsafe { write_lines(&lines, small.as_mut_ptr(), small.len()) };
         assert_eq!(full, 39);
-        assert_eq!(&small, b"octo://pla");
+        assert_eq!(&small, b"soulcold://pla");
         assert_eq!(unsafe { write_lines(&[], std::ptr::null_mut(), 0) }, 0);
-        assert_eq!(unsafe { octo_taskbar_set_icons(std::ptr::null(), 0, 16) }, BAD_ARGUMENT);
+        assert_eq!(unsafe { soulcold_taskbar_set_icons(std::ptr::null(), 0, 16) }, BAD_ARGUMENT);
     }
 
     #[test]
@@ -561,6 +561,6 @@ mod tests {
         assert_eq!(Status::from_code(2), Some(Status::Playing));
         assert_eq!(Status::from_code(3), Some(Status::Paused));
         assert_eq!(Status::from_code(0), None);
-        assert_eq!(octo_system_set_playback(9, 0, 0, 0), BAD_ARGUMENT);
+        assert_eq!(soulcold_system_set_playback(9, 0, 0, 0), BAD_ARGUMENT);
     }
 }

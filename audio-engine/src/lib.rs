@@ -1,4 +1,4 @@
-//! The audio engine for the Octo desktop app.
+//! The audio engine for the SoulCold desktop app.
 
 uniffi::setup_scaffolding!();
 

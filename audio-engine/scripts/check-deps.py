@@ -18,7 +18,7 @@ SECTIONS = ["dependencies", "dev-dependencies", "build-dependencies"]
 def newest(name: str) -> str | None:
     request = urllib.request.Request(
         f"https://crates.io/api/v1/crates/{name}",
-        headers={"User-Agent": "octo-audio-check-deps"},
+        headers={"User-Agent": "soulcold-audio-check-deps"},
     )
     with urllib.request.urlopen(request, timeout=20) as response:
         crate = json.load(response)["crate"]

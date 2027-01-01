@@ -4,10 +4,10 @@
 #               没有时 release APK 未签名，debug APK 照常可装）
 # - Windows   : MSI 安装包 + portable zip
 # - Linux     : deb、rpm、AppImage、pacman、Flatpak、portable zip，以及 opt-in 的
-#               native Wayland 便携包（Octo-Wayland-<版本>-linux-x64.tar.gz）
+#               native Wayland 便携包（SoulCold-Wayland-<版本>-linux-x64.tar.gz）
 # - macOS     : DMG（Apple silicon）。仓库有 5 个 MACOS_* secrets 时签名；没有证书时只出
 #               未签名的测试版 DMG，且要求 version 留空（上游只允许 release 版本签名出包）
-# - iPhone    : 未签名 IPA（xcode-27 runner 上 xcodebuild 出的 Release 包，打包成 Payload/Octo.app），
+# - iPhone    : 未签名 IPA（xcode-27 runner 上 xcodebuild 出的 Release 包，打包成 Payload/SoulCold.app），
 #               由 AltStore / SideStore 侧载时再签。仓库没有 xcode-27 runner 时不要勾选 ios。
 #
 # 触发：Actions 页手动 Run workflow；推送 zh-v<版本> 标签（如 zh-v1.20.0-zh.1）；或 main 上
@@ -98,33 +98,33 @@ jobs:
           java-version: 25
 
       - name: 构建号
-        run: echo "OCTO_BUILD=${{ needs.version.outputs.build }}" >> "$GITHUB_ENV"
+        run: echo "SOULCOLD_BUILD=${{ needs.version.outputs.build }}" >> "$GITHUB_ENV"
 
       - name: Release 签名密钥（有 secrets 才解码）
         env:
-          KEYSTORE: ${{ secrets.OCTO_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE: ${{ secrets.SOULCOLD_ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE" ]; then
             umask 077
-            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/octo-release.jks"
-            echo "OCTO_ANDROID_KEYSTORE=$RUNNER_TEMP/octo-release.jks" >> "$GITHUB_ENV"
+            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/soulcold-release.jks"
+            echo "SOULCOLD_ANDROID_KEYSTORE=$RUNNER_TEMP/soulcold-release.jks" >> "$GITHUB_ENV"
           else
-            echo "::notice::未设置 OCTO_ANDROID_KEYSTORE_BASE64：release APK 未签名，debug APK 照常可装。"
+            echo "::notice::未设置 SOULCOLD_ANDROID_KEYSTORE_BASE64：release APK 未签名，debug APK 照常可装。"
           fi
 
       - name: debug 与 release APK
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          OCTO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.OCTO_ANDROID_KEYSTORE_PASSWORD }}
-          OCTO_ANDROID_KEY_ALIAS: ${{ secrets.OCTO_ANDROID_KEY_ALIAS }}
-          OCTO_ANDROID_KEY_PASSWORD: ${{ secrets.OCTO_ANDROID_KEY_PASSWORD }}
+          SOULCOLD_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.SOULCOLD_ANDROID_KEYSTORE_PASSWORD }}
+          SOULCOLD_ANDROID_KEY_ALIAS: ${{ secrets.SOULCOLD_ANDROID_KEY_ALIAS }}
+          SOULCOLD_ANDROID_KEY_PASSWORD: ${{ secrets.SOULCOLD_ANDROID_KEY_PASSWORD }}
         run: |
           # 没有签名密钥时也别把空的密码交给 Gradle：空环境变量会让 signingConfigs 以为密钥在。
-          if [ -z "${OCTO_ANDROID_KEYSTORE:-}" ]; then
-            unset OCTO_ANDROID_KEYSTORE_PASSWORD OCTO_ANDROID_KEY_ALIAS OCTO_ANDROID_KEY_PASSWORD
+          if [ -z "${SOULCOLD_ANDROID_KEYSTORE:-}" ]; then
+            unset SOULCOLD_ANDROID_KEYSTORE_PASSWORD SOULCOLD_ANDROID_KEY_ALIAS SOULCOLD_ANDROID_KEY_PASSWORD
           fi
-          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon --console=plain -Pkotlin.daemon.jvmargs=-Xmx3g)
-          if [ -n "$VERSION" ]; then args+=(-PoctoAndroidVersion="$VERSION"); fi
+          args=(-PsoulcoldBuild="$SOULCOLD_BUILD" --no-daemon --console=plain -Pkotlin.daemon.jvmargs=-Xmx3g)
+          if [ -n "$VERSION" ]; then args+=(-PsoulcoldAndroidVersion="$VERSION"); fi
           set -o pipefail
           # debug 与 release 分两次 Gradle 调用：同一次里两个变体一起编译会把 Kotlin 编译进程撑到
           # OutOfMemoryError（2027-01-01 那次出包就是这样挂的），分开跑各占一份堆就行。
@@ -138,11 +138,11 @@ jobs:
 
       - name: 清掉签名密钥
         if: always()
-        run: rm -f "$RUNNER_TEMP/octo-release.jks"
+        run: rm -f "$RUNNER_TEMP/soulcold-release.jks"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Octo-android
+          name: SoulCold-android
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
@@ -184,10 +184,10 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          OCTO_BUILD: ${{ needs.version.outputs.build }}
+          SOULCOLD_BUILD: ${{ needs.version.outputs.build }}
         run: |
-          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon --console=plain)
-          if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
+          args=(-PsoulcoldBuild="$SOULCOLD_BUILD" --no-daemon --console=plain)
+          if [ -n "$VERSION" ]; then args+=(-PsoulcoldDesktopVersion="$VERSION"); fi
           set -o pipefail
           if ! ./gradlew :desktop:packageMsi :desktop:packagePortableZip "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle-windows.log"; then
             bash scripts/ci/annotate-gradle-failure.sh "$RUNNER_TEMP/gradle-windows.log" "Windows 构建失败"
@@ -196,7 +196,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Octo-windows-x64
+          name: SoulCold-windows-x64
           path: |
             desktop/build/compose/binaries/main/msi/*.msi
             desktop/build/compose/binaries/main/zip/*.zip
@@ -248,10 +248,10 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          OCTO_BUILD: ${{ needs.version.outputs.build }}
+          SOULCOLD_BUILD: ${{ needs.version.outputs.build }}
         run: |
-          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon --console=plain)
-          if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
+          args=(-PsoulcoldBuild="$SOULCOLD_BUILD" --no-daemon --console=plain)
+          if [ -n "$VERSION" ]; then args+=(-PsoulcoldDesktopVersion="$VERSION"); fi
           for task in :desktop:packageDeb :desktop:packageRpm :desktop:packagePortableZip :desktop:packageFlatpak :desktop:packageAppImage :desktop:packagePacman; do
             # 每个包单独构建，失败的重试一次只重跑那一个。
             if ! python3 scripts/release/release_assets.py retry --what "$task" --tries 2 -- ./gradlew "$task" "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle-linux.log"; then
@@ -264,10 +264,10 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          OCTO_BUILD: ${{ needs.version.outputs.build }}
+          SOULCOLD_BUILD: ${{ needs.version.outputs.build }}
         run: |
-          args=(-PoctoBuild="$OCTO_BUILD" -Poctowayland=true --no-daemon --console=plain)
-          if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
+          args=(-PsoulcoldBuild="$SOULCOLD_BUILD" -Psoulcoldwayland=true --no-daemon --console=plain)
+          if [ -n "$VERSION" ]; then args+=(-PsoulcoldDesktopVersion="$VERSION"); fi
           set -o pipefail
           if ! ./gradlew :desktop-wayland:packagePortable "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle-wayland.log"; then
             bash scripts/ci/annotate-gradle-failure.sh "$RUNNER_TEMP/gradle-wayland.log" "Wayland 构建失败"
@@ -276,7 +276,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Octo-linux-x64
+          name: SoulCold-linux-x64
           path: |
             desktop/build/compose/binaries/main/deb/*.deb
             desktop/build/compose/binaries/main/rpm/*.rpm
@@ -284,7 +284,7 @@ jobs:
             desktop/build/compose/binaries/main/appimage/*.AppImage
             desktop/build/compose/binaries/main/pacman/*.pkg.tar.zst
             desktop/build/compose/binaries/main/zip/*.zip
-            desktop-wayland/build/distributions/Octo-Wayland-*-linux-x64.tar.gz
+            desktop-wayland/build/distributions/SoulCold-Wayland-*-linux-x64.tar.gz
           if-no-files-found: error
 
   macos:
@@ -298,7 +298,7 @@ jobs:
 
       - name: 构建号
         shell: bash
-        run: echo "OCTO_BUILD=${{ needs.version.outputs.build }}" >> "$GITHUB_ENV"
+        run: echo "SOULCOLD_BUILD=${{ needs.version.outputs.build }}" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v6
         with:
@@ -332,9 +332,9 @@ jobs:
             echo "::notice::没有 Mac 签名证书（缺少 ${missing[*]}），只构建未签名测试版 DMG。"
             exit 0
           fi
-          keychain="$RUNNER_TEMP/octo-signing.keychain-db"
+          keychain="$RUNNER_TEMP/soulcold-signing.keychain-db"
           password=$(openssl rand -base64 30)
-          certificate="$RUNNER_TEMP/octo-signing.p12"
+          certificate="$RUNNER_TEMP/soulcold-signing.p12"
           trap 'rm -f "$certificate"' EXIT
           printf '%s' "$CERTIFICATE" | base64 --decode > "$certificate"
           security create-keychain -p "$password" "$keychain"
@@ -366,8 +366,8 @@ jobs:
             echo "built=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
-          if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
+          args=(-PsoulcoldBuild="$SOULCOLD_BUILD" --no-daemon)
+          if [ -n "$VERSION" ]; then args+=(-PsoulcoldDesktopVersion="$VERSION"); fi
           if [ -n "${MAC_IDENTITY:-}" ]; then
             args+=(-Pcompose.desktop.mac.sign=true -Pcompose.desktop.mac.signing.identity="$MAC_IDENTITY" -Pcompose.desktop.mac.signing.keychain="$MAC_KEYCHAIN")
           fi
@@ -381,7 +381,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: steps.dmg.outputs.built == 'true'
         with:
-          name: Octo-macos-arm64
+          name: SoulCold-macos-arm64
           path: desktop/build/compose/binaries/main/dmg/*.dmg
           if-no-files-found: error
 
@@ -421,8 +421,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project Octo.xcodeproj \
-            -scheme Octo \
+            -project SoulCold.xcodeproj \
+            -scheme SoulCold \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/dd" \
@@ -436,24 +436,24 @@ jobs:
           BUILD: ${{ needs.version.outputs.build }}
         run: |
           set -euo pipefail
-          app="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Octo.app"
+          app="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/SoulCold.app"
           test -d "$app"
           version="${VERSION:-1.0.$BUILD}"
           mkdir -p dist/Payload
-          cp -R "$app" dist/Payload/Octo.app
-          (cd dist && zip -qry "../Octo-$version-unsigned.ipa" Payload)
-          ls -la Octo-*-unsigned.ipa
+          cp -R "$app" dist/Payload/SoulCold.app
+          (cd dist && zip -qry "../SoulCold-$version-unsigned.ipa" Payload)
+          ls -la SoulCold-*-unsigned.ipa
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Octo-ios-unsigned
-          path: Octo-*-unsigned.ipa
+          name: SoulCold-ios-unsigned
+          path: SoulCold-*-unsigned.ipa
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: Octo-ios-build-log
+          name: SoulCold-ios-build-log
           path: ${{ runner.temp }}/xcodebuild.log
           if-no-files-found: ignore
 
@@ -474,7 +474,7 @@ jobs:
           R_IOS: ${{ needs.ios.result }}
         run: |
           {
-            echo "### Octo 汉化版出包"
+            echo "### SoulCold 汉化版出包"
             echo
             echo "版本：${VERSION:-未指定（Android 0.2.0.${BUILD}，桌面 1.0.${BUILD}）}"
             echo
@@ -483,7 +483,7 @@ jobs:
             echo "| Android | debug APK、release APK | $R_ANDROID |"
             echo "| Windows x64 | MSI、portable zip | $R_WINDOWS |"
             echo "| Linux x64 | deb、rpm、AppImage、pacman、Flatpak、portable zip | $R_LINUX |"
-            echo "| Linux x64 (Wayland) | Octo-Wayland-*.tar.gz | $R_LINUX |"
+            echo "| Linux x64 (Wayland) | SoulCold-Wayland-*.tar.gz | $R_LINUX |"
             echo "| macOS arm64 | DMG | $R_MACOS |"
             echo "| iOS | 未签名 IPA（勾选 ios 时） | $R_IOS |"
             echo

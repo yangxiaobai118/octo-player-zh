@@ -40,14 +40,14 @@ val unpackKdt = tasks.register<Sync>("unpackKdt") {
 }
 // The same EGL/Skia bridge as the independently checked GPU probe.
 val shareGpu = tasks.register<Sync>("shareGpu") {
-    from(rootProject.file("wayland-probe/src/main/kotlin/app/winters/octo/wayland/Gpu.kt"))
+    from(rootProject.file("wayland-probe/src/main/kotlin/app/soulcold/wayland/Gpu.kt"))
     into(layout.buildDirectory.dir("generated/gpu"))
 }
 sourceSets.main { kotlin.srcDir(shareGpu) }
-val mainClassName = "app.winters.octo.wayland.MainKt"
+val mainClassName = "app.soulcold.wayland.MainKt"
 // The graphics card cache's cap, the same key the desktop app reads.
-val gpuCacheLimit = providers.gradleProperty("octo.gpuCacheLimit").get()
-val waylandVersion = providers.gradleProperty("octoDesktopVersion").orElse("1.0.0-wayland-dev")
+val gpuCacheLimit = providers.gradleProperty("soulcold.gpuCacheLimit").get()
+val waylandVersion = providers.gradleProperty("soulcoldDesktopVersion").orElse("1.0.0-wayland-dev")
 val buildDetails = tasks.register("buildDetails") {
     val output = layout.buildDirectory.dir("generated/buildDetails")
     inputs.property("version", waylandVersion)
@@ -82,15 +82,15 @@ val installDist = tasks.register<Sync>("installDist") {
             name = digest.take(8).joinToString("") { "%02x".format(it) } + "-" + name
         }
     }
-    from(tasks.jar) { rename { "octo-wayland.jar" } }
+    from(tasks.jar) { rename { "soulcold-wayland.jar" } }
     from(unpackKdt) { into("lib/kdt") }
-    from("packaging/octo-wayland") {
+    from("packaging/soulcold-wayland") {
         filePermissions { unix("rwxr-xr-x") }
         filter { line -> line.replace("@GPU_CACHE_LIMIT@", gpuCacheLimit) }
     }
     from(rootProject.file("LICENSE"))
     from("README.md")
-    into(layout.buildDirectory.dir("install/Octo-Wayland"))
+    into(layout.buildDirectory.dir("install/SoulCold-Wayland"))
 }
 
 val runtimeDir = layout.buildDirectory.dir("runtime")
@@ -111,7 +111,7 @@ val makeRuntime = tasks.register<Exec>("makeRuntime") {
             "--compress=zip-6", "--output", runtimeDir.get().asFile)
     }
 }
-val portableDir = layout.buildDirectory.dir("portable/Octo-Wayland")
+val portableDir = layout.buildDirectory.dir("portable/SoulCold-Wayland")
 val installPortable = tasks.register<Sync>("installPortable") {
     // jlink's legal files are read-only. Recreate this generated staging tree
     // when inputs change rather than trying to overwrite those files in place.
@@ -123,12 +123,12 @@ val installPortable = tasks.register<Sync>("installPortable") {
 tasks.register<Tar>("packagePortable") {
     dependsOn(installPortable)
     from(portableDir) {
-        into("Octo-Wayland")
+        into("SoulCold-Wayland")
         // Gradle 9's reproducible archives default every file to 0644, even
         // when Sync preserved its mode. Java and jspawnhelper need execute bits.
         eachFile { if (file.canExecute()) permissions { unix("rwxr-xr-x") } }
     }
-    archiveFileName.set(waylandVersion.map { "Octo-Wayland-$it-linux-x64.tar.gz" })
+    archiveFileName.set(waylandVersion.map { "SoulCold-Wayland-$it-linux-x64.tar.gz" })
     destinationDirectory.set(layout.buildDirectory.dir("distributions"))
     compression = Compression.GZIP
     isPreserveFileTimestamps = false

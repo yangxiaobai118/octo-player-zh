@@ -1,6 +1,6 @@
-# Gathers the player releases of one version from the public Octo repository (winters27/octo)
-# into a single release on this repository: "Octo Player <version>", tag v<version>, with every
-# app's files and one deduplicated changelog. winters27/octo keeps a release per app,
+# Gathers the player releases of one version from the public SoulCold repository (yangxiaobai118/soulcold)
+# into a single release on this repository: "SoulCold Player <version>", tag v<version>, with every
+# app's files and one deduplicated changelog. yangxiaobai118/soulcold keeps a release per app,
 # because that is what the installed apps update from; this one is for people who come here.
 #
 # Called by the Android, desktop and iPhone release workflows once their release is out (each
@@ -36,7 +36,7 @@ jobs:
       cancel-in-progress: false
     env:
       TAG: ${{ inputs.tag }}
-      SOURCE: winters27/octo
+      SOURCE: yangxiaobai118/soulcold
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check out release scripts
@@ -53,7 +53,7 @@ jobs:
           esac
           version="${TAG#*-v}"
           release="v$version"
-          title="Octo Player $version"
+          title="SoulCold Player $version"
           # The version tag is pushed with the app tags: this job's token may not make a tag on
           # a commit that changes workflow files.
           if ! tag_ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$release" --jq '[.object.type, .object.sha] | @tsv' 2>/dev/null); then
@@ -73,7 +73,7 @@ jobs:
             [ "$draft" = false ] || continue
             gh release view "$app_tag" --repo "$SOURCE" --json body --jq '.body // ""' > "app-notes/$app.md"
             gh release download "$app_tag" --repo "$SOURCE" --dir "download-$app"
-            # Each app's manifest and checksums are for its updater on winters27/octo; this
+            # Each app's manifest and checksums are for its updater on yangxiaobai118/soulcold; this
             # release gets one checksum list for all of its files instead.
             rm -f "download-$app/SHA256SUMS" "download-$app/update.json" "download-$app/update.json.sig"
             mv "download-$app"/* files/

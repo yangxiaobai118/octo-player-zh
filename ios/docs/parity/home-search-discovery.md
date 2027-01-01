@@ -1,33 +1,33 @@
 # Parity contract: home, search and discovery
 
-Read from octo-player origin/main 0f11df0f (git ref `origin/main`, read 2026-10-11). Every item below is one behavior the iPhone app must match exactly.
+Read from soulcold-player origin/main 0f11df0f (git ref `origin/main`, read 2026-10-11). Every item below is one behavior the iPhone app must match exactly.
 
 Path prefixes used in the citations:
 
-- `app/` is `app/src/main/java/app/winters/octo/`
-- `core/` is `shared/core/src/commonMain/kotlin/app/winters/octo/`
-- `subsonic/` is `subsonic/src/main/kotlin/app/winters/octo/subsonic/`
-- `design/` is `design/src/main/java/app/winters/octo/design/`
+- `app/` is `app/src/main/java/app/soulcold/`
+- `core/` is `shared/core/src/commonMain/kotlin/app/soulcold/`
+- `subsonic/` is `subsonic/src/main/kotlin/app/soulcold/subsonic/`
+- `design/` is `design/src/main/java/app/soulcold/design/`
 
-## 1. Server kinds: Octo, plain Subsonic, no server
+## 1. Server kinds: SoulCold, plain Subsonic, no server
 
-- [x] A server "runs Octo" when it was probed as Octo, or its `serverType` equals "octo" ignoring case, or any extension name starts with "octo". This can turn true after sign-in once extensions are read again. (app/data/OctoProbe.kt:17-19)
+- [x] A server "runs SoulCold" when it was probed as SoulCold, or its `serverType` equals "octo" ignoring case, or any extension name starts with "octo". This can turn true after sign-in once extensions are read again. (app/data/SoulColdProbe.kt:17-19)
 - [x] Session extensions are kept as strings of the form "name:version" and checks look for the exact string, for example "octoTopSongs:2". (app/discovery/ChartLists.kt:80, app/discovery/SearchTopSongs.kt:83, app/discovery/Downloads.kt:325)
 - [x] With no server signed in every Discovery call answers nothing: search answers null, radio/stations/Made for you/station songs answer an empty list, album and artist pages answer null. (app/discovery/Discovery.kt:120-215, 311-314)
 - [x] `Discovery.available` is true only while the session state is SignedIn. (app/discovery/Discovery.kt:103)
 - [x] `Discovery.server` is the signed-in account id, distinct-until-changed; switching to another kept server changes it, so search, the empty-search chart and top songs are asked again. (app/discovery/Discovery.kt:108)
-- [x] `Discovery.stationsFrom` is the session id only while the signed-in server runs Octo, else null; distinct-until-changed. (app/discovery/Discovery.kt:117-118)
-- [x] Stations and Made for you exist only on Octo; any other server shows neither shelf (other servers list internet radio, which is a stream, not songs). (app/discovery/Discovery.kt:145-162)
-- [x] Home's Charts row and the Charts page need `octoTopSongs:2` in the extensions, or else a server that runs Octo answering a live extensions check for octoTopSongs version 2. (app/discovery/ChartLists.kt:79-86)
-- [x] Search's artist top songs and the empty-search chart need `octoTopSongs:1` in the extensions, or else Octo answering a live check for octoTopSongs version 1. (app/discovery/SearchTopSongs.kt:82-89)
+- [x] `Discovery.stationsFrom` is the session id only while the signed-in server runs SoulCold, else null; distinct-until-changed. (app/discovery/Discovery.kt:117-118)
+- [x] Stations and Made for you exist only on SoulCold; any other server shows neither shelf (other servers list internet radio, which is a stream, not songs). (app/discovery/Discovery.kt:145-162)
+- [x] Home's Charts row and the Charts page need `octoTopSongs:2` in the extensions, or else a server that runs SoulCold answering a live extensions check for octoTopSongs version 2. (app/discovery/ChartLists.kt:79-86)
+- [x] Search's artist top songs and the empty-search chart need `octoTopSongs:1` in the extensions, or else SoulCold answering a live check for octoTopSongs version 1. (app/discovery/SearchTopSongs.kt:82-89)
 - [x] A live extension check's answer is cached per server sourceId only when the server itself answered (true or false); an unreachable server is asked again next time. (app/discovery/ChartLists.kt:82-85, app/discovery/SearchTopSongs.kt:85-88)
 - [x] The live check (`supportsIfKnown`): Unreachable answers unknown; NotSubsonic answers false when it has an HTTP status and the server is not busy, else unknown; WrongCredentials answers unknown; any other Subsonic error answers false. (subsonic/SubsonicClient.kt:116-127)
 - [x] The server downloads sheet, the downloads pill, follow-from-button and Find songs need `octoAcquisitions:2`. (app/data/ServerDownloads.kt:162, 166)
 - [x] "Asks first" (Replace anyway) is on only when the server lists both `octoAcquisitions:2` and `octoAcquisitions:3`. (app/data/ServerDownloads.kt:163-165)
 - [x] Higher quality copies (getUpgrades) are read only when the server lists `octoLibraryActions:2`; otherwise the upgrades list is empty. (app/data/ServerDownloads.kt:101-104)
 - [x] Live download progress (getAcquisitions) is used when the server lists `octoAcquisitions:1`, else after a live check; a "yes" is kept, a "no" is rechecked after 10 minutes. (app/discovery/Downloads.kt:75, 323-337)
-- [x] The library album "as the server lists it now" (with finds) is only for Octo. (app/discovery/Discovery.kt:185-194)
-- [x] Only Octo marks playlists as Made for you lists (`octoList`), so any other server gives an empty Made for you. (app/discovery/Discovery.kt:60-63)
+- [x] The library album "as the server lists it now" (with finds) is only for SoulCold. (app/discovery/Discovery.kt:185-194)
+- [x] Only SoulCold marks playlists as Made for you lists (`soulcoldList`), so any other server gives an empty Made for you. (app/discovery/Discovery.kt:60-63)
 
 ## 2. Home: layout and gate
 
@@ -72,13 +72,13 @@ Path prefixes used in the citations:
 ## 5. Home: what's new card
 
 - [x] Due once after each update: last seen version code is null means due unless this is a fresh install; otherwise due when last seen < current version code. (app/whatsnew/WhatsNew.kt:25-26)
-- [x] Fresh install = first install time equals last update time (missing package info counts as fresh). A fresh install is marked seen at once (settle on view model start). (app/whatsnew/WhatsNew.kt:39-54, app/ui/home/WhatsNewCard.kt:47) (iPhone: Apple gives apps no install or update time, so a fresh install is one with none of Octo's settings stored yet)
+- [x] Fresh install = first install time equals last update time (missing package info counts as fresh). A fresh install is marked seen at once (settle on view model start). (app/whatsnew/WhatsNew.kt:39-54, app/ui/home/WhatsNewCard.kt:47) (iPhone: Apple gives apps no install or update time, so a fresh install is one with none of SoulCold's settings stored yet)
 - [x] Stored in the "whats_new" preferences store under int key `last_seen_version`. (app/whatsnew/WhatsNew.kt:28-30)
 - [x] Starts hidden until the stored state is read, so it never flashes. (app/ui/home/WhatsNewCard.kt:43-44)
-- [x] Card: glass panel radius 20dp, 20dp side margin, 8dp bottom margin, 20dp padding, 4dp spacing; "New in Octo" (caption, TextMuted); summary "A new equalizer, sorting, favorites, downloads and much more" (body, TextPrimary, max 2 lines, ellipsis). (app/ui/home/WhatsNewCard.kt:62-78, app/whatsnew/WhatsNew.kt:17)
+- [x] Card: glass panel radius 20dp, 20dp side margin, 8dp bottom margin, 20dp padding, 4dp spacing; "New in SoulCold" (caption, TextMuted); summary "A new equalizer, sorting, favorites, downloads and much more" (body, TextPrimary, max 2 lines, ellipsis). (app/ui/home/WhatsNewCard.kt:62-78, app/whatsnew/WhatsNew.kt:17)
 - [x] Buttons 12dp below, 12dp apart, both glaze: "See what's new" opens the panel; "Dismiss" marks seen. (app/ui/home/WhatsNewCard.kt:79-82)
 - [x] Closing the panel also marks seen. (app/ui/home/WhatsNewCard.kt:85-91)
-- [x] Panel: centered glass popup, title "What's new", max width 460dp, 82% of the screen height; content scrolls; padding 24 start/end, 26 top, 28 bottom; small "What's new" label (TextSecondary), then "Octo <version name>" big title with 2dp top and 18dp bottom padding (a heading), then the markdown of `whats_new.md` from the app's assets. Unreadable notes show nothing. Tap outside or back closes. (app/whatsnew/WhatsNewPanel.kt:32-68) (iPhone: a system sheet at medium and large heights that a swipe down closes; the notes are built into the app)
+- [x] Panel: centered glass popup, title "What's new", max width 460dp, 82% of the screen height; content scrolls; padding 24 start/end, 26 top, 28 bottom; small "What's new" label (TextSecondary), then "SoulCold <version name>" big title with 2dp top and 18dp bottom padding (a heading), then the markdown of `whats_new.md` from the app's assets. Unreadable notes show nothing. Tap outside or back closes. (app/whatsnew/WhatsNewPanel.kt:32-68) (iPhone: a system sheet at medium and large heights that a swipe down closes; the notes are built into the app)
 - [x] Card enter: fade in plus expand vertically; exit: fade out plus shrink vertically. (app/ui/home/WhatsNewCard.kt:61)
 
 ## 6. Home: Pinned shelf
@@ -87,7 +87,7 @@ Path prefixes used in the citations:
 - [x] Item key is "<kind id>:<id>"; items animate when they move or change (animateItem). (app/ui/home/PinnedShelf.kt:54-69)
 - [x] An album is a normal album card (tap opens the album; long press opens the album menu, which can unpin or move to front). (app/ui/home/PinnedShelf.kt:56) (iPhone: system context menu, with Unpin and Move to front)
 - [x] An artist card: 150dp wide, round artwork 150dp, name (bodySmall SemiBold, 1 line, ellipsis), subtitle "Artist" (caption, TextMuted); tap opens the artist. (app/ui/home/PinnedShelf.kt:57-63, 84-118)
-- [x] A playlist card: 150dp wide, playlist artwork with phone playlist footer (song count) and the playlist glyph from its Octo notice; subtitle "Playlist"; tap opens the playlist. (app/ui/home/PinnedShelf.kt:64-74)
+- [x] A playlist card: 150dp wide, playlist artwork with phone playlist footer (song count) and the playlist glyph from its SoulCold notice; subtitle "Playlist"; tap opens the playlist. (app/ui/home/PinnedShelf.kt:64-74)
 - [x] Artist and playlist cards: long press does a long-press haptic and opens the collection menu (accessibility label "More options"). (app/ui/home/PinnedShelf.kt:97-104) (iPhone: system context menu, which gives its own haptic)
 
 ## 7. Home: album shelves
@@ -109,12 +109,12 @@ Path prefixes used in the citations:
 - [x] Tapping a song plays the shelf's songs as shown, starting at the one tapped. (app/ui/home/HomeScreen.kt:145-164, app/ui/home/HomeViewModel.kt:199)
 - [x] "Most played": play history songs by plays, most first, then latest play, then id; at most 20. (app/ui/home/HomeViewModel.kt:75-77, app/catalog/Plays.kt:33-41)
 - [x] "Charts": the first 10 songs (CHARTS_ROW) of the overall chart (chart id "34") as the Charts page reads it; empty on a server without charts. (app/ui/home/HomeViewModel.kt:114-117, 201-205; core/discovery/TopSongs.kt:68; subsonic/TopSongs.kt:22)
-- [x] Charts load only when the stations source (Octo) changes to a server: on sign-in, server switch or turning Octo; they are cleared on every change and not reloaded on a pull or on Home showing again (the chart itself is cached an hour). (app/ui/home/HomeViewModel.kt:138-152)
+- [x] Charts load only when the stations source (SoulCold) changes to a server: on sign-in, server switch or turning SoulCold; they are cleared on every change and not reloaded on a pull or on Home showing again (the chart itself is cached an hour). (app/ui/home/HomeViewModel.kt:138-152)
 
 ## 9. Home: Made for you and Stations
 
 - [x] "Made for you" comes before "Stations". (app/ui/home/HomeScreen.kt:96-97)
-- [x] Made for you lists: the server's playlists that carry `octoList`, ordered by kind: liked, newReleases, rediscover, deepCuts; an unknown kind goes last, keeping server order among equals. (app/discovery/Discovery.kt:60-63, subsonic/Models.kt:229)
+- [x] Made for you lists: the server's playlists that carry `soulcoldList`, ordered by kind: liked, newReleases, rediscover, deepCuts; an unknown kind goes last, keeping server order among equals. (app/discovery/Discovery.kt:60-63, subsonic/Models.kt:229)
 - [x] Each Made for you list's cover is the server cover of its coverArt, else of its own id; it carries its song count. (app/discovery/Discovery.kt:63)
 - [x] Stations: `getInternetRadioStations` (long timeout client); each station's cover is its coverArt else its id; no song count. (app/discovery/Discovery.kt:147-154, subsonic/SubsonicClient.kt:436-443)
 - [x] Station card: 150dp wide, square artwork fill, 8dp gap, name (bodySmall SemiBold, 1 line, ellipsis); a Made for you list adds "1 song" or "<n> songs" (bodySmall, TextSecondary). (app/ui/home/Stations.kt:31, 45-72)
@@ -127,7 +127,7 @@ Path prefixes used in the citations:
 - [x] Loading runs in the background; stations and Made for you are read one after the other but separately, so one failing never hides the other; a failure keeps the last list. (app/ui/home/HomeViewModel.kt:220-243)
 - [x] Only one load at a time. A load counts as fresh only when both succeeded. (app/ui/home/HomeViewModel.kt:221, 240-241)
 - [x] When Home comes back on screen (resume), it asks again if stations are offered and: not loading, and (the last load failed, or never loaded, or loaded 10 minutes ago or more). (app/ui/home/HomeViewModel.kt:157-162, app/ui/home/Stations.kt:24, 35-39)
-- [x] A new sign-in, another kept server, or the server turning out to be Octo: cancels the load, clears stations, Made for you and charts, then loads stations and charts when the server runs Octo. Signing out leaves them empty. (app/ui/home/HomeViewModel.kt:134-152)
+- [x] A new sign-in, another kept server, or the server turning out to be SoulCold: cancels the load, clears stations, Made for you and charts, then loads stations and charts when the server runs SoulCold. Signing out leaves them empty. (app/ui/home/HomeViewModel.kt:134-152)
 
 ## 10. Home: Artists shelf, refresh and reroll
 
@@ -215,7 +215,7 @@ Path prefixes used in the citations:
 
 - [x] It says it is looking as soon as the text changes, then asks the server 400ms after typing pauses; new text cancels the earlier ask. Only when a server is in use and the folded trimmed text is at least 2 characters; otherwise idle. (app/ui/search/SearchViewModel.kt:47, 177-202)
 - [x] States: Idle, Loading, Done(found), Failed. A null answer (no server) is Idle. (app/ui/search/SearchViewModel.kt:102-108, 194-200)
-- [x] Server call: search3 with 10 artists, 20 albums, 40 songs (always more than 12, since Octo holds back online songs for asks of 12 or fewer), on the trimmed text. (app/discovery/Discovery.kt:31-33, 120-122)
+- [x] Server call: search3 with 10 artists, 20 albums, 40 songs (always more than 12, since SoulCold holds back online songs for asks of 12 or fewer), on the trimmed text. (app/discovery/Discovery.kt:31-33, 120-122)
 - [x] Songs listed: only finds (ids starting "find:"); songs resolving to library songs are dropped. (app/discovery/Discovery.kt:123)
 - [x] Albums listed: not known from this server and not matching a library album by title and artist keys; albums the library holds whole are dropped; those held in part go to "Partly in your library"; the rest under "Not in your library". (app/discovery/Discovery.kt:127-134, 289-295)
 - [x] Artists listed: not known from this server ("<sourceId>:<id>") and no library artist with the same name key. (app/discovery/Discovery.kt:297-304)
@@ -242,14 +242,14 @@ Path prefixes used in the citations:
 
 - [x] A server song is a library song when it is not marked external and the library has a link to its server id; otherwise when a library song has the same title, artist and kind of recording (length within 10 s when both known, ISRCs win); otherwise it is a find. (app/discovery/LibraryMatching.kt:98-112, core/discovery/Matching.kt:17-19, 48-62)
 - [x] A link left by an older copy is not trusted for a song the server marks external. (app/discovery/LibraryMatching.kt:93-97, 107)
-- [x] A listed length of exactly 180 s, or 0 or less, is treated as unknown (Octo's guess). (core/discovery/Matching.kt:10-12, 24-25)
+- [x] A listed length of exactly 180 s, or 0 or less, is treated as unknown (SoulCold's guess). (core/discovery/Matching.kt:10-12, 24-25)
 - [x] Candidates are looked up by title keys: as written, without bracketed extras, and the core title; then compared one by one. (core/discovery/Matching.kt:31-33, app/discovery/Discovery.kt:263)
 - [x] Database lookups are chunked 900 ids/keys at a time. (app/discovery/Discovery.kt:259-263) (iPhone: looked up 500 at a time, within SQLite's limit on the phone)
 - [x] A find already downloaded and still in the library resolves to the library song it became. (app/discovery/LibraryMatching.kt:42-43, app/discovery/Discovery.kt:243-245)
 - [x] Finds are stored as they come (so a length learned from playing shows next time); the stored row wins over the fresh one. (app/discovery/Discovery.kt:265-267)
 - [x] Lists keep the server's order; repeats are dropped by id, except for lists that keep every entry (playlists by id list) or keep places (rankings, null where a library song is gone). (app/discovery/Discovery.kt:205-226, 237-239)
 - [x] A find as a song: id "find:<server id>", no library album or artist to open, track/disc/year null, addedAt 0, not on the phone; album, artist, cover, mime type (contentType else by suffix: m4a/mp4/aac audio/mp4, mp3 audio/mpeg, flac audio/flac, ogg/oga/opus audio/ogg, wav audio/wav), bitrate when above 0, explicit flag. (app/discovery/LibraryMatching.kt:50-91, core/discovery/Matching.kt:124-132)
-- [x] Which radio source suggested a song is remembered from the server's `octoSuggestedBy` (trimmed, non-empty), up to 5,000 songs, each believed 12 hours, oldest dropped first, a re-suggestion moving to the newest end; not saved. (app/discovery/Discovery.kt:84-88, 228-233, 317-346; app/discovery/LibraryMatching.kt:18-22)
+- [x] Which radio source suggested a song is remembered from the server's `soulcoldSuggestedBy` (trimmed, non-empty), up to 5,000 songs, each believed 12 hours, oldest dropped first, a re-suggestion moving to the newest end; not saved. (app/discovery/Discovery.kt:84-88, 228-233, 317-346; app/discovery/LibraryMatching.kt:18-22)
 - [x] Radio from a song: the song's server id (a find's own, the library song's server copy, else a search "<artist> <title>" for 40 songs taking the same recording first, else the same song in any version); then getSimilarSongs2 with count 50 and octoMix=client; seed first, then the similar songs, each once. (app/discovery/Discovery.kt:35-36, 137-143, 270-285; subsonic/SubsonicClient.kt:425-432)
 - [x] Library album as the server lists it now: from the album's songs' copies on this server, the album most of them belong to, fetched by its native id; only songs the server marks external stay finds, numbered as the album numbers them (0 or less means none); unmarked missing songs are dropped (the next copy brings them). (app/discovery/Discovery.kt:185-194, app/discovery/WholeAlbum.kt:13-20)
 - [x] A whole library album: the server's order, each library song as the library has it, each adopted find as its library song, then library songs the server did not list (a phone-only copy) in their own order; with no finds it is the library's album unchanged. (app/discovery/WholeAlbum.kt:28-39)
@@ -296,13 +296,13 @@ Path prefixes used in the citations:
 - [x] Line 2, one control line: the country button first, then the chips scrolling sideways, then round Play (plays the chart from the first song) and round Shuffle held at the right; nothing else above the songs (no caption, no Play all row). Play and Shuffle are faint and can't be pressed while the chart has no songs. (app/ui/charts/ChartsScreen.kt) (iPhone: `ChoiceChip` with SF Symbol `globe`, `OnOffChip`s in a sideways scroll, `GlassIconButton` play, lit, and shuffle, the glass 20 in from the edge)
 - [x] Ranked rows with subtitle artist • album • plays, the add button for finds and add space for library songs; tap plays the whole chart from that row. Keys "chart:<chart>:<track id>". (app/ui/charts/ChartsScreen.kt:73-86, app/ui/charts/ChartsViewModel.kt:66-69)
 - [x] Ambient area for the Charts page is Home's. (app/ambient/AmbientSource.kt:52)
-- [x] Chart countries need octoTopSongs version 3 (the extension list, or Octo saying so when asked); a version 2 server shows no country button and nothing below changes for it. (core/discovery/TopSongs.kt `chartCountriesOffered`, app/discovery/ChartLists.kt `countriesOffered`) (iPhone: OctoKit `chartCountriesOffered`, `Discovery.offersChartCountries`)
-- [x] On a version 3 server getCharts is asked again each time the page opens (the kept copy shows until the answer lands), so the listener's own country and pins are current; a changed own country drops the own charts kept for that server. (app/ui/charts/ChartsViewModel.kt) (iPhone: OctoKit `chartChoicesOnOpen`, `ChartsView` task, `Discovery.chartChoices(fresh:)`)
-- [x] Choices and a chart's songs are kept per server and country: the listener's own under no country, which Home's Charts row and Search's Popular right now read (they never send a country). getCharts and getTopChart send `country` only for another country. (app/discovery/ChartLists.kt) (iPhone: OctoKit `chartChoicesKey`, `chartListKey`)
+- [x] Chart countries need octoTopSongs version 3 (the extension list, or SoulCold saying so when asked); a version 2 server shows no country button and nothing below changes for it. (core/discovery/TopSongs.kt `chartCountriesOffered`, app/discovery/ChartLists.kt `countriesOffered`) (iPhone: SoulColdKit `chartCountriesOffered`, `Discovery.offersChartCountries`)
+- [x] On a version 3 server getCharts is asked again each time the page opens (the kept copy shows until the answer lands), so the listener's own country and pins are current; a changed own country drops the own charts kept for that server. (app/ui/charts/ChartsViewModel.kt) (iPhone: SoulColdKit `chartChoicesOnOpen`, `ChartsView` task, `Discovery.chartChoices(fresh:)`)
+- [x] Choices and a chart's songs are kept per server and country: the listener's own under no country, which Home's Charts row and Search's Popular right now read (they never send a country). getCharts and getTopChart send `country` only for another country. (app/discovery/ChartLists.kt) (iPhone: SoulColdKit `chartChoicesKey`, `chartListKey`)
 - [x] A country button beside the title, on the middle of its capitals, quieter than the title: the shown country's name, opening the country picker; shown once getCharts lists `countries`. (app/ui/charts/ChartsScreen.kt) (iPhone: glass capsule with SF Symbol `globe` and a chevron; the title keeps its width and a long name gives way in the button)
-- [x] Country menu, in this order: "Yours (<own country>)", which goes back to the listener's own charts with no question; "Same as the server (<server country>)" only while the listener chose a country of their own; then every other country Apple Music has by name ("All countries"), pinned ones with a quiet "Pinned". The country in view is checked. (app/ui/charts/ChartsScreen.kt) (iPhone: `CountryPickerSheet`, OctoKit `chartCountryMenu`)
-- [x] Picking any other country asks first, titled with the country: "Just look here" (Nothing is saved; shows it on this page only), "Use <Country> for my charts" (setChartCountry, then it shows as Yours), and "Also add <Country>'s playlists" (pinChartCountry pinned=true, then it shows), which reads "Remove <Country>'s playlists" (pinned=false) while pinned and can't be picked with "3 countries already have playlists" once every pin is taken. "Same as the server" offers "Just look here" and "Use the server's country for my charts" (setChartCountry auto). A plain dismiss does nothing. (app/ui/charts/ChartsScreen.kt) (iPhone: a `confirmationDialog` over the sheet with a Cancel button; its buttons carry no detail lines, so only the full-pins note shows, as the dialog's message; OctoKit `chartCountryChoices`)
-- [x] The picker has a search field, "Search countries": the typed text inside a country's name with case and accents ignored, or exactly its two-letter code; nothing left shows "No countries match.". No autofocus. (app/ui/common/ChoiceSheet.kt `shownChoices`, core `countryMatches`) (iPhone: Apple's search bar, `.searchable` in the navigation bar drawer, always shown; OctoKit `countryMatches`; nothing left shows the system `ContentUnavailableView.search`)
+- [x] Country menu, in this order: "Yours (<own country>)", which goes back to the listener's own charts with no question; "Same as the server (<server country>)" only while the listener chose a country of their own; then every other country Apple Music has by name ("All countries"), pinned ones with a quiet "Pinned". The country in view is checked. (app/ui/charts/ChartsScreen.kt) (iPhone: `CountryPickerSheet`, SoulColdKit `chartCountryMenu`)
+- [x] Picking any other country asks first, titled with the country: "Just look here" (Nothing is saved; shows it on this page only), "Use <Country> for my charts" (setChartCountry, then it shows as Yours), and "Also add <Country>'s playlists" (pinChartCountry pinned=true, then it shows), which reads "Remove <Country>'s playlists" (pinned=false) while pinned and can't be picked with "3 countries already have playlists" once every pin is taken. "Same as the server" offers "Just look here" and "Use the server's country for my charts" (setChartCountry auto). A plain dismiss does nothing. (app/ui/charts/ChartsScreen.kt) (iPhone: a `confirmationDialog` over the sheet with a Cancel button; its buttons carry no detail lines, so only the full-pins note shows, as the dialog's message; SoulColdKit `chartCountryChoices`)
+- [x] The picker has a search field, "Search countries": the typed text inside a country's name with case and accents ignored, or exactly its two-letter code; nothing left shows "No countries match.". No autofocus. (app/ui/common/ChoiceSheet.kt `shownChoices`, core `countryMatches`) (iPhone: Apple's search bar, `.searchable` in the navigation bar drawer, always shown; SoulColdKit `countryMatches`; nothing left shows the system `ContentUnavailableView.search`)
 - [x] Showing another country: its chips (the chart in view stays when it has it, else Popular right now) and its songs; the menu's source line names that country. Nothing is remembered once the page closes. A country the server will not show (error 0, such as "Too many countries in an hour. Try again later.") shows its words in place of the songs. (app/ui/charts/ChartsViewModel.kt `pickCountry`)
 - [x] No "Use as my country", "Pin" or "Unpin" row on the page.
 - [x] A save drops every chart and choice kept for that server and keeps its answer as the listener's own charts. A failed save shows the server's words (codes 0 and 10) or "Couldn't save. Try again." (iPhone: as a message over the page). (app/discovery/ChartLists.kt `saveCountry`, `pin(code, pinned)`) (iPhone: Home asks for its chart again after a save or a changed own country, `Discovery.ownChartsChanged`)
@@ -319,7 +319,7 @@ Path prefixes used in the citations:
 - [x] Mark look: a small circular glass disc with a black 42% film, holding the not-in-library plus icon at 68% of the mark's size, white 90%. It is a sign only, not a button. (app/ui/common/NotInLibrary.kt:188-211)
 - [x] "Library songs only" is an app-wide setting read from player preferences and provided to every screen. (app/ui/common/NotInLibrary.kt:54-73, 96-104)
 - [x] Shared wording: "Library songs only", help "Shows only songs in your library: albums, search, artists and radio leave out outside songs.", album toggle "Only my songs". (core/discovery/LibraryOnly.kt:5-7)
-- [x] Desktop words for adding missing album songs: "Add the missing song" / "Add the <n> missing songs". (app/ui/common/NotInLibrary.kt:165-167) (iPhone: the words are kept in OctoKit; the iPhone has no desktop layout)
+- [x] Desktop words for adding missing album songs: "Add the missing song" / "Add the <n> missing songs". (app/ui/common/NotInLibrary.kt:165-167) (iPhone: the words are kept in SoulColdKit; the iPhone has no desktop layout)
 
 ## 25. Add to library button
 
@@ -335,7 +335,7 @@ Path prefixes used in the citations:
 - [x] While the button is on screen (lifecycle started) its song is "watched": progress is asked every 2 s instead of 5 s while it downloads, and the app counts as in front. (app/ui/common/AddToLibraryButton.kt:135-139, app/discovery/Downloads.kt:205-208) (iPhone: on screen from appearing to disappearing; in front from the scene phase)
 - [x] The ring restarts fresh when the button moves to another song. (app/ui/common/AddToLibraryButton.kt:162-164)
 - [x] A failed ask (server error) leaves the button as it was, with no message. (app/discovery/Downloads.kt:212-227)
-- [x] Reduced motion comes from Octo's own Reduce motion or the phone's setting. (app/ui/common/AddToLibraryButton.kt:133-134)
+- [x] Reduced motion comes from SoulCold's own Reduce motion or the phone's setting. (app/ui/common/AddToLibraryButton.kt:133-134)
 
 ## 26. Download ring animation
 
@@ -391,7 +391,7 @@ Path prefixes used in the citations:
 - [x] A download the server has not listed for 10 minutes and that is no longer "still asked" stops being followed. (app/discovery/DownloadProgress.kt:33-34, 275-279)
 - [x] Following ends when nothing is waiting; an unreachable server just waits for the next turn. (app/discovery/DownloadProgress.kt:216-265)
 - [x] Asking again after a failure passes over the failed entry the server still lists and starts progress from nothing. (app/discovery/DownloadProgress.kt:200-212)
-- [x] An older server without getAcquisitions: if the admin pages can be reached, look every 20 s for 30 minutes at what Octo finished and copy the library up to 3 times per finished song; otherwise copy the library at 2 minutes and 8 minutes. (app/discovery/Downloads.kt:55-68, 282-303, 369-397)
+- [x] An older server without getAcquisitions: if the admin pages can be reached, look every 20 s for 30 minutes at what SoulCold finished and copy the library up to 3 times per finished song; otherwise copy the library at 2 minutes and 8 minutes. (app/discovery/Downloads.kt:55-68, 282-303, 369-397)
 - [x] Downloads asked before the app last closed carry on being followed at start, on a server that reports progress. A switch to another kept server stops following the last one's and resumes this one's. (app/discovery/Downloads.kt:184-198, 305-318)
 - [x] Only finds asked on the server in use, less than 24 hours ago, are followed. (app/discovery/Downloads.kt:312-318)
 - [x] After every library copy: finds not seen for 30 days are let go (on kept servers), and waiting finds whose song now appears in the library (same song, about the same length) are linked to it. Downloading never likes the song. (app/discovery/Downloads.kt:70-71, 259-276, 427-435)
@@ -420,7 +420,7 @@ Path prefixes used in the citations:
 - [x] Size: 36dp tall, at most 280dp wide, fully round; padding 8dp start, 6dp end with the chip or 14dp without; 8dp between parts; its size change animates over 200ms. (app/ui/downloads/DownloadsPill.kt:128-141)
 - [x] Tap opens the server downloads sheet on its list, from anywhere. Nothing opens by itself. Click label "Show server downloads". (app/ui/downloads/DownloadsPill.kt:91-95, 134) (iPhone: accessibility label with the button trait)
 - [x] Spoken: "<step words>, <title>. <n> more on the way. Show server downloads" (the "more" part only when more than one row runs), or "<n> downloading. Show server downloads" with no lead. (app/ui/downloads/DownloadsPill.kt:126, 135; core/ui/downloads/Downloads.kt:339-344)
-- [x] Motion durations are halved, and nothing travels, under reduced motion. (design/OctoMotion.kt:99-131, 145-149)
+- [x] Motion durations are halved, and nothing travels, under reduced motion. (design/SoulColdMotion.kt:99-131, 145-149)
 
 ## 32. Server downloads: model and polling
 
@@ -480,7 +480,7 @@ Path prefixes used in the citations:
 - [x] Orange caption lines for: the watch's problem, the search's error, and a pick's detail when not queued. (app/ui/downloads/ServerDownloadsSheet.kt:540-542)
 - [x] When the library copy looks like another take: an info line with the server's words, over the copies. (app/ui/downloads/ServerDownloadsSheet.kt:566-574, core/ui/downloads/ReplaceAnyway.kt:61-63)
 - [x] "Nothing found on your sources." when no copies and not searching; "You can pick a copy once the search is done." while copies exist and it still searches. (app/ui/downloads/ServerDownloadsSheet.kt:575-581)
-- [x] Copy line: kind badge (FLAC, MP3; lossless kinds brighter on a white 16% chip, others on 8%); a "vs yours" outlined tag (read out "Compared with your copy: <words>"); title (or file name, or source); album or folder; facts joined " · "; Octo's order "1st choice", "2nd choice", "3rd choice", "11th choice" (TextPrimary for 1st) or the server's reason. (app/ui/downloads/ServerDownloadsSheet.kt:643-706, core/ui/downloads/Downloads.kt:411-467)
+- [x] Copy line: kind badge (FLAC, MP3; lossless kinds brighter on a white 16% chip, others on 8%); a "vs yours" outlined tag (read out "Compared with your copy: <words>"); title (or file name, or source); album or folder; facts joined " · "; SoulCold's order "1st choice", "2nd choice", "3rd choice", "11th choice" (TextPrimary for 1st) or the server's reason. (app/ui/downloads/ServerDownloadsSheet.kt:643-706, core/ui/downloads/Downloads.kt:411-467)
 - [x] Facts order: quality (or format upper case), size, length m:ss, source, peer, "Free to send now" or "<n> in queue", speed. (core/ui/downloads/Downloads.kt:411-425)
 - [x] Sizes: KB under 1 MiB (no decimals), MB with one decimal, GB with two; speeds "1.4 MB/s" or "<n> KB/s" (at least 1). (core/ui/downloads/Downloads.kt:469-482)
 - [x] Lossless kinds: flac, wav, alac, ape, aiff, aif, wv. (core/ui/downloads/Downloads.kt:463-467)
@@ -585,48 +585,48 @@ Path prefixes used in the citations:
 
 | Path | What it does | Tests |
 | --- | --- | --- |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/home/Rediscovery.kt` | Home rediscovery shelves (not played lately, never finished, never played), album listening from Subsonic songs | `shared/core/src/commonTest/kotlin/app/winters/octo/home/RediscoveryTest.kt`, `app/src/test/java/app/winters/octo/ui/home/RediscoveryTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/discovery/TopSongs.kt` | Top songs and chart counts, named artist, plays text, ranked-by words, chart sizes | `shared/core/src/commonTest/kotlin/app/winters/octo/discovery/TopSongsTest.kt`, `app/src/test/java/app/winters/octo/ui/search/SearchTopSongsTest.kt`, `app/src/test/java/app/winters/octo/ui/charts/ChartsCaptionTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/discovery/AlbumShare.kt` | How much of an online album the library holds, share line, "Partly in your library" | `shared/core/src/commonTest/kotlin/app/winters/octo/discovery/AlbumShareTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/discovery/Biography.kt` | Biography HTML to plain text | `shared/core/src/commonTest/kotlin/app/winters/octo/discovery/BiographyTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/discovery/LibraryOnly.kt` | "Library songs only" words and filter | `shared/core/src/commonTest/kotlin/app/winters/octo/discovery/LibraryOnlyTest.kt`, `app/src/test/java/app/winters/octo/discovery/LibraryOnlyListsTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/discovery/Matching.kt` | Same song, same recording, any version, title keys, guessed length, TitleIndex, IsrcIndex, MIME by suffix | `shared/core/src/commonTest/kotlin/app/winters/octo/discovery/MatchingTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/catalog/SongIdentity.kt` | The song identity rules Matching.kt calls (titles, artists, versions, ISRCs) | covered by the catalog area's tests; port before Matching.kt |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/catalog/Keys.kt` | searchKey, sortKey, naturalSortKey | catalog area tests |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/ui/search/RecentSearchRules.kt` | Recent searches: tidy, add, remove, encode, decode, 10 kept | `app/src/test/java/app/winters/octo/ui/search/RecentSearchesTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/ui/downloads/Downloads.kt` | Drawer rows, phases, status words, summary, pill lead and count, still-asked rules, steps, log marks, copy facts and words | `shared/core/src/commonTest/kotlin/app/winters/octo/ui/downloads/DownloadsTest.kt`, `app/src/test/java/app/winters/octo/ui/downloads/DownloadsPillTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/ui/downloads/DownloadWatches.kt` | Polling of the list, a log and a Find songs search; pick and replace-anyway flow | `shared/core/src/commonTest/kotlin/app/winters/octo/ui/downloads/DownloadsTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/ui/downloads/ReplaceAnyway.kt` | Replace anyway words, questions, replacements and their endings | `shared/core/src/commonTest/kotlin/app/winters/octo/ui/downloads/DownloadsTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/livelists/LiveList.kt` | Live list model, JSON store shape, save/remove/duplicate, account key | `shared/core/src/commonTest/kotlin/app/winters/octo/livelists/LiveListTest.kt`, `app/src/test/java/app/winters/octo/livelists/LiveListStoreTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/livelists/LiveListRules.kt` | Rule toggling, rule menu groups, limits, sorts, starters, list from page filters | `shared/core/src/commonTest/kotlin/app/winters/octo/livelists/LiveListTest.kt`, `app/src/test/java/app/winters/octo/ui/livelists/LiveListEditingTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/livelists/LiveListWords.kt` | Summary, generated name, order words, match words, draft | `shared/core/src/commonTest/kotlin/app/winters/octo/livelists/LiveListTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/query/LibraryQuery.kt` | Query model, rules, ops, completeness, JSON | `shared/core/src/commonTest/kotlin/app/winters/octo/query/LibraryQueryTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/query/FilterPresets.kt` | Preset rules, rating words, artists/genres/decades in a list | `shared/core/src/commonTest/kotlin/app/winters/octo/query/LibraryQueryTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/query/QueryLabels.kt` | Rule labels and span words | `shared/core/src/commonTest/kotlin/app/winters/octo/query/LibraryQueryTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/query/QueryMatching.kt` | Picking songs, typed words, text/number/date tests, foldText | `shared/core/src/commonTest/kotlin/app/winters/octo/query/LibraryQueryTest.kt`, `shared/core/src/commonTest/kotlin/app/winters/octo/query/QuerySpeedTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/query/QuerySorting.kt` | Song orders with tie-breaks | `shared/core/src/commonTest/kotlin/app/winters/octo/query/LibraryQueryTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/query/SongFields.kt` | Field reader interface, lossless formats, quickTime, places | `shared/core/src/commonTest/kotlin/app/winters/octo/query/LibraryQueryTest.kt` |
-| `shared/core/src/commonMain/kotlin/app/winters/octo/server/ServerQueues.kt` (`shouldOfferResume`) | When the resume card offers another device's queue | `app/src/test/java/app/winters/octo/server/QueueSyncTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/home/HomeGate.kt` (`homeLayout`) | Which Home parts show | `app/src/test/java/app/winters/octo/ui/home/HomeGateTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/home/Stations.kt` | Stations stale time, gone line, song count line, when to reload | `app/src/test/java/app/winters/octo/ui/home/StationsTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/home/Rediscovery.kt` | Phone album listening for the rediscovery shelves | `app/src/test/java/app/winters/octo/ui/home/RediscoveryTest.kt` |
-| `app/src/main/java/app/winters/octo/whatsnew/WhatsNew.kt` (`whatsNewDue`) | When the what's new card is due | `app/src/test/java/app/winters/octo/whatsnew/WhatsNewTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/search/SearchViewModel.kt` (`searchCaps`, `listedFinds`, `without`, `namedArtist`) | Search caps, finds already listed, named artist | `app/src/test/java/app/winters/octo/ui/search/SearchSectionsTest.kt`, `app/src/test/java/app/winters/octo/ui/search/SearchTopSongsTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/AddHint.kt` (`showsAddHint`) | When the add hint line shows | `app/src/test/java/app/winters/octo/discovery/AddHintTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/Arrivals.kt` | Arrival lines for songs and albums | `app/src/test/java/app/winters/octo/discovery/ArrivalsTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/DownloadProgress.kt` | Download phases, poll delays, entry matching, ProgressWatch | `app/src/test/java/app/winters/octo/discovery/DownloadProgressTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/Downloads.kt` (`adoptions`, `downloadMatches`, `askedSongs`, `phasesOf`, `recheckMs`, `stateOf`) | Pure download rules | `app/src/test/java/app/winters/octo/discovery/DownloadProgressTest.kt`, `app/src/test/java/app/winters/octo/discovery/LibraryMatchingTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/LibraryMatching.kt` | Resolving server songs to library songs or finds, find shape | `app/src/test/java/app/winters/octo/discovery/LibraryMatchingTest.kt`, `app/src/test/java/app/winters/octo/ui/search/SearchSectionsTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/Discovery.kt` (`madeForYouLists`, `Suggestions`) | Made for you order, radio source memory | `app/src/test/java/app/winters/octo/discovery/MadeForYouTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/SearchTopSongs.kt` (`rankTracks`) | Ranks staying with their songs | `app/src/test/java/app/winters/octo/ui/search/SearchTopSongsTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/AlbumHighlight.kt` | Album's main song star | `app/src/test/java/app/winters/octo/discovery/AlbumHighlightTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/ArtistExtras.kt` (`serverArtistIdOf`, `ownSongs`, `inLibraryOnly`) | Artist extras rules | `app/src/test/java/app/winters/octo/discovery/ArtistExtrasTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/WholeAlbum.kt` | Library album with finds in server order | `app/src/test/java/app/winters/octo/discovery/WholeAlbumTest.kt` |
-| `app/src/main/java/app/winters/octo/discovery/FindLengths.kt` | Shown length and learned lengths of finds | `app/src/test/java/app/winters/octo/discovery/FindLengthsTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/common/FindSwap.kt` | Find row faces, check hold, swap fade | `app/src/test/java/app/winters/octo/ui/common/FindSwapTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/common/NotInLibrary.kt` | Row signs, row ends, mark size and inset, album note, spoken words | `app/src/test/java/app/winters/octo/ui/common/NotInLibraryTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/common/AddToLibraryButton.kt` (`downloadStateText`) | Add button spoken states | `app/src/test/java/app/winters/octo/ui/common/AddToLibraryButtonTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/downloads/DownloadsPill.kt` (`comingText`, `ringPhase`) | Pill words and ring step | `app/src/test/java/app/winters/octo/ui/downloads/DownloadsPillTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/livelists/LiveListEditing.kt` | Editor start, starters gate, rule menu, rating rules, copy messages | `app/src/test/java/app/winters/octo/ui/livelists/LiveListEditingTest.kt` |
-| `app/src/main/java/app/winters/octo/ui/charts/ChartsScreen.kt` (`caption`) | Chart caption with country name | `app/src/test/java/app/winters/octo/ui/charts/ChartsCaptionTest.kt` |
-| `app/src/main/java/app/winters/octo/sort/TrackQuery.kt` (`TrackFields`, `formatOf`) | The phone's song fields for queries | sort area tests |
+| `shared/core/src/commonMain/kotlin/app/soulcold/home/Rediscovery.kt` | Home rediscovery shelves (not played lately, never finished, never played), album listening from Subsonic songs | `shared/core/src/commonTest/kotlin/app/soulcold/home/RediscoveryTest.kt`, `app/src/test/java/app/soulcold/ui/home/RediscoveryTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/discovery/TopSongs.kt` | Top songs and chart counts, named artist, plays text, ranked-by words, chart sizes | `shared/core/src/commonTest/kotlin/app/soulcold/discovery/TopSongsTest.kt`, `app/src/test/java/app/soulcold/ui/search/SearchTopSongsTest.kt`, `app/src/test/java/app/soulcold/ui/charts/ChartsCaptionTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/discovery/AlbumShare.kt` | How much of an online album the library holds, share line, "Partly in your library" | `shared/core/src/commonTest/kotlin/app/soulcold/discovery/AlbumShareTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/discovery/Biography.kt` | Biography HTML to plain text | `shared/core/src/commonTest/kotlin/app/soulcold/discovery/BiographyTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/discovery/LibraryOnly.kt` | "Library songs only" words and filter | `shared/core/src/commonTest/kotlin/app/soulcold/discovery/LibraryOnlyTest.kt`, `app/src/test/java/app/soulcold/discovery/LibraryOnlyListsTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/discovery/Matching.kt` | Same song, same recording, any version, title keys, guessed length, TitleIndex, IsrcIndex, MIME by suffix | `shared/core/src/commonTest/kotlin/app/soulcold/discovery/MatchingTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/catalog/SongIdentity.kt` | The song identity rules Matching.kt calls (titles, artists, versions, ISRCs) | covered by the catalog area's tests; port before Matching.kt |
+| `shared/core/src/commonMain/kotlin/app/soulcold/catalog/Keys.kt` | searchKey, sortKey, naturalSortKey | catalog area tests |
+| `shared/core/src/commonMain/kotlin/app/soulcold/ui/search/RecentSearchRules.kt` | Recent searches: tidy, add, remove, encode, decode, 10 kept | `app/src/test/java/app/soulcold/ui/search/RecentSearchesTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/ui/downloads/Downloads.kt` | Drawer rows, phases, status words, summary, pill lead and count, still-asked rules, steps, log marks, copy facts and words | `shared/core/src/commonTest/kotlin/app/soulcold/ui/downloads/DownloadsTest.kt`, `app/src/test/java/app/soulcold/ui/downloads/DownloadsPillTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/ui/downloads/DownloadWatches.kt` | Polling of the list, a log and a Find songs search; pick and replace-anyway flow | `shared/core/src/commonTest/kotlin/app/soulcold/ui/downloads/DownloadsTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/ui/downloads/ReplaceAnyway.kt` | Replace anyway words, questions, replacements and their endings | `shared/core/src/commonTest/kotlin/app/soulcold/ui/downloads/DownloadsTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/livelists/LiveList.kt` | Live list model, JSON store shape, save/remove/duplicate, account key | `shared/core/src/commonTest/kotlin/app/soulcold/livelists/LiveListTest.kt`, `app/src/test/java/app/soulcold/livelists/LiveListStoreTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/livelists/LiveListRules.kt` | Rule toggling, rule menu groups, limits, sorts, starters, list from page filters | `shared/core/src/commonTest/kotlin/app/soulcold/livelists/LiveListTest.kt`, `app/src/test/java/app/soulcold/ui/livelists/LiveListEditingTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/livelists/LiveListWords.kt` | Summary, generated name, order words, match words, draft | `shared/core/src/commonTest/kotlin/app/soulcold/livelists/LiveListTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/query/LibraryQuery.kt` | Query model, rules, ops, completeness, JSON | `shared/core/src/commonTest/kotlin/app/soulcold/query/LibraryQueryTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/query/FilterPresets.kt` | Preset rules, rating words, artists/genres/decades in a list | `shared/core/src/commonTest/kotlin/app/soulcold/query/LibraryQueryTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/query/QueryLabels.kt` | Rule labels and span words | `shared/core/src/commonTest/kotlin/app/soulcold/query/LibraryQueryTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/query/QueryMatching.kt` | Picking songs, typed words, text/number/date tests, foldText | `shared/core/src/commonTest/kotlin/app/soulcold/query/LibraryQueryTest.kt`, `shared/core/src/commonTest/kotlin/app/soulcold/query/QuerySpeedTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/query/QuerySorting.kt` | Song orders with tie-breaks | `shared/core/src/commonTest/kotlin/app/soulcold/query/LibraryQueryTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/query/SongFields.kt` | Field reader interface, lossless formats, quickTime, places | `shared/core/src/commonTest/kotlin/app/soulcold/query/LibraryQueryTest.kt` |
+| `shared/core/src/commonMain/kotlin/app/soulcold/server/ServerQueues.kt` (`shouldOfferResume`) | When the resume card offers another device's queue | `app/src/test/java/app/soulcold/server/QueueSyncTest.kt` |
+| `app/src/main/java/app/soulcold/ui/home/HomeGate.kt` (`homeLayout`) | Which Home parts show | `app/src/test/java/app/soulcold/ui/home/HomeGateTest.kt` |
+| `app/src/main/java/app/soulcold/ui/home/Stations.kt` | Stations stale time, gone line, song count line, when to reload | `app/src/test/java/app/soulcold/ui/home/StationsTest.kt` |
+| `app/src/main/java/app/soulcold/ui/home/Rediscovery.kt` | Phone album listening for the rediscovery shelves | `app/src/test/java/app/soulcold/ui/home/RediscoveryTest.kt` |
+| `app/src/main/java/app/soulcold/whatsnew/WhatsNew.kt` (`whatsNewDue`) | When the what's new card is due | `app/src/test/java/app/soulcold/whatsnew/WhatsNewTest.kt` |
+| `app/src/main/java/app/soulcold/ui/search/SearchViewModel.kt` (`searchCaps`, `listedFinds`, `without`, `namedArtist`) | Search caps, finds already listed, named artist | `app/src/test/java/app/soulcold/ui/search/SearchSectionsTest.kt`, `app/src/test/java/app/soulcold/ui/search/SearchTopSongsTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/AddHint.kt` (`showsAddHint`) | When the add hint line shows | `app/src/test/java/app/soulcold/discovery/AddHintTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/Arrivals.kt` | Arrival lines for songs and albums | `app/src/test/java/app/soulcold/discovery/ArrivalsTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/DownloadProgress.kt` | Download phases, poll delays, entry matching, ProgressWatch | `app/src/test/java/app/soulcold/discovery/DownloadProgressTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/Downloads.kt` (`adoptions`, `downloadMatches`, `askedSongs`, `phasesOf`, `recheckMs`, `stateOf`) | Pure download rules | `app/src/test/java/app/soulcold/discovery/DownloadProgressTest.kt`, `app/src/test/java/app/soulcold/discovery/LibraryMatchingTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/LibraryMatching.kt` | Resolving server songs to library songs or finds, find shape | `app/src/test/java/app/soulcold/discovery/LibraryMatchingTest.kt`, `app/src/test/java/app/soulcold/ui/search/SearchSectionsTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/Discovery.kt` (`madeForYouLists`, `Suggestions`) | Made for you order, radio source memory | `app/src/test/java/app/soulcold/discovery/MadeForYouTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/SearchTopSongs.kt` (`rankTracks`) | Ranks staying with their songs | `app/src/test/java/app/soulcold/ui/search/SearchTopSongsTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/AlbumHighlight.kt` | Album's main song star | `app/src/test/java/app/soulcold/discovery/AlbumHighlightTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/ArtistExtras.kt` (`serverArtistIdOf`, `ownSongs`, `inLibraryOnly`) | Artist extras rules | `app/src/test/java/app/soulcold/discovery/ArtistExtrasTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/WholeAlbum.kt` | Library album with finds in server order | `app/src/test/java/app/soulcold/discovery/WholeAlbumTest.kt` |
+| `app/src/main/java/app/soulcold/discovery/FindLengths.kt` | Shown length and learned lengths of finds | `app/src/test/java/app/soulcold/discovery/FindLengthsTest.kt` |
+| `app/src/main/java/app/soulcold/ui/common/FindSwap.kt` | Find row faces, check hold, swap fade | `app/src/test/java/app/soulcold/ui/common/FindSwapTest.kt` |
+| `app/src/main/java/app/soulcold/ui/common/NotInLibrary.kt` | Row signs, row ends, mark size and inset, album note, spoken words | `app/src/test/java/app/soulcold/ui/common/NotInLibraryTest.kt` |
+| `app/src/main/java/app/soulcold/ui/common/AddToLibraryButton.kt` (`downloadStateText`) | Add button spoken states | `app/src/test/java/app/soulcold/ui/common/AddToLibraryButtonTest.kt` |
+| `app/src/main/java/app/soulcold/ui/downloads/DownloadsPill.kt` (`comingText`, `ringPhase`) | Pill words and ring step | `app/src/test/java/app/soulcold/ui/downloads/DownloadsPillTest.kt` |
+| `app/src/main/java/app/soulcold/ui/livelists/LiveListEditing.kt` | Editor start, starters gate, rule menu, rating rules, copy messages | `app/src/test/java/app/soulcold/ui/livelists/LiveListEditingTest.kt` |
+| `app/src/main/java/app/soulcold/ui/charts/ChartsScreen.kt` (`caption`) | Chart caption with country name | `app/src/test/java/app/soulcold/ui/charts/ChartsCaptionTest.kt` |
+| `app/src/main/java/app/soulcold/sort/TrackQuery.kt` (`TrackFields`, `formatOf`) | The phone's song fields for queries | sort area tests |

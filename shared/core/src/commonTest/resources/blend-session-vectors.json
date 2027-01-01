@@ -1,5 +1,5 @@
 {
-  "about": "BlendSession vectors: scripts of frame-tagged inputs with the frame-tagged actions and events each step must give. The shared Kotlin session and the OctoKit Swift session both run every script. The expected values were worked out from the rules, never captured from a run. The format is described at the top of BlendSessionVectorsTest.kt.",
+  "about": "BlendSession vectors: scripts of frame-tagged inputs with the frame-tagged actions and events each step must give. The shared Kotlin session and the SoulColdKit Swift session both run every script. The expected values were worked out from the rules, never captured from a run. The format is described at the top of BlendSessionVectorsTest.kt.",
   "version": 1,
   "profiles": {
     "android": {"sampleRate": 48000, "placementHorizonFrames": 480, "proposalLeadFrames": 26160, "proposeAtFrames": 25200, "commitAtFrames": 18000, "ringLeadMs": 1000, "sinkBufferMs": 500},

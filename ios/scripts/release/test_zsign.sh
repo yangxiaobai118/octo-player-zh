@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-# Proves zsign-octo signs every bundle with its own entitlements, with profiles and ad hoc, and
+# Proves zsign-soulcold signs every bundle with its own entitlements, with profiles and ad hoc, and
 # that a missing, unknown or unreadable entry, a profile that cannot load and a bundle without
 # its profile each stop the signing. It uses a throwaway CA and identity and fixture profiles
 # made here, never the real signing identity.
-#   bash ios/scripts/release/test_zsign.sh /root/octo-tools/bin/zsign-octo /root/octo-testflight/unsigned.ipa
+#   bash ios/scripts/release/test_zsign.sh /root/soulcold-tools/bin/zsign-soulcold /root/soulcold-testflight/unsigned.ipa
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 zsign=$(readlink -f "${1:?usage: test_zsign.sh ZSIGN UNSIGNED.ipa}")
 ipa=$(readlink -f "${2:?usage: test_zsign.sh ZSIGN UNSIGNED.ipa}")
-reader=$here/octo_asc.py
+reader=$here/soulcold_asc.py
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 team=TESTTEAM01
-app=app.winters.octo
+app=app.soulcold
 ids=("$app" "$app.share" "$app.widgets")
 pass=0
 fail() { echo "FAIL: $*" >&2; exit 1; }
 ok() { echo "ok: $*"; pass=$((pass + 1)); }
 
 # A throwaway CA and leaf, packed as a p12 so zsign's CMS step finds the issuer in the chain.
-openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Octo Test CA" -keyout ca.key -out ca.pem 2>/dev/null
-openssl req -newkey rsa:2048 -nodes -subj "/CN=Apple Distribution: Octo Test ($team)/OU=$team" \
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=SoulCold Test CA" -keyout ca.key -out ca.pem 2>/dev/null
+openssl req -newkey rsa:2048 -nodes -subj "/CN=Apple Distribution: SoulCold Test ($team)/OU=$team" \
   -keyout leaf.key -out leaf.csr 2>/dev/null
 openssl x509 -req -in leaf.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -out leaf.pem 2>/dev/null
 openssl pkcs12 -export -inkey leaf.key -in leaf.pem -certfile ca.pem -passout pass:test -out id.p12 2>/dev/null
@@ -34,7 +34,7 @@ profile() { # id -> a CMS-wrapped App Store style profile granting the group (an
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>Name</key><string>Octo test $id</string>
+<key>Name</key><string>SoulCold test $id</string>
 <key>TeamIdentifier</key><array><string>$team</string></array>
 <key>DeveloperCertificates</key><array><data>$cert_b64</data></array>
 <key>Entitlements</key><dict>
@@ -64,7 +64,7 @@ entitlements() { # id mode -> the entitlements file zsign must seal for that bun
 <plist version="1.0"><dict>
 $base
 <key>com.apple.security.application-groups</key><array><string>group.$app</string></array>
-<key>octo-test-bundle</key><string>$id</string>
+<key>soulcold-test-bundle</key><string>$id</string>
 $extra
 </dict></plist>
 EOF

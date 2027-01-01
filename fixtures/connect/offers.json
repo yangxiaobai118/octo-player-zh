@@ -301,7 +301,7 @@
       "name": "a server without places offers only the saved queue",
       "input": {
         "connect": "on", "hasPlaces": false, "status": "online", "now": 1800000000000, "serverNow": 1800000002000, "selfBase": "",
-        "saved": {"trackId": "s9", "changedMs": 1799999942000, "changedBy": "Octo"}
+        "saved": {"trackId": "s9", "changedMs": 1799999942000, "changedBy": "SoulCold"}
       },
       "expect": {"kind": "saved", "changedMs": 1799999942000}
     },
@@ -309,7 +309,7 @@
       "name": "a saved queue over a week old is not offered",
       "input": {
         "connect": "on", "hasPlaces": false, "status": "online", "now": 1800000000000, "serverNow": 1800000002000, "selfBase": "",
-        "saved": {"trackId": "s9", "changedMs": 1799308802000, "changedBy": "Octo"}
+        "saved": {"trackId": "s9", "changedMs": 1799308802000, "changedBy": "SoulCold"}
       },
       "expect": {"kind": "none"}
     },
@@ -354,7 +354,7 @@
       "input": {
         "connect": "on", "hasPlaces": true, "status": "online", "now": 1800000000000, "serverNow": 1800000002000, "selfBase": "x_me",
         "dismissed": ["x_pc|1799990000000"],
-        "saved": {"trackId": "s5", "changedMs": 1799996522000, "changedBy": "Octo"},
+        "saved": {"trackId": "s5", "changedMs": 1799996522000, "changedBy": "SoulCold"},
         "live": [
           {"baseDeviceId": "x_pc", "deviceId": "c_pc", "name": "Home PC", "platform": "windows", "live": true, "playing": false, "session": 1799990000000, "playedAtServerMs": 1799996402000, "positionMs": 134000, "positionAtServerMs": 1799996402000, "current": {"trackId": "s1", "title": "Nightcall"}, "queueCount": 52}
         ]
@@ -366,7 +366,7 @@
       "input": {
         "connect": "on", "hasPlaces": true, "status": "online", "now": 1800000000000, "serverNow": 1800000002000, "selfBase": "x_me",
         "dismissed": ["x_pc|1799990000000"],
-        "saved": {"trackId": "s1", "changedMs": 1799998202000, "changedBy": "Octo"},
+        "saved": {"trackId": "s1", "changedMs": 1799998202000, "changedBy": "SoulCold"},
         "live": [
           {"baseDeviceId": "x_pc", "deviceId": "c_pc", "name": "Home PC", "platform": "windows", "live": true, "playing": false, "session": 1799990000000, "playedAtServerMs": 1799996402000, "positionMs": 134000, "positionAtServerMs": 1799996402000, "current": {"trackId": "s1", "title": "Nightcall"}, "queueCount": 52}
         ]
@@ -377,7 +377,7 @@
       "name": "with no other install's place the saved queue stands alone",
       "input": {
         "connect": "on", "hasPlaces": true, "status": "online", "now": 1800000000000, "serverNow": 1800000002000, "selfBase": "x_me",
-        "saved": {"trackId": "s7", "changedMs": 1799999402000, "changedBy": "Octo"},
+        "saved": {"trackId": "s7", "changedMs": 1799999402000, "changedBy": "SoulCold"},
         "live": [
           {"baseDeviceId": "x_me", "deviceId": "c_me", "name": "This phone", "platform": "android", "live": true, "playing": false, "session": 1799980000000, "playedAtServerMs": 1799999882000, "positionMs": 20000, "positionAtServerMs": 1799999882000, "current": {"trackId": "s7", "title": "Midnight City"}, "queueCount": 10}
         ]

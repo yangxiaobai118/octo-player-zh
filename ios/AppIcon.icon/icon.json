@@ -38,8 +38,8 @@
       "layers": [
         {
           "glass": true,
-          "image-name": "octopus.svg",
-          "name": "octopus"
+          "image-name": "snowflake.svg",
+          "name": "snowflake"
         }
       ],
       "shadow": {

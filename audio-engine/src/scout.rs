@@ -120,7 +120,7 @@ impl ScoutJob {
         let http = scout_http(http);
         let result = Arc::new(Mutex::new(None));
         let (c, r) = (cancel.clone(), result.clone());
-        let spawned = thread::Builder::new().name("octo-scout".into()).spawn(move || {
+        let spawned = thread::Builder::new().name("soulcold-scout".into()).spawn(move || {
             if c.load(Ordering::Acquire) {
                 return;
             }
@@ -319,7 +319,7 @@ mod tests {
         let samples = sine(440.0, 44_100, 2, 0, 44_100 * 2, 0.3);
         let server = TestServer::start(flac_bytes(44_100, 2, &samples, &[]), Behaviour::default());
         let http = HttpOptions {
-            headers: vec![("X-Octo-Key".into(), "key".into()), ("x-octo-purpose".into(), "play".into())],
+            headers: vec![("X-Octo-Key".into(), "key".into()), ("x-soulcold-purpose".into(), "play".into())],
             ..Default::default()
         };
         let never = AtomicBool::new(false);
@@ -331,7 +331,7 @@ mod tests {
         assert!(!asked.is_empty());
         for request in &asked {
             assert_eq!(request.header(SCOUT_PURPOSE.0), Some(SCOUT_PURPOSE.1), "{}", request.target);
-            assert_eq!(request.header("x-octo-key"), Some("key"), "{}", request.target);
+            assert_eq!(request.header("x-soulcold-key"), Some("key"), "{}", request.target);
         }
     }
 

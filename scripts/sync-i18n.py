@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync canonical fixtures/i18n/*.json into shared/core and ios/Sources/OctoKit with strict checks."""
+"""Sync canonical fixtures/i18n/*.json into shared/core and ios/Sources/SoulColdKit with strict checks."""
 from __future__ import annotations
 
 import json
@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "fixtures" / "i18n"
 DESTS = [
-    ROOT / "shared" / "core" / "src" / "commonMain" / "resources" / "app" / "winters" / "octo" / "i18n",
-    ROOT / "ios" / "Sources" / "OctoWords" / "Locales",
+    ROOT / "shared" / "core" / "src" / "commonMain" / "resources" / "app" / "soulcold" / "i18n",
+    ROOT / "ios" / "Sources" / "SoulColdWords" / "Locales",
 ]
 SOURCE_ROOTS = [
     ROOT / "app" / "src" / "main",
@@ -22,11 +22,11 @@ SOURCE_ROOTS = [
 PLACEHOLDER_RE = re.compile(r"\{[a-zA-Z0-9_]+\}|%[0-9$]*[dsf]")
 FORBIDDEN_DASHES = ("\u2014", "\u2013")
 STRING_KEY_RES = (
-    re.compile(r'\b(?:OctoStrings(?:\.shared)?|language|strings|LocalOctoStrings\.current|OctoStrings\.currentNonReactive\(\))\s*(?:\.\s*(?:t|get)\(\s*|\[\s*)"([a-z][a-z0-9_.]*)"'),
+    re.compile(r'\b(?:SoulColdStrings(?:\.shared)?|language|strings|LocalSoulColdStrings\.current|SoulColdStrings\.currentNonReactive\(\))\s*(?:\.\s*(?:t|get)\(\s*|\[\s*)"([a-z][a-z0-9_.]*)"'),
     re.compile(r'\b(?:titleKey|summaryKey|sectionKey|labelKey|detailKey)\s*(?:=|:)\s*"([a-z][a-z0-9_.]*)"'),
 )
 PLURAL_KEY_RES = (
-    re.compile(r'\b(?:OctoStrings(?:\.shared)?|language|strings|LocalOctoStrings\.current|OctoStrings\.currentNonReactive\(\))\s*\.\s*(?:p|pGrouped|plural|pluralGrouped)\(\s*"([a-z][a-z0-9_.]*)"'),
+    re.compile(r'\b(?:SoulColdStrings(?:\.shared)?|language|strings|LocalSoulColdStrings\.current|SoulColdStrings\.currentNonReactive\(\))\s*\.\s*(?:p|pGrouped|plural|pluralGrouped)\(\s*"([a-z][a-z0-9_.]*)"'),
 )
 
 

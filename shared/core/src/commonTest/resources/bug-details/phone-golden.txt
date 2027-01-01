@@ -1,4 +1,4 @@
-Octo 1.13.0 (1130)
+SoulCold 1.13.0 (1130)
 iOS 26.2, iPhone17,1
 Up for 3 h 5 min
 Memory now: footprint=310 available=1840 app=front playing=yes tap=1442 stmts=42 missed=0 artwork=? covers=24 pending=0
@@ -228,8 +228,8 @@ Memory log (newest last):
 Last crash (raw):
 Thread: main
 java.lang.IllegalStateException
-    at app.winters.octo.playback.QueueWindow.trim(QueueWindow.kt:1365)
-    at app.winters.octo.playback.OctoPlayer.next(OctoPlayer.kt:412)
+    at app.soulcold.playback.QueueWindow.trim(QueueWindow.kt:1365)
+    at app.soulcold.playback.SoulColdPlayer.next(SoulColdPlayer.kt:412)
 Caused by: java.io.IOException
     at okhttp3.internal.connection.RealCall.execute(RealCall.kt:154)
 "OkHttp <address>" prio=5 tid=31 Waiting

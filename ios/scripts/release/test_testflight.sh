@@ -8,7 +8,7 @@ lib=$here/release-lib.sh
 # shellcheck source=release-lib.sh
 source "$lib"
 work=$(mktemp -d)
-tag=octo-tf-test-$$
+tag=soulcold-tf-test-$$
 trap 'systemctl stop "other-$tag-hold.service" 2>/dev/null || true; rm -rf "$work"' EXIT
 passed=0
 ok() { echo "ok: $*"; passed=$((passed + 1)); }
@@ -102,10 +102,10 @@ many() { awk -v n="$1" 'BEGIN { for (i = 0; i < n; i++) printf "%016x t _sym%d\n
 printf '%s\n' '#!/usr/bin/env bash' 'cat "$STUB_SYMBOLS"' > "$stubs/nm"
 printf '%s\n' '#!/usr/bin/env bash' 'cat' > "$stubs/demangle"
 chmod +x "$stubs/nm" "$stubs/demangle"
-touch "$work/Octo"
-check_symbols() { STUB_SYMBOLS=$1 LLVM_NM=$stubs/nm SWIFT_DEMANGLE=$stubs/demangle release_symbol_check "$work/Octo" stub 2> "$work/err"; }
+touch "$work/SoulCold"
+check_symbols() { STUB_SYMBOLS=$1 LLVM_NM=$stubs/nm SWIFT_DEMANGLE=$stubs/demangle release_symbol_check "$work/SoulCold" stub 2> "$work/err"; }
 
-{ many 12000; echo '0000000000100000 t Octo.MetricKitInbox.didReceive(_: [MXDiagnosticPayload]) -> ()'; } > "$work/good.txt"
+{ many 12000; echo '0000000000100000 t SoulCold.MetricKitInbox.didReceive(_: [MXDiagnosticPayload]) -> ()'; } > "$work/good.txt"
 check_symbols "$work/good.txt" || fail "a binary with 12000 text symbols and the inbox failed"
 ok "a binary with enough text symbols and the MetricKitInbox symbol passes"
 
@@ -114,12 +114,12 @@ if check_symbols "$work/noinbox.txt"; then fail "a binary without the inbox pass
 rg -q 'no MetricKitInbox didReceive symbol' "$work/err" || fail "the missing-inbox message was not printed"
 ok "a binary without the MetricKitInbox symbol fails with its reason"
 
-{ many 500; echo '0000000000100000 t Octo.MetricKitInbox.didReceive(_: [MXDiagnosticPayload]) -> ()'; } > "$work/few.txt"
+{ many 500; echo '0000000000100000 t SoulCold.MetricKitInbox.didReceive(_: [MXDiagnosticPayload]) -> ()'; } > "$work/few.txt"
 if check_symbols "$work/few.txt"; then fail "a stripped binary passed"; fi
 rg -q 'text symbols' "$work/err" || fail "the stripped-binary message was not printed"
 ok "a binary with fewer than 10000 text symbols fails with its reason"
 
-( cd "$work" && mkdir -p Payload/Octo.app && cp Octo Payload/Octo.app/Octo && zip -q -r app.ipa Payload )
+( cd "$work" && mkdir -p Payload/SoulCold.app && cp SoulCold Payload/SoulCold.app/SoulCold && zip -q -r app.ipa Payload )
 if STUB_SYMBOLS="$work/noinbox.txt" LLVM_NM=$stubs/nm SWIFT_DEMANGLE=$stubs/demangle release_symbol_check_ipa "$work/app.ipa" stub 2> "$work/err"; then fail "an ipa without the inbox passed"; fi
 STUB_SYMBOLS="$work/good.txt" LLVM_NM=$stubs/nm SWIFT_DEMANGLE=$stubs/demangle release_symbol_check_ipa "$work/app.ipa" stub || fail "a good ipa failed"
 ok "an ipa is unzipped and its binary checked the same way"

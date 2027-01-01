@@ -5,7 +5,7 @@ import java.util.Properties
 import java.util.zip.ZipFile
 
 // The desktop app for Windows, macOS and Linux: a client of any Subsonic,
-// Navidrome or Octo server, on the shared core and the desktop design.
+// Navidrome or SoulCold server, on the shared core and the desktop design.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.compose.compiler)
@@ -32,35 +32,35 @@ afterEvaluate {
 }
 
 // The version the installers carry and the app shows. Windows only
-// replaces an installed Octo with a higher version, so every build handed
-// out must count up: a test build passes -PoctoBuild=<commit count>, as the
+// replaces an installed SoulCold with a higher version, so every build handed
+// out must count up: a test build passes -PsoulcoldBuild=<commit count>, as the
 // phone's test builds do, and becomes 1.0.<count>.
 //
 // A release (the desktop-v<version> tag's workflow) also passes its version,
-// -PoctoDesktopVersion=1.2.0, or 1.3.0-beta.1 for an early one. The app shows and
+// -PsoulcoldDesktopVersion=1.2.0, or 1.3.0-beta.1 for an early one. The app shows and
 // compares that; macOS and Linux packages carry its three numbers; and the
 // MSI carries the first two with the commit count third, because Windows
 // compares only numbers and refuses one it already has: an early version and
 // its release (1.3.0-beta.1, 1.3.0) must still differ there. Raise the first
 // two numbers above 1.0 for releases, so they install over any test build.
-val octoBuild = (findProperty("octoBuild") as String?)?.toIntOrNull()
-val releaseVersion = (findProperty("octoDesktopVersion") as String?)?.takeIf(String::isNotBlank)?.trim()
+val soulcoldBuild = (findProperty("soulcoldBuild") as String?)?.toIntOrNull()
+val releaseVersion = (findProperty("soulcoldDesktopVersion") as String?)?.takeIf(String::isNotBlank)?.trim()
 val releaseParts = releaseVersion?.let { version ->
     val match = Regex("""(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?""").matchEntire(version)
-        ?: throw GradleException("octoDesktopVersion must look like 1.2.0 or 1.3.0-beta.1, not $version")
+        ?: throw GradleException("soulcoldDesktopVersion must look like 1.2.0 or 1.3.0-beta.1, not $version")
     val (major, minor, patch) = match.destructured
     if (major.toInt() !in 1..255 || minor.toInt() > 255) throw GradleException("Windows needs the first number 1 to 255 and the second at most 255: $version")
-    if (octoBuild == null || octoBuild > 65535) throw GradleException("A release needs -PoctoBuild=<commit count>, at most 65535, for the MSI's version")
+    if (soulcoldBuild == null || soulcoldBuild > 65535) throw GradleException("A release needs -PsoulcoldBuild=<commit count>, at most 65535, for the MSI's version")
     Triple(major, minor, patch)
 }
-val desktopVersion = releaseVersion ?: "1.0.${octoBuild ?: 0}"
+val desktopVersion = releaseVersion ?: "1.0.${soulcoldBuild ?: 0}"
 val packageNumbers = releaseParts?.let { (major, minor, patch) -> "$major.$minor.$patch" } ?: desktopVersion
-val msiNumbers = releaseParts?.let { (major, minor, _) -> "$major.$minor.$octoBuild" } ?: desktopVersion
+val msiNumbers = releaseParts?.let { (major, minor, _) -> "$major.$minor.$soulcoldBuild" } ?: desktopVersion
 
 // The one vector every icon and the logo are drawn from, for the app to
-// draw its octopus and its icons (window, tray, opening, About) at any size.
+// draw its snowflake and its icons (window, tray, opening, About) at any size.
 val shareIcon by tasks.registering(Sync::class) {
-    from(rootProject.file("tools/appicon/octopus.svg")) { rename { "octo-octopus.svg" } }
+    from(rootProject.file("tools/appicon/snowflake.svg")) { rename { "soulcold-snowflake.svg" } }
     into(layout.buildDirectory.dir("generated/appIcon"))
 }
 
@@ -70,20 +70,20 @@ val shareIcon by tasks.registering(Sync::class) {
 // as in the phone apps' copies.
 val shareLicense by tasks.registering(Sync::class) {
     from(rootProject.file("LICENSE")) {
-        rename { "OCTO-LICENSE.txt" }
+        rename { "SOULCOLD-LICENSE.txt" }
         filter { line: String ->
             line.replace("; see TRADEMARK.md.", "; see Trademarks below.")
                 .replace("of their own in TRADEMARK.md.", "of their own under Trademarks below.")
         }
     }
-    from(rootProject.file("TRADEMARK.md")) { rename { "OCTO-TRADEMARK.txt" } }
+    from(rootProject.file("TRADEMARK.md")) { rename { "SOULCOLD-TRADEMARK.txt" } }
     into(layout.buildDirectory.dir("generated/license"))
 }
 
 // The system library in system-shim/ (media controls and sleep on Windows
 // and macOS), built with cargo for this machine and put where JNA looks for
 // it on the class path. Linux needs none: it talks D-Bus from the JVM.
-// Building without Rust installed: -Pocto.noSystemShim=true leaves it out,
+// Building without Rust installed: -Psoulcold.noSystemShim=true leaves it out,
 // and the app then runs without media controls.
 val hostName: String = System.getProperty("os.name").lowercase()
 val hostArch: String = System.getProperty("os.arch").lowercase().let { if (it == "amd64" || it == "x86_64") "x86-64" else if (it == "arm64") "aarch64" else it }
@@ -92,8 +92,8 @@ val shimFolder = when {
     hostName.startsWith("mac") -> "darwin-$hostArch"
     else -> null
 }
-val shimFile = if (hostName.startsWith("windows")) "octo_system.dll" else "libocto_system.dylib"
-val buildsShim = shimFolder != null && providers.gradleProperty("octo.noSystemShim").orNull != "true"
+val shimFile = if (hostName.startsWith("windows")) "soulcold_system.dll" else "libsoulcold_system.dylib"
+val buildsShim = shimFolder != null && providers.gradleProperty("soulcold.noSystemShim").orNull != "true"
 val shimTarget = layout.buildDirectory.dir("system-shim")
 
 val buildSystemShim by tasks.registering(Exec::class) {
@@ -119,7 +119,7 @@ val shareSystemShim by tasks.registering(Sync::class) {
 // machine by cargo and packed as a JNA resource under JNA's own folder name
 // for the system (win32-x86-64, darwin-aarch64, linux-x86-64 and so on), so
 // JNA finds it on the class path in `run`, the tests and the installers.
-// `-Pocto.audioLib=path/to/lib` uses a library built elsewhere instead,
+// `-Psoulcold.audioLib=path/to/lib` uses a library built elsewhere instead,
 // for building one system's installer on another. The Kotlin side is the
 // bindings audio-engine/scripts/gen-kotlin writes; run it again after
 // changing the engine's API.
@@ -139,17 +139,17 @@ val jnaFolder = run {
     "$os-$arch"
 }
 val engineLibrary = when {
-    hostOs.startsWith("windows") -> "octo_audio.dll"
-    hostOs.startsWith("mac") -> "libocto_audio.dylib"
-    else -> "libocto_audio.so"
+    hostOs.startsWith("windows") -> "soulcold_audio.dll"
+    hostOs.startsWith("mac") -> "libsoulcold_audio.dylib"
+    else -> "libsoulcold_audio.so"
 }
-val prebuiltEngine = providers.gradleProperty("octo.audioLib")
+val prebuiltEngine = providers.gradleProperty("soulcold.audioLib")
 
-// The helper that keeps NVIDIA's game overlay off Octo, run as an
-// administrator from Settings (audio-engine/src/bin/octo-nvidia.rs).
-val nvidiaHelper = if (hostOs.startsWith("windows")) "octo-nvidia.exe" else "octo-nvidia"
+// The helper that keeps NVIDIA's game overlay off SoulCold, run as an
+// administrator from Settings (audio-engine/src/bin/soulcold-nvidia.rs).
+val nvidiaHelper = if (hostOs.startsWith("windows")) "soulcold-nvidia.exe" else "soulcold-nvidia"
 
-val enginePdb = "octo_audio.pdb"
+val enginePdb = "soulcold_audio.pdb"
 val buildAudioEngine = tasks.register<Exec>("buildAudioEngine") {
     description = "Builds the Rust audio engine for this machine, and its NVIDIA helper."
     workingDir = engineDir
@@ -159,7 +159,7 @@ val buildAudioEngine = tasks.register<Exec>("buildAudioEngine") {
         "--remap-path-prefix=${engineDir.absolutePath}=audio-engine",
         "--remap-path-prefix=${System.getProperty("user.home")}=~",
     ).joinToString(" "))
-    commandLine("cargo", "build", "--release", "--lib", "--bin", "octo-nvidia")
+    commandLine("cargo", "build", "--release", "--lib", "--bin", "soulcold-nvidia")
     inputs.files(fileTree(engineDir) { include("src/**", "Cargo.toml", "Cargo.lock", "uniffi.toml") })
     inputs.property("rustflags", environment["RUSTFLAGS"].toString())
     outputs.file(File(engineDir, "target/release/$engineLibrary"))
@@ -216,7 +216,7 @@ if (packsNatives) {
 // Android, compiled here from the same file so the two apps lay lyrics out
 // alike. The drawing around it is ported in lyrics/FlowingLyrics.kt.
 val shareLyricsText = tasks.register<Sync>("shareLyricsText") {
-    from(rootProject.file("app/src/main/java/app/winters/octo/player")) { include("FlowingLyricsText.kt") }
+    from(rootProject.file("app/src/main/java/app/soulcold/player")) { include("FlowingLyricsText.kt") }
     into(layout.buildDirectory.dir("generated/sharedLyrics/kotlin"))
 }
 
@@ -230,11 +230,11 @@ sourceSets.main {
 }
 
 // Writes the installers' and the systems' icon files (icons/), each size
-// drawn from the vector (tools/appicon/octopus.svg). Run by hand when the
+// drawn from the vector (tools/appicon/snowflake.svg). Run by hand when the
 // icon changes; the files are kept in the repository.
 val makeIcons by tasks.registering(JavaExec::class) {
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass = "app.winters.octo.desktop.system.IconFilesKt"
+    mainClass = "app.soulcold.desktop.system.IconFilesKt"
     args(file("icons").absolutePath)
 }
 
@@ -275,19 +275,19 @@ tasks.withType<Test>().configureEach {
     testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
 
-// The performance harness (OCTO_PERF=1, perf/LibraryPerfTest.kt) runs each
+// The performance harness (SOULCOLD_PERF=1, perf/LibraryPerfTest.kt) runs each
 // time it is asked for, with room for a library of 100,000 songs.
-// OCTO_PERF_HEAP tries it under another heap limit, and OCTO_PERF_JVM
+// SOULCOLD_PERF_HEAP tries it under another heap limit, and SOULCOLD_PERF_JVM
 // with other JVM options (space between them).
-if (providers.environmentVariable("OCTO_PERF").orNull == "1") {
+if (providers.environmentVariable("SOULCOLD_PERF").orNull == "1") {
     tasks.test {
-        maxHeapSize = providers.environmentVariable("OCTO_PERF_HEAP").orNull ?: "2g"
-        providers.environmentVariable("OCTO_PERF_JVM").orNull?.let { jvmArgs(it.split(" ").filter(String::isNotBlank)) }
+        maxHeapSize = providers.environmentVariable("SOULCOLD_PERF_HEAP").orNull ?: "2g"
+        providers.environmentVariable("SOULCOLD_PERF_JVM").orNull?.let { jvmArgs(it.split(" ").filter(String::isNotBlank)) }
         outputs.upToDateWhen { false }
     }
 }
 
-// The audio files Octo opens, and their types.
+// The audio files SoulCold opens, and their types.
 val audioTypes = listOf(
     "mp3" to "audio/mpeg",
     "flac" to "audio/flac",
@@ -306,16 +306,16 @@ val audioTypes = listOf(
 // build.
 val fileIcons = layout.buildDirectory.dir("generated/fileIcons")
 val makeFileIcons by tasks.registering(Sync::class) {
-    audioTypes.forEach { (extension, _) -> from(file("icons/octo.icns")) { rename { "audio-$extension.icns" } } }
+    audioTypes.forEach { (extension, _) -> from(file("icons/soulcold.icns")) { rename { "audio-$extension.icns" } } }
     into(fileIcons)
 }
 tasks.matching { it.name == "createDistributable" || it.name.startsWith("package") }.configureEach { dependsOn(makeFileIcons) }
 
 compose.desktop {
     application {
-        mainClass = "app.winters.octo.desktop.MainKt"
-        jvmArgs("-Docto.version=$desktopVersion")
-        jvmArgs("-Docto.build=${octoBuild ?: 0}")
+        mainClass = "app.soulcold.desktop.MainKt"
+        jvmArgs("-Dsoulcold.version=$desktopVersion")
+        jvmArgs("-Dsoulcold.build=${soulcoldBuild ?: 0}")
         // The heap, for `run` and the installers alike. Left to itself the
         // JVM takes a quarter of the machine's memory as its limit and a
         // 64th as its start (8 GB and 512 MB on 32 GB), never gives it back
@@ -348,7 +348,7 @@ compose.desktop {
         // Full screen, the wash and lyrics playing, the app grew to 2.2 GB
         // and on OpenGL kept growing. At 64 MB it stays near 1.27 GB on
         // either, at the same processor use (soaks of 2026-10-20).
-        jvmArgs("-Dskiko.gpu.resourceCacheLimit=${providers.gradleProperty("octo.gpuCacheLimit").get()}")
+        jvmArgs("-Dskiko.gpu.resourceCacheLimit=${providers.gradleProperty("soulcold.gpuCacheLimit").get()}")
         // JNA (the audio engine, the system library) loads its native
         // library through System.load; Java 24 and later warn about that on
         // every start and plan to block it unless the app says it may.
@@ -357,25 +357,25 @@ compose.desktop {
         // com.apple.eawt (the title bar's Exit full screen, Control-Command-F),
         // which Java keeps to itself unless the app is given it.
         if (System.getProperty("os.name").startsWith("Mac")) jvmArgs("--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED")
-        // `-Pocto.checkPlay=build/check/tone.wav` plays a made-up tone once
+        // `-Psoulcold.checkPlay=build/check/tone.wav` plays a made-up tone once
         // the window opens and prints what the engine says (audio/SoundCheck.kt).
-        providers.gradleProperty("octo.checkPlay").orNull?.let { jvmArgs("-Docto.checkPlay=${file(it).absolutePath}") }
-        // Octo's Discord application, for showing the song in the listener's
+        providers.gradleProperty("soulcold.checkPlay").orNull?.let { jvmArgs("-Dsoulcold.checkPlay=${file(it).absolutePath}") }
+        // SoulCold's Discord application, for showing the song in the listener's
         // Discord status: its id from the Discord developer portal, as
-        // octo.discordAppId in gradle.properties (it is public, not a secret)
-        // or -Pocto.discordAppId=... . Without one, Settings leaves Discord out.
-        providers.gradleProperty("octo.discordAppId").orNull?.takeIf(String::isNotBlank)?.let { jvmArgs("-Docto.discordAppId=${it.trim()}") }
+        // soulcold.discordAppId in gradle.properties (it is public, not a secret)
+        // or -Psoulcold.discordAppId=... . Without one, Settings leaves Discord out.
+        providers.gradleProperty("soulcold.discordAppId").orNull?.takeIf(String::isNotBlank)?.let { jvmArgs("-Dsoulcold.discordAppId=${it.trim()}") }
         nativeDistributions {
             // MSI for Windows, DMG for macOS, DEB and RPM for Linux. The
             // Flatpak, AppImage and pacman package are made from the same
             // app image by the tasks at the end of this file.
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
-            packageName = "Octo"
+            packageName = "SoulCold"
             // Files beside the jars: the native libraries (shareAppNatives).
             appResourcesRootDir.set(layout.dir(shareAppNatives.map { it.destinationDir }))
             // The installers need a first number above 0 (macOS insists).
             packageVersion = packageNumbers
-            description = "A music player for Subsonic, Navidrome and Octo servers"
+            description = "A music player for Subsonic, Navidrome and SoulCold servers"
             vendor = "Winters"
             copyright = "Copyright Winters. Licensed under PolyForm Noncommercial 1.0.0."
             // The license page of the Windows installer and the Linux
@@ -390,7 +390,7 @@ compose.desktop {
             // for https servers, name lookups, and XML for D-Bus on Linux.
             // jdk.accessibility carries the Java Access Bridge, the only way
             // a screen reader on Windows (NVDA, JAWS) can read the app;
-            // without it the installed Octo is a blank window to them.
+            // without it the installed SoulCold is a blank window to them.
             // java.management lets the memory log read the JVM's memory
             // outside the heap and its direct buffers.
             modules("java.instrument", "jdk.security.auth", "jdk.unsupported", "jdk.crypto.ec", "java.naming", "java.xml", "jdk.accessibility", "java.management")
@@ -399,21 +399,21 @@ compose.desktop {
             // (server/SystemTrust.kt). macOS's keychains are in java.base.
             if (hostName.startsWith("windows")) modules("jdk.crypto.mscapi")
             windows {
-                iconFile = file("icons/octo.ico")
-                menuGroup = "Octo"
+                iconFile = file("icons/soulcold.ico")
+                menuGroup = "SoulCold"
                 shortcut = true
                 menu = true
                 dirChooser = true
                 perUserInstall = true
-                // %LOCALAPPDATA%\OctoPlayer, a folder of the program's own.
-                // Earlier builds went into %LOCALAPPDATA%\Octo, which holds
+                // %LOCALAPPDATA%\SoulColdPlayer, a folder of the program's own.
+                // Earlier builds went into %LOCALAPPDATA%\SoulCold, which holds
                 // the cache, and replacing one emptied that whole folder.
-                // Not %LOCALAPPDATA%\Programs\Octo: jpackage lists only
+                // Not %LOCALAPPDATA%\Programs\SoulCold: jpackage lists only
                 // the install folder and those inside it for removal, and
                 // a per-user MSI fails its checks (ICE64) for the Programs
                 // folder above it. The app knows this folder as
                 // WINDOWS_INSTALL_FOLDER (update/InstallLauncher.kt).
-                installationPath = "OctoPlayer"
+                installationPath = "SoulColdPlayer"
                 // Keeps upgrades replacing this app rather than installing
                 // beside it. Never change it.
                 upgradeUuid = "4f7b3c1e-8a52-4d6b-9e0f-2c8d1a7b5e93"
@@ -421,8 +421,8 @@ compose.desktop {
                 msiPackageVersion = msiNumbers
             }
             macOS {
-                iconFile = file("icons/octo.icns")
-                bundleID = "app.winters.octo"
+                iconFile = file("icons/soulcold.icns")
+                bundleID = "app.soulcold"
                 appCategory = "public.app-category.music"
                 // What the app and its runtime may do under the hardened
                 // runtime a signed, notarized app runs with. Signing itself
@@ -430,46 +430,46 @@ compose.desktop {
                 // properties (compose.desktop.mac.sign and its identity).
                 entitlementsFile.set(file("packaging/macos/entitlements.plist"))
                 runtimeEntitlementsFile.set(file("packaging/macos/entitlements.plist"))
-                // octo:// links open the app.
+                // soulcold:// links open the app.
                 infoPlist {
                     extraKeysRawXml = """
                         <key>CFBundleURLTypes</key>
                         <array>
                           <dict>
                             <key>CFBundleURLName</key>
-                            <string>app.winters.octo</string>
+                            <string>app.soulcold</string>
                             <key>CFBundleURLSchemes</key>
-                            <array><string>octo</string></array>
+                            <array><string>soulcold</string></array>
                           </dict>
                         </array>
                     """.trimIndent()
                 }
             }
             linux {
-                iconFile = file("icons/octo.png")
-                packageName = "octo"
+                iconFile = file("icons/soulcold.png")
+                packageName = "soulcold"
                 menuGroup = "AudioVideo;Audio;Player"
                 appCategory = "AudioVideo"
                 shortcut = true
             }
-            // "Open with Octo" for audio files, on every system. macOS keeps
+            // "Open with SoulCold" for audio files, on every system. macOS keeps
             // each type's icon in the app under its own name, so each gets
             // its own copy (made by makeFileIcons).
             audioTypes.forEach { (extension, mime) ->
-                fileAssociation(mime, extension, "Audio file", file("icons/octo.png"), file("icons/octo.ico"), fileIcons.get().file("audio-$extension.icns").asFile)
+                fileAssociation(mime, extension, "Audio file", file("icons/soulcold.png"), file("icons/soulcold.ico"), fileIcons.get().file("audio-$extension.icns").asFile)
             }
         }
     }
 }
 
-// The octo:// URL scheme in the Windows installer: once the MSI is made,
+// The soulcold:// URL scheme in the Windows installer: once the MSI is made,
 // packaging/windows/add-url-scheme.vbs adds the scheme's registry keys to
-// it (HKCU, as it installs per user), so a family link's "Open in Octo"
-// works from the first moment and the keys go when Octo is removed. The
+// it (HKCU, as it installs per user), so a family link's "Open in SoulCold"
+// works from the first moment and the keys go when SoulCold is removed. The
 // plugin clears jpackage's resources folder before it runs, so its WiX
 // template cannot carry them. macOS has the scheme in its Info.plist
 // above. The .deb and .rpm get the same afterwards from
-// packaging/linux/add-url-scheme.sh: x-scheme-handler/octo in the menu
+// packaging/linux/add-url-scheme.sh: x-scheme-handler/soulcold in the menu
 // entry, and a post-install step that registers it. The installed app also
 // writes its own entry at its first start (system/LinkRegistration.kt), as
 // it does on Windows for a moved install.
@@ -482,13 +482,13 @@ tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageT
             destinationDir.get().asFile.listFiles { f -> f.extension == "msi" }?.forEach { msi ->
                 val process = ProcessBuilder("cscript", "//nologo", script.absolutePath, msi.absolutePath).redirectErrorStream(true).start()
                 val output = process.inputStream.bufferedReader().readText()
-                if (process.waitFor() != 0) throw GradleException("Adding the octo:// scheme to ${msi.name} failed: " + output)
+                if (process.waitFor() != 0) throw GradleException("Adding the soulcold:// scheme to ${msi.name} failed: " + output)
                 logger.lifecycle(output.trim())
             }
         }
     }
 
-// The Windows build's Octo.exe asks for the Segment Heap. The default process
+// The Windows build's SoulCold.exe asks for the Segment Heap. The default process
 // heap keeps the blocks the lyrics view frees committed, so the app's
 // committed memory climbs although nothing allocated is held; the Segment Heap
 // hands them back. The launcher's own manifest gets the heapType setting
@@ -545,7 +545,7 @@ fun embedSegmentHeap(exe: File, mt: File, work: File) {
 }
 
 // Unpacks an MSI the way an administrative install does (nothing is
-// installed), reads its Octo.exe's manifest back and fails the build when the
+// installed), reads its SoulCold.exe's manifest back and fails the build when the
 // heapType setting is not in it.
 fun checkMsiSegmentHeap(msi: File, mt: File, work: File) {
     val target = File(work, "msi-unpacked")
@@ -553,14 +553,14 @@ fun checkMsiSegmentHeap(msi: File, mt: File, work: File) {
     target.mkdirs()
     try {
         runTool("msiexec", "/a", msi.absolutePath, "/qn", "TARGETDIR=${target.absolutePath}")
-        val exe = target.walkTopDown().firstOrNull { it.name == "Octo.exe" } ?: throw GradleException("${msi.name} has no Octo.exe in it")
+        val exe = target.walkTopDown().firstOrNull { it.name == "SoulCold.exe" } ?: throw GradleException("${msi.name} has no SoulCold.exe in it")
         val back = File(work, "msi-read-back.manifest")
         back.delete()
         runTool(mt.absolutePath, "-nologo", "-inputresource:${exe.absolutePath};#1", "-out:${back.absolutePath}")
         if (!Regex("heapType[^>]*>\\s*SegmentHeap\\s*<").containsMatchIn(back.readText())) {
-            throw GradleException("The Octo.exe in ${msi.name} has no heapType SegmentHeap in its manifest")
+            throw GradleException("The SoulCold.exe in ${msi.name} has no heapType SegmentHeap in its manifest")
         }
-        logger.lifecycle("Segment Heap in the Octo.exe of ${msi.name}")
+        logger.lifecycle("Segment Heap in the SoulCold.exe of ${msi.name}")
     } finally {
         target.deleteRecursively()
     }
@@ -574,16 +574,16 @@ tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageT
         inputs.property("segmentHeap", putsSegmentHeap)
         if (putsSegmentHeap) {
             doLast {
-                val mt = findMtExe() ?: throw GradleException("mt.exe (Windows SDK, Windows Kits\\10\\bin\\<version>\\x64) is needed to put the Segment Heap into Octo.exe and was not found")
-                val exes = destinationDir.get().asFile.walkTopDown().maxDepth(2).filter { it.name == "Octo.exe" }.toList()
-                if (exes.isEmpty()) throw GradleException("No Octo.exe under ${destinationDir.get().asFile} to put the Segment Heap into")
+                val mt = findMtExe() ?: throw GradleException("mt.exe (Windows SDK, Windows Kits\\10\\bin\\<version>\\x64) is needed to put the Segment Heap into SoulCold.exe and was not found")
+                val exes = destinationDir.get().asFile.walkTopDown().maxDepth(2).filter { it.name == "SoulCold.exe" }.toList()
+                if (exes.isEmpty()) throw GradleException("No SoulCold.exe under ${destinationDir.get().asFile} to put the Segment Heap into")
                 exes.forEach { embedSegmentHeap(it, mt, layout.buildDirectory.dir("segment-heap/$name").get().asFile) }
             }
         }
     }
 
 // The MSI is packed from the distributable above (jpackage's own image would
-// carry the stock launcher), and its Octo.exe is read back from the MSI.
+// carry the stock launcher), and its SoulCold.exe is read back from the MSI.
 if (putsSegmentHeap) {
     mapOf("packageMsi" to "createDistributable", "packageReleaseMsi" to "createReleaseDistributable").forEach { (packageName, imageName) ->
         tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask>()
@@ -591,7 +591,7 @@ if (putsSegmentHeap) {
             .configureEach {
                 val image = tasks.named<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask>(imageName)
                 dependsOn(image)
-                appImage.set(image.flatMap { it.destinationDir.dir("Octo") })
+                appImage.set(image.flatMap { it.destinationDir.dir("SoulCold") })
                 // Only the MSI this run made is checked: an older one left in
                 // the folder (another version, an earlier build) is not this
                 // build's and must not fail it. The file's name is not known
@@ -600,7 +600,7 @@ if (putsSegmentHeap) {
                 var startedAt = 0L
                 doFirst { startedAt = System.currentTimeMillis() - 2000 }
                 doLast {
-                    val mt = findMtExe() ?: throw GradleException("mt.exe (Windows SDK) is needed to check the MSI's Octo.exe and was not found")
+                    val mt = findMtExe() ?: throw GradleException("mt.exe (Windows SDK) is needed to check the MSI's SoulCold.exe and was not found")
                     val folder = destinationDir.get().asFile
                     val made = folder.listFiles { f -> f.extension == "msi" && f.lastModified() >= startedAt }.orEmpty().maxByOrNull { it.lastModified() }
                         ?: throw GradleException("No MSI under $folder was made by this run to check")
@@ -614,9 +614,9 @@ if (putsSegmentHeap) {
 // folder (and, on Windows, its PDB), and on Linux and Mac the engine still in
 // the jar. Run after each image task, reading the task's own output folder.
 fun packedResources(image: File): File = when {
-    hostOs.startsWith("windows") -> File(image, "Octo/app/resources")
-    hostOs.startsWith("mac") -> File(image, "Octo.app/Contents/app/resources")
-    else -> File(image, "Octo/lib/app/resources")
+    hostOs.startsWith("windows") -> File(image, "SoulCold/app/resources")
+    hostOs.startsWith("mac") -> File(image, "SoulCold.app/Contents/app/resources")
+    else -> File(image, "SoulCold/lib/app/resources")
 }
 
 fun checkPackedImage(image: File) {
@@ -657,7 +657,7 @@ tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageT
             destinationDir.get().asFile.listFiles { f -> f.extension == "deb" || f.extension == "rpm" }?.forEach { pkg ->
                 val process = ProcessBuilder("sh", script.absolutePath, pkg.absolutePath).redirectErrorStream(true).start()
                 val output = process.inputStream.bufferedReader().readText()
-                if (process.waitFor() != 0) throw GradleException("Adding the octo:// scheme to ${pkg.name} failed: " + output)
+                if (process.waitFor() != 0) throw GradleException("Adding the soulcold:// scheme to ${pkg.name} failed: " + output)
                 logger.lifecycle(output.trim())
             }
         }
@@ -749,28 +749,28 @@ tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJLinkTask
 }
 
 // The app as a zip that runs from wherever it is unpacked, installing
-// nothing: build/compose/binaries/main/zip/Octo-<version>-<system>.zip.
-// It carries portable/octo-portable beside the app's jars, which tells the
+// nothing: build/compose/binaries/main/zip/SoulCold-<version>-<system>.zip.
+// It carries portable/soulcold-portable beside the app's jars, which tells the
 // app it is not installed, so it never runs an installer over itself.
 val packagePortableZip by tasks.registering(Zip::class) {
     group = "compose desktop"
     description = "Packs the app into a zip that runs without installing."
     dependsOn("createDistributable")
     from(layout.buildDirectory.dir("compose/binaries/main/app"))
-    from(file("portable/octo-portable")) { into(if (hostName.startsWith("windows")) "Octo/app" else "Octo/lib/app") }
-    archiveFileName = "Octo-$desktopVersion-$jnaFolder.zip"
+    from(file("portable/soulcold-portable")) { into(if (hostName.startsWith("windows")) "SoulCold/app" else "SoulCold/lib/app") }
+    archiveFileName = "SoulCold-$desktopVersion-$jnaFolder.zip"
     destinationDirectory = layout.buildDirectory.dir("compose/binaries/main/zip")
 }
 
 // The app as a Flatpak bundle, from the same app image as the DEB and RPM:
-// build/compose/binaries/main/flatpak/Octo-<version>-linux-x64.flatpak.
+// build/compose/binaries/main/flatpak/SoulCold-<version>-linux-x64.flatpak.
 // Linux only, with flatpak-builder and Flathub's runtime; the tools and the
 // sandbox are in packaging/linux/flatpak/flatpak.py.
 val packageFlatpak by tasks.registering(Exec::class) {
     group = "compose desktop"
     description = "Packs the app into a Flatpak bundle (Linux x64, needs flatpak-builder)."
     dependsOn("createDistributable")
-    val image = layout.buildDirectory.dir("compose/binaries/main/app/Octo")
+    val image = layout.buildDirectory.dir("compose/binaries/main/app/SoulCold")
     val out = layout.buildDirectory.dir("compose/binaries/main/flatpak")
     inputs.dir(file("packaging/linux/flatpak"))
     outputs.dir(out)
@@ -785,18 +785,18 @@ val packageFlatpak by tasks.registering(Exec::class) {
 }
 
 // The app as an AppImage and as an Arch Linux package, from the same app
-// image again: build/compose/binaries/main/appimage/Octo-<version>-linux-x64.AppImage
-// and build/compose/binaries/main/pacman/Octo-<version>-linux-x64.pkg.tar.zst.
+// image again: build/compose/binaries/main/appimage/SoulCold-<version>-linux-x64.AppImage
+// and build/compose/binaries/main/pacman/SoulCold-<version>-linux-x64.pkg.tar.zst.
 // Linux x64 only; packaging/linux/packages.py has the tools each needs.
 listOf("AppImage" to "appimage", "Pacman" to "pacman").forEach { (title, kind) ->
     tasks.register<Exec>("package$title") {
         group = "compose desktop"
         description = "Packs the app into ${if (kind == "appimage") "an AppImage" else "an Arch Linux package"} (Linux x64)."
         dependsOn("createDistributable")
-        val image = layout.buildDirectory.dir("compose/binaries/main/app/Octo")
+        val image = layout.buildDirectory.dir("compose/binaries/main/app/SoulCold")
         val out = layout.buildDirectory.dir("compose/binaries/main/$kind")
         inputs.dir(image)
-        inputs.files(file("packaging/linux/packages.py"), file("packaging/linux/flatpak/app.winters.octo.desktop"))
+        inputs.files(file("packaging/linux/packages.py"), file("packaging/linux/flatpak/app.soulcold.desktop"))
         inputs.dir(file("packaging/linux/$kind"))
         inputs.property("version", desktopVersion)
         outputs.dir(out)
@@ -823,16 +823,16 @@ tasks.matching { it.name == "packageDmg" || it.name == "packageReleaseDmg" }.con
     }
 }
 
-// Compose Multiplatform signs Octo.app inside createDistributable before
-// copying the file-association .icns icons into Octo.app/Contents/Resources,
+// Compose Multiplatform signs SoulCold.app inside createDistributable before
+// copying the file-association .icns icons into SoulCold.app/Contents/Resources,
 // which leaves those icons out of _CodeSignature/CodeResources and makes
-// Apple's notary reject Contents/MacOS/Octo as invalid. Re-seal the outer
+// Apple's notary reject Contents/MacOS/SoulCold as invalid. Re-seal the outer
 // bundle once those icons are in place, then verify the whole app tree
 // before packageDmg packs it into the disk image.
 if (signsForMac && hostName.startsWith("mac")) {
     val macSigningIdentity = providers.gradleProperty("compose.desktop.mac.signing.identity").orNull?.trim().orEmpty()
     val macSigningKeychain = providers.gradleProperty("compose.desktop.mac.signing.keychain").orNull?.trim()?.takeIf(String::isNotEmpty)
-    val macSigningPrefix = providers.gradleProperty("compose.desktop.mac.signing.prefix").orNull?.trim()?.takeIf(String::isNotEmpty) ?: "app.winters.octo."
+    val macSigningPrefix = providers.gradleProperty("compose.desktop.mac.signing.prefix").orNull?.trim()?.takeIf(String::isNotEmpty) ?: "app.soulcold."
     val entitlements = file("packaging/macos/entitlements.plist")
     tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask>()
         .matching { it.name == "createDistributable" || it.name == "createReleaseDistributable" }
@@ -842,9 +842,9 @@ if (signsForMac && hostName.startsWith("mac")) {
                 if (macSigningIdentity.isEmpty()) {
                     throw GradleException("compose.desktop.mac.signing.identity must be set when compose.desktop.mac.sign=true")
                 }
-                val app = File(destinationDir.get().asFile, "Octo.app")
+                val app = File(destinationDir.get().asFile, "SoulCold.app")
                 if (!app.isDirectory) {
-                    throw GradleException("No Octo.app under ${destinationDir.get().asFile} to re-sign")
+                    throw GradleException("No SoulCold.app under ${destinationDir.get().asFile} to re-sign")
                 }
                 val fullIdentity = if (
                     macSigningIdentity.startsWith("Developer ID Application: ") ||

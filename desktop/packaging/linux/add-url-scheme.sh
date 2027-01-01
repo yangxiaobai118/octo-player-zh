@@ -1,13 +1,13 @@
 #!/bin/sh
-# Registers octo:// links in a finished Octo .deb or .rpm, so a family
-# link's "Open in Octo" opens the app from the first moment it is
+# Registers soulcold:// links in a finished SoulCold .deb or .rpm, so a family
+# link's "Open in SoulCold" opens the app from the first moment it is
 # installed:
 #
-#   - the package's menu entry (the .desktop file under /opt/octo/lib)
-#     gains x-scheme-handler/octo in its MimeType and %U in its Exec line,
+#   - the package's menu entry (the .desktop file under /opt/soulcold/lib)
+#     gains x-scheme-handler/soulcold in its MimeType and %U in its Exec line,
 #     so the link reaches the app;
 #   - the post-install script, after its own lines, refreshes the system's
-#     list of handlers (update-desktop-database) and names Octo the handler
+#     list of handlers (update-desktop-database) and names SoulCold the handler
 #     (xdg-mime), each only when the system has it.
 #
 # The installed app still writes its own entry at its first start
@@ -29,27 +29,27 @@ trap 'rm -rf "$work"' EXIT
 post_lines() {
     if [ "$1" = deb ]; then when='[ "$1" = configure ]'; else when='true'; fi
     cat <<EOF
-# octo:// links open Octo.
+# soulcold:// links open SoulCold.
 if $when; then
     if command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database -q /usr/share/applications || true
     fi
     if command -v xdg-mime >/dev/null 2>&1; then
-        xdg-mime default octo-Octo.desktop x-scheme-handler/octo || true
+        xdg-mime default soulcold-SoulCold.desktop x-scheme-handler/soulcold || true
     fi
 fi
-# End of octo:// links.
+# End of soulcold:// links.
 EOF
 }
 
-# Adds the scheme to every Octo menu entry in a folder tree.
+# Adds the scheme to every SoulCold menu entry in a folder tree.
 fix_entries() {
     find "$1" -type f -name '*.desktop' -path '*/opt/*' | while read -r entry; do
-        if ! grep -q 'x-scheme-handler/octo' "$entry"; then
+        if ! grep -q 'x-scheme-handler/soulcold' "$entry"; then
             if grep -q '^MimeType=' "$entry"; then
-                sed -i 's|^MimeType=\(.*\)$|MimeType=\1x-scheme-handler/octo;|; s|^MimeType=\(.*[^;]\)x-scheme-handler/octo;$|MimeType=\1;x-scheme-handler/octo;|' "$entry"
+                sed -i 's|^MimeType=\(.*\)$|MimeType=\1x-scheme-handler/soulcold;|; s|^MimeType=\(.*[^;]\)x-scheme-handler/soulcold;$|MimeType=\1;x-scheme-handler/soulcold;|' "$entry"
             else
-                echo 'MimeType=x-scheme-handler/octo;' >> "$entry"
+                echo 'MimeType=x-scheme-handler/soulcold;' >> "$entry"
             fi
         fi
         # The link reaches the app as its first argument.
@@ -64,7 +64,7 @@ fix_entries() {
 # its end.
 add_post() {
     script=$1
-    grep -q '^# octo:// links open Octo.$' "$script" && return 0
+    grep -q '^# soulcold:// links open SoulCold.$' "$script" && return 0
     lines=$(post_lines "$2")
     if grep -q '^exit 0' "$script"; then
         last=$(grep -n '^exit 0' "$script" | tail -n 1 | cut -d: -f1)
@@ -105,7 +105,7 @@ case "$package" in
     # The package's own scripts and details, carried into a new spec.
     rpm -qp --queryformat '%{POSTIN}' "$package" | sed '/^(none)$/d' > "$work/post"
     add_post "$work/post" rpm
-    spec="$work/octo.spec"
+    spec="$work/soulcold.spec"
     {
         rpm -qp --queryformat 'Name: %{NAME}\nVersion: %{VERSION}\nRelease: %{RELEASE}\nSummary: %{SUMMARY}\nLicense: %{LICENSE}\nGroup: %{GROUP}\nURL: %{URL}\nAutoReqProv: no\n' "$package" | sed '/: (none)$/d'
         rpm -qp --requires "$package" | grep -v '^rpmlib(' | sed 's/^/Requires: /'
@@ -133,4 +133,4 @@ case "$package" in
     exit 1
     ;;
 esac
-echo "octo:// is registered by $package"
+echo "soulcold:// is registered by $package"

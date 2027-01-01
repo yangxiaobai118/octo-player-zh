@@ -267,6 +267,6 @@
     "2026-11-27T12:45:05 min=1025 footprint=292 available=2144 app=back playing=yes tap=1435 stmts=31 missed=0 artwork=19 covers=23 pending=0",
     "2026-11-27T12:50:05 min=1030 footprint=188 available=2197 app=back playing=yes tap=1442 stmts=32 missed=0 artwork=20 covers=24 pending=0"
   ],
-  "crash": "Thread: main\njava.lang.IllegalStateException\n    at app.winters.octo.playback.QueueWindow.trim(QueueWindow.kt:1365)\n    at app.winters.octo.playback.OctoPlayer.next(OctoPlayer.kt:412)\nCaused by: java.io.IOException\n    at okhttp3.internal.connection.RealCall.execute(RealCall.kt:154)\n\"OkHttp https://music.example.com/rest/stream.view?u=brandon_w&t=abc\" prio=5 tid=31 Waiting\n\"OkHttp music.example.com\" prio=5 tid=32 Waiting\nsigned in as brandon_w on Den Server\n",
-  "needles": {"servers": ["music.example.com", "Den Server", "Octo"], "users": ["brandon_w"], "package": "app.winters.octo"}
+  "crash": "Thread: main\njava.lang.IllegalStateException\n    at app.soulcold.playback.QueueWindow.trim(QueueWindow.kt:1365)\n    at app.soulcold.playback.SoulColdPlayer.next(SoulColdPlayer.kt:412)\nCaused by: java.io.IOException\n    at okhttp3.internal.connection.RealCall.execute(RealCall.kt:154)\n\"OkHttp https://music.example.com/rest/stream.view?u=brandon_w&t=abc\" prio=5 tid=31 Waiting\n\"OkHttp music.example.com\" prio=5 tid=32 Waiting\nsigned in as brandon_w on Den Server\n",
+  "needles": {"servers": ["music.example.com", "Den Server", "SoulCold"], "users": ["brandon_w"], "package": "app.soulcold"}
 }

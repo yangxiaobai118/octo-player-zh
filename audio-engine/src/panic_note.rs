@@ -174,7 +174,7 @@ fn on_panic(info: &std::panic::PanicHookInfo<'_>) {
     let now_ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
     let h = &config.header;
     let mut text = String::new();
-    text.push_str("OCTO-ENGINE-PANIC 1\n");
+    text.push_str("SOULCOLD-ENGINE-PANIC 1\n");
     for (k, v) in [
         ("version", h.version.as_str()),
         ("build", h.build.as_str()),

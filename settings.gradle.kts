@@ -11,7 +11,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        if (providers.gradleProperty("octowayland").orNull == "true") {
+        if (providers.gradleProperty("soulcoldwayland").orNull == "true") {
             maven("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies") {
                 content { includeGroup("org.jetbrains.kotlin-desktop-toolkit") }
             }
@@ -19,11 +19,11 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "OctoPlayer"
+rootProject.name = "SoulColdPlayer"
 include(":app", ":design", ":subsonic", ":shared:core", ":desktop", ":desktop-design")
 
-// The native Wayland build is opt-in (./gradlew -Poctowayland=true ...): Linux x86_64 only, and not part of the
+// The native Wayland build is opt-in (./gradlew -Psoulcoldwayland=true ...): Linux x86_64 only, and not part of the
 // release.
-if (providers.gradleProperty("octowayland").orNull == "true") {
+if (providers.gradleProperty("soulcoldwayland").orNull == "true") {
     include(":wayland-probe", ":desktop-wayland")
 }

@@ -1,4 +1,4 @@
-# Publishes a player release on the public Octo repository (winters27/octo),
+# Publishes a player release on the public SoulCold repository (yangxiaobai118/soulcold),
 # beside the server's releases, from the files a build job uploaded. Called
 # by desktop-installers.yml, android-release.yml and ios-release.yml on their
 # version tags.
@@ -15,8 +15,8 @@
 # the signature against that same file before publishing anything.
 #
 # Needs two secrets in this repository (see the Brain runbook
-# Publish_Octo_Players): OCTO_RELEASES_TOKEN, a token that may write
-# releases on winters27/octo, and OCTO_UPDATE_SIGNING_KEY, the signing key.
+# Publish_SoulCold_Players): SOULCOLD_RELEASES_TOKEN, a token that may write
+# releases on yangxiaobai118/soulcold, and SOULCOLD_UPDATE_SIGNING_KEY, the signing key.
 name: publish-player-release
 
 on:
@@ -40,9 +40,9 @@ on:
         type: string
         default: windows-x64 macos-arm64 linux-x64
     secrets:
-      OCTO_RELEASES_TOKEN:
+      SOULCOLD_RELEASES_TOKEN:
         required: true
-      OCTO_UPDATE_SIGNING_KEY:
+      SOULCOLD_UPDATE_SIGNING_KEY:
         required: true
 
 permissions:
@@ -58,8 +58,8 @@ jobs:
       APP: ${{ inputs.app }}
       TAG: ${{ inputs.tag }}
       PLATFORMS: ${{ inputs.platforms }}
-      REPO: winters27/octo
-      KEYS: shared/core/src/commonMain/resources/app/winters/octo/update/trusted-keys.txt
+      REPO: yangxiaobai118/soulcold
+      KEYS: shared/core/src/commonMain/resources/app/soulcold/update/trusted-keys.txt
     steps:
       - uses: actions/checkout@v7
         with:
@@ -73,11 +73,11 @@ jobs:
 
       - name: Secrets are set
         env:
-          TOKEN: ${{ secrets.OCTO_RELEASES_TOKEN }}
-          KEY: ${{ secrets.OCTO_UPDATE_SIGNING_KEY }}
+          TOKEN: ${{ secrets.SOULCOLD_RELEASES_TOKEN }}
+          KEY: ${{ secrets.SOULCOLD_UPDATE_SIGNING_KEY }}
         run: |
-          if [ -z "$TOKEN" ]; then echo "::error::OCTO_RELEASES_TOKEN is not set in this repository's secrets."; exit 1; fi
-          if [ -z "$KEY" ]; then echo "::error::OCTO_UPDATE_SIGNING_KEY is not set in this repository's secrets."; exit 1; fi
+          if [ -z "$TOKEN" ]; then echo "::error::SOULCOLD_RELEASES_TOKEN is not set in this repository's secrets."; exit 1; fi
+          if [ -z "$KEY" ]; then echo "::error::SOULCOLD_UPDATE_SIGNING_KEY is not set in this repository's secrets."; exit 1; fi
 
       - uses: actions/download-artifact@v8
         with:
@@ -122,7 +122,7 @@ jobs:
 
       - name: Sign the manifest
         env:
-          KEY: ${{ secrets.OCTO_UPDATE_SIGNING_KEY }}
+          KEY: ${{ secrets.SOULCOLD_UPDATE_SIGNING_KEY }}
         run: |
           umask 077
           key="$RUNNER_TEMP/update-key.pem"
@@ -144,20 +144,20 @@ jobs:
           echo "::error::The signing key matches no key in trusted-keys.txt, so the apps would refuse this release."
           exit 1
 
-      - name: Publish on winters27/octo
+      - name: Publish on yangxiaobai118/soulcold
         env:
-          GH_TOKEN: ${{ secrets.OCTO_RELEASES_TOKEN }}
+          GH_TOKEN: ${{ secrets.SOULCOLD_RELEASES_TOKEN }}
         run: |
           version="${TAG#"${APP}-v"}"
           case "$APP" in
             desktop)
               case " $PLATFORMS " in
-                *" macos-"*) title="Octo for Windows, macOS and Linux $version" ;;
-                *) title="Octo for Windows and Linux $version" ;;
+                *" macos-"*) title="SoulCold for Windows, macOS and Linux $version" ;;
+                *) title="SoulCold for Windows and Linux $version" ;;
               esac
               ;;
-            android) title="Octo for Android $version" ;;
-            ios) title="Octo for iPhone $version" ;;
+            android) title="SoulCold for Android $version" ;;
+            ios) title="SoulCold for iPhone $version" ;;
             *) echo "::error::Unknown app $APP."; exit 1 ;;
           esac
           if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then

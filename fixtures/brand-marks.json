@@ -1,6 +1,6 @@
 {
  "viewBox": 48,
- "source": "Octo server scripts/admin-icons/brands/svc-*.svg",
+ "source": "SoulCold server scripts/admin-icons/brands/svc-*.svg",
  "sha256": {
   "svc-amazon-music.svg": "d2a3b12df1af1e18a18e7d8eb3a566be84a874258e39a1649069f885d71f2d32",
   "svc-apple-music.svg": "60f1184e0e4e6f6cef5b7dc4cbecc797b89186b169489f4f148b832cf033af8f",

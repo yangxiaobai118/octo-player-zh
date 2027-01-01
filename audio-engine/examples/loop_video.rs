@@ -6,7 +6,7 @@
 
 use std::time::{Duration, Instant};
 
-use octo_audio::video::{LoopVideo, decode_speed};
+use soulcold_audio::video::{LoopVideo, decode_speed};
 
 fn main() {
     let mut args = std::env::args().skip(1);

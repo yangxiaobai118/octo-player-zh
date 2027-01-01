@@ -38,7 +38,7 @@
  ],
  "searches": [
   {
-   "name": "a home address with Octo's port answers over http",
+   "name": "a home address with SoulCold's port answers over http",
    "typed": "192.168.1.50:5274",
    "scheme": "Http",
    "source": "Automatic",
@@ -91,7 +91,7 @@
    "url": "https://192.168.1.50:5274/"
   },
   {
-   "name": "a bare home address finds Octo past a router page",
+   "name": "a bare home address finds SoulCold past a router page",
    "typed": "192.168.1.50",
    "scheme": "Http",
    "source": "Automatic",
@@ -112,7 +112,7 @@
    "url": "http://192.168.1.50:5274/"
   },
   {
-   "name": "a bare home address finds Octo past a NAS that guards the plain port",
+   "name": "a bare home address finds SoulCold past a NAS that guards the plain port",
    "typed": "192.168.1.50",
    "scheme": "Http",
    "source": "Automatic",
@@ -155,7 +155,7 @@
    "url": "http://192.168.1.50:4533/"
   },
   {
-   "name": "Octo comes before Navidrome on one machine",
+   "name": "SoulCold comes before Navidrome on one machine",
    "typed": "192.168.1.50",
    "scheme": "Http",
    "source": "Automatic",
@@ -195,7 +195,7 @@
    "url": "http://nas:5274/"
   },
   {
-   "name": "a short name alone finds Octo",
+   "name": "a short name alone finds SoulCold",
    "typed": "nas",
    "scheme": "Https",
    "source": "Automatic",
@@ -217,21 +217,21 @@
   },
   {
    "name": "a home address behind a sign-in page",
-   "typed": "music.lan/octo",
+   "typed": "music.lan/soulcold",
    "scheme": "Http",
    "source": "Automatic",
    "kept": [],
    "plainRefused": false,
    "tries": [
-    "https://music.lan/octo",
-    "http://music.lan/octo"
+    "https://music.lan/soulcold",
+    "http://music.lan/soulcold"
    ],
    "looks": {
-    "https://music.lan/octo": "Nothing",
-    "http://music.lan/octo": "Guarded"
+    "https://music.lan/soulcold": "Nothing",
+    "http://music.lan/soulcold": "Guarded"
    },
    "kind": "Found",
-   "url": "http://music.lan/octo"
+   "url": "http://music.lan/soulcold"
   },
   {
    "name": "nothing answers at home",
@@ -291,7 +291,7 @@
    "url": "http://music.example.com/"
   },
   {
-   "name": "a public name that answers on Octo's port asks first",
+   "name": "a public name that answers on SoulCold's port asks first",
    "typed": "music.example.com",
    "scheme": "Https",
    "source": "Automatic",
@@ -396,20 +396,20 @@
   },
   {
    "name": "an address with a path keeps to the ports it names",
-   "typed": "music.example.com/octo",
+   "typed": "music.example.com/soulcold",
    "scheme": "Https",
    "source": "Automatic",
    "kept": [],
    "plainRefused": false,
    "tries": [
-    "https://music.example.com/octo",
-    "http://music.example.com/octo"
+    "https://music.example.com/soulcold",
+    "http://music.example.com/soulcold"
    ],
    "looks": {
-    "https://music.example.com/octo": "Music"
+    "https://music.example.com/soulcold": "Music"
    },
    "kind": "Found",
-   "url": "https://music.example.com/octo"
+   "url": "https://music.example.com/soulcold"
   },
   {
    "name": "https picked at home asks before http",

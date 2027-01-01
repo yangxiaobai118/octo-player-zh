@@ -3,7 +3,7 @@
 # its own -Gate against 1.10.0's runs. Prints one table at the end and exits 3
 # when any leg failed.
 #
-#   powershell -File scripts/soak-matrix.ps1 -App C:\path\to\Octo
+#   powershell -File scripts/soak-matrix.ps1 -App C:\path\to\SoulCold
 #   powershell -File scripts/soak-matrix.ps1 -WhatIf
 #
 # Legs:

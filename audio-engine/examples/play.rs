@@ -17,8 +17,8 @@ use std::sync::Arc;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use octo_audio::api::{Engine, EngineEvent, EngineListener, PlaybackState, QueueItem, equalizer_presets};
-use octo_audio::sound::model::{EqMode, EqSettings, ReplayGainMode, ReplayGainSettings};
+use soulcold_audio::api::{Engine, EngineEvent, EngineListener, PlaybackState, QueueItem, equalizer_presets};
+use soulcold_audio::sound::model::{EqMode, EqSettings, ReplayGainMode, ReplayGainSettings};
 
 struct Printer(mpsc::Sender<EngineEvent>);
 

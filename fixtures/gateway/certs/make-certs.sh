@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Remakes the client certificate files the desktop tests open: a test root,
-# an intermediate, client certificates of every key kind Octo checks, a
+# an intermediate, client certificates of every key kind SoulCold checks, a
 # server certificate for localhost, and files that must be refused. Every
 # certificate is good for 100 years; expiry is tested with a set clock.
 # Needs OpenSSL 3 and the JDK's keytool. Run from any folder:
@@ -13,12 +13,12 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 days=36500
-pass=octo-test
+pass=soulcold-test
 
 root() {
-  openssl req -x509 -newkey rsa:2048 -nodes -keyout ca-key.pem -out ca.pem -days "$days" -subj "/CN=Octo test root" \
+  openssl req -x509 -newkey rsa:2048 -nodes -keyout ca-key.pem -out ca.pem -days "$days" -subj "/CN=SoulCold test root" \
     -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
-  openssl req -newkey rsa:2048 -nodes -keyout mid-key.pem -out mid.csr -subj "/CN=Octo test intermediate" 2>/dev/null
+  openssl req -newkey rsa:2048 -nodes -keyout mid-key.pem -out mid.csr -subj "/CN=SoulCold test intermediate" 2>/dev/null
   printf 'basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n' > mid.ext
   openssl x509 -req -in mid.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -out mid.pem -days "$days" -extfile mid.ext 2>/dev/null
 }

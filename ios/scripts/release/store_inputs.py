@@ -2,7 +2,7 @@
 """The files Apple's Mac tools turn into the iPhone app's store assets, and one hash of them.
 
 The "iOS store assets" workflow records these hashes beside what it makes, and
-octo_asc.py validate works them out again from the tree it ships, so a build
+soulcold_asc.py validate works them out again from the tree it ships, so a build
 whose icon or App Intents changed since the assets were made is refused.
 
   store_inputs.py hash ROOT KIND                       print the hash (KIND: icon or intents)
@@ -22,7 +22,7 @@ from pathlib import Path
 KINDS = ("icon", "intents")
 WORKFLOW = ".github/workflows/ios-store-assets.yml"
 # Where each bundle that must carry App Intents metadata sits inside the .app, by executable.
-EXPECTED_METADATA = {"Octo": ".", "OctoWidgets": "PlugIns/OctoWidgets.appex"}
+EXPECTED_METADATA = {"SoulCold": ".", "SoulColdWidgets": "PlugIns/SoulColdWidgets.appex"}
 METADATA = "Metadata.appintents"
 
 

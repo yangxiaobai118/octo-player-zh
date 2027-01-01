@@ -29,9 +29,9 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-REPOSITORY = "winters27/octo"
+REPOSITORY = "yangxiaobai118/soulcold"
 # The server's own dated release, which shares the repository.
-SERVER_RELEASE = {"tag_name": "2026.09.23", "name": "Octo 2026.09.23", "draft": False, "prerelease": False, "body": "The server.", "assets": []}
+SERVER_RELEASE = {"tag_name": "2026.09.23", "name": "SoulCold 2026.09.23", "draft": False, "prerelease": False, "body": "The server.", "assets": []}
 
 
 def releases(root: Path, base: str) -> list[dict]:
@@ -159,7 +159,7 @@ def self_test() -> None:
         root = Path(temp)
         release = root / "desktop-v1.1.0-rehearsal.2"
         release.mkdir()
-        (release / "Octo-1.1.0-rehearsal.2-windows-x64.msi").write_bytes(b"x" * 5000)
+        (release / "SoulCold-1.1.0-rehearsal.2-windows-x64.msi").write_bytes(b"x" * 5000)
         (release / "update.json").write_bytes(b"{}")
         (root / "desktop-v1.1.0-rehearsal.2.md").write_text("- Notes.", encoding="utf-8")
         server = serve(root, 0, None, 0)

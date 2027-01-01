@@ -3,7 +3,7 @@
      (Android 12 and newer): everything as before, less the Live radio file,
      which holds the last place stations were found around, the device id
      file, so a restored phone gets an id of its own, and the Remote control
-     file, which holds this phone's own device name. Octo's own backups
+     file, which holds this phone's own device name. SoulCold's own backups
      still carry the kept stations and the two Remote control switches. -->
 <data-extraction-rules>
     <cloud-backup>

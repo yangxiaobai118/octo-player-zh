@@ -1,9 +1,9 @@
 """Compares two folders of look pictures (app/build/shots/look) pixel by pixel.
 
 Usage: python scripts/look-compare.py <before> <after>
-Run OctoLookShotsTest with OCTO_SHOTS=1 and -PoctoLookShots on the commit
+Run SoulColdLookShotsTest with SOULCOLD_SHOTS=1 and -PsoulcoldLookShots on the commit
 before a change and on the one after it, on the same machine. Every picture
-of Octo's own themes must come out the same; any that does not is listed
+of SoulCold's own themes must come out the same; any that does not is listed
 with the box the difference sits in, and the script exits 1.
 """
 import sys
@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 before, after = (Path(p) for p in sys.argv[1:3])
-pictures = sorted(p.relative_to(before) for p in before.glob("octo-*/*.png"))
+pictures = sorted(p.relative_to(before) for p in before.glob("soulcold-*/*.png"))
 if not pictures:
     sys.exit(f"no pictures under {before}")
 changed = 0

@@ -69,7 +69,7 @@
       {"op": "edited", "address": "https://music.example.com/", "home": "http://192.168.1.20:4533/", "nonBlank": true, "state": {"anchored": false, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com", "http://192.168.1.20:4533"], "note": null}},
       {"op": "filled", "main": "https://music.example.com/", "home": "http://192.168.1.20:4533/", "username": "alex", "state": {"anchored": true, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com", "http://192.168.1.20:4533"], "note": null}},
       {"op": "take", "link": {"server": "https://music.example.com", "base": null, "home": null, "username": "alex", "invite": false}, "busy": true, "home": "http://192.168.1.20:4533", "expect": {"action": "Refuse", "why": "Busy"}, "state": {"anchored": true, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com", "http://192.168.1.20:4533"], "note": null}},
-      {"op": "took", "state": {"anchored": true, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com", "http://192.168.1.20:4533"], "note": "That link came in while Octo was signing in. Open it again to use it."}}
+      {"op": "took", "state": {"anchored": true, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com", "http://192.168.1.20:4533"], "note": "That link came in while SoulCold was signing in. Open it again to use it."}}
     ]},
     {"name": "a refusal changes only the note, and the next fitting link clears it", "kind": "KeptServer", "steps": [
       {"op": "edited", "address": "https://music.example.com/", "home": "http://192.168.1.20:4533/", "nonBlank": true, "state": {"anchored": false, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com", "http://192.168.1.20:4533"], "note": null}},
@@ -294,7 +294,7 @@
     {"name": "busy refuses a link to a fresh form", "kind": "Fresh", "steps": [
       {"op": "edited", "address": "https://music.example.com/", "home": null, "nonBlank": true, "state": {"anchored": false, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com"], "note": null}},
       {"op": "take", "link": {"server": "https://music.example.com", "base": null, "home": null, "username": null, "invite": true}, "busy": true, "home": "", "expect": {"action": "Refuse", "why": "Busy"}, "state": {"anchored": false, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com"], "note": null}},
-      {"op": "took", "state": {"anchored": false, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com"], "note": "That link came in while Octo was signing in. Open it again to use it."}}
+      {"op": "took", "state": {"anchored": false, "anchorEnded": false, "hadAddress": true, "taken": [], "typed": ["https://music.example.com"], "note": "That link came in while SoulCold was signing in. Open it again to use it."}}
     ]},
     {"name": "a hand-over's base must fit as well", "kind": "Fresh", "steps": [
       {"op": "take", "link": {"server": "https://music.example.com", "base": "https://music.example.com", "home": "http://192.168.1.20:4533", "username": null, "invite": false}, "busy": false, "home": "", "expect": {"action": "Keep", "address": "https://music.example.com", "home": "http://192.168.1.20:4533"}, "state": {"anchored": false, "anchorEnded": false, "hadAddress": false, "taken": [], "typed": [], "note": null}},

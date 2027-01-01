@@ -1,20 +1,20 @@
 #Requires -Version 7
 # Rehearses the desktop self-update end to end on this PC, without GitHub:
-# an installed Octo (build A) finds, downloads, checks and installs a newer
+# an installed SoulCold (build A) finds, downloads, checks and installs a newer
 # one (build B) from a pretend GitHub on 127.0.0.1. B's release is staged,
 # described and signed the way the release workflow does it, with a
 # throwaway key that only these two builds trust. The key, the builds and
-# the backups live in %TEMP%\octo-rehearsal, never in the repository.
+# the backups live in %TEMP%\soulcold-rehearsal, never in the repository.
 #
 # The phases, in the order a rehearsal runs them. Each is safe to run again,
 # and several can go in one call (they run in this order):
 #
 #   pwsh scripts/rehearse-update.ps1 -Prepare   # once: key, MSI A and B, B's signed release, where A installs (builds only)
-#   pwsh scripts/rehearse-update.ps1 -Backup    # before installing: a copy of %APPDATA%\Octo to compare with
+#   pwsh scripts/rehearse-update.ps1 -Backup    # before installing: a copy of %APPDATA%\SoulCold to compare with
 #   pwsh scripts/rehearse-update.ps1 -Serve     # starts the pretend GitHub in the background
-#   pwsh scripts/rehearse-update.ps1 -Install   # with Octo closed: installs A over the installed Octo
+#   pwsh scripts/rehearse-update.ps1 -Install   # with SoulCold closed: installs A over the installed SoulCold
 #   pwsh scripts/rehearse-update.ps1 -Launch    # opens A, pointed at the pretend GitHub
-#       then in Octo: Settings > About, turn on "Try early versions" (a
+#       then in SoulCold: Settings > About, turn on "Try early versions" (a
 #       rehearsal version is an early one), Check now, Restart to update
 #   pwsh scripts/rehearse-update.ps1 -Verify    # after the update: what was fetched, installed and changed
 #   pwsh scripts/rehearse-update.ps1 -Restore   # only if the settings need putting back
@@ -27,16 +27,16 @@
 #                     installed, and Windows only installs a higher number.
 #   -Port <n>         the pretend GitHub's port (default 47631)
 #   -ServeHours <h>   how long the pretend GitHub runs before stopping by itself (default 3)
-#   -Work <folder>    where everything goes (default %TEMP%\octo-rehearsal)
+#   -Work <folder>    where everything goes (default %TEMP%\soulcold-rehearsal)
 #   -From <folder>    the backup -Verify and -Restore use (default the newest)
 #
-# After a rehearsal the installed Octo is 1.1.0-rehearsal.4 (MSI 1.1.<n+1>),
-# in %LOCALAPPDATA%\OctoPlayer. A real release installs over it; a 1.0.x
-# test build does not until the rehearsal Octo is uninstalled (Settings >
+# After a rehearsal the installed SoulCold is 1.1.0-rehearsal.4 (MSI 1.1.<n+1>),
+# in %LOCALAPPDATA%\SoulColdPlayer. A real release installs over it; a 1.0.x
+# test build does not until the rehearsal SoulCold is uninstalled (Settings >
 # Apps). Settings stay either way.
 #
-# Installing A over an Octo in %LOCALAPPDATA%\Octo (every build before the
-# move to OctoPlayer) empties that folder, the cache in it included:
+# Installing A over an SoulCold in %LOCALAPPDATA%\SoulCold (every build before the
+# move to SoulColdPlayer) empties that folder, the cache in it included:
 # covers and playlist art download again. Settings live elsewhere and stay.
 param(
     [switch]$Prepare,
@@ -49,7 +49,7 @@ param(
     [int]$Build = 3,
     [int]$Port = 47631,
     [double]$ServeHours = 3,
-    [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) "octo-rehearsal"),
+    [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) "soulcold-rehearsal"),
     [string]$From = ""
 )
 $ErrorActionPreference = "Stop"
@@ -63,22 +63,22 @@ $TagB = "desktop-v$VersionB"
 $MsiNumbersA = "1.1.$Build"
 $MsiNumbersB = "1.1.$($Build + 1)"
 $Url = "http://127.0.0.1:$Port/"
-$Config = Join-Path $env:APPDATA "Octo"
-$KeysFile = Join-Path $root "shared\core\src\commonMain\resources\app\winters\octo\update\trusted-keys.txt"
+$Config = Join-Path $env:APPDATA "SoulCold"
+$KeysFile = Join-Path $root "shared\core\src\commonMain\resources\app\winters\soulcold\update\trusted-keys.txt"
 $Release = Join-Path $Work "releases\$TagB"
-$MsiA = Join-Path $Work "msi\Octo-$VersionA-windows-x64.msi"
-$MsiNameB = "Octo-$VersionB-windows-x64.msi"
+$MsiA = Join-Path $Work "msi\SoulCold-$VersionA-windows-x64.msi"
+$MsiNameB = "SoulCold-$VersionB-windows-x64.msi"
 
 # The installer's upgrade code and folder, as desktop/build.gradle.kts gives them.
 $BuildFile = Join-Path $root "desktop\build.gradle.kts"
 $UpgradeCode = "{" + (Select-String -Path $BuildFile -Pattern 'upgradeUuid = "([0-9A-Fa-f-]+)"').Matches[0].Groups[1].Value.ToUpperInvariant() + "}"
 $InstallPath = (Select-String -Path $BuildFile -Pattern 'installationPath = "([^"]+)"').Matches[0].Groups[1].Value
 $DefaultFolder = Join-Path $env:LOCALAPPDATA $InstallPath
-# Where builds before the move to OctoPlayer went.
-$OldFolder = Join-Path $env:LOCALAPPDATA "Octo"
+# Where builds before the move to SoulColdPlayer went.
+$OldFolder = Join-Path $env:LOCALAPPDATA "SoulCold"
 # Where the app keeps a download waiting (the temp folder), and where
 # builds before the fix kept it (inside the install folder).
-$Downloads = Join-Path ([IO.Path]::GetTempPath()) "Octo\updates"
+$Downloads = Join-Path ([IO.Path]::GetTempPath()) "SoulCold\updates"
 $OldDownloads = Join-Path $OldFolder "Cache\updates"
 
 if (-not ($Prepare -or $Backup -or $Serve -or $Install -or $Launch -or $Verify -or $Restore)) {
@@ -128,20 +128,20 @@ function Assert-Refused([string]$What, [string]$Expected, [scriptblock]$Step) {
     Say "guard: $What is refused"
 }
 
-# Every running Octo: the installed one (Octo.exe) and a dev one run from a
+# Every running SoulCold: the installed one (SoulCold.exe) and a dev one run from a
 # checkout (gradlew :desktop:hotRun or :desktop:run, and the app's own JVM).
-function Get-OctoProcesses {
+function Get-SoulColdProcesses {
     Get-CimInstance Win32_Process | Where-Object {
-        $_.Name -ieq "Octo.exe" -or
-        ($_.Name -match '^javaw?\.exe$' -and $_.CommandLine -match ':desktop:(hotRun|run)\b|app\.winters\.octo\.desktop\.MainKt')
+        $_.Name -ieq "SoulCold.exe" -or
+        ($_.Name -match '^javaw?\.exe$' -and $_.CommandLine -match ':desktop:(hotRun|run)\b|app\.winters\.soulcold\.desktop\.MainKt')
     }
 }
 
 function Format-Process($Process) {
-    # Octo.exe is a launcher that starts the app as a second Octo.exe.
-    $line = if ($Process.Name -ine "Octo.exe") {
-        "dev Octo: " + $Process.CommandLine
-    } elseif (Get-CimInstance Win32_Process -Filter "ProcessId=$($Process.ParentProcessId) AND Name='Octo.exe'") {
+    # SoulCold.exe is a launcher that starts the app as a second SoulCold.exe.
+    $line = if ($Process.Name -ine "SoulCold.exe") {
+        "dev SoulCold: " + $Process.CommandLine
+    } elseif (Get-CimInstance Win32_Process -Filter "ProcessId=$($Process.ParentProcessId) AND Name='SoulCold.exe'") {
         "app: " + $Process.ExecutablePath
     } else {
         "launcher: " + $Process.ExecutablePath
@@ -150,13 +150,13 @@ function Format-Process($Process) {
     "  pid $($Process.ProcessId) $($Process.Name)  $line"
 }
 
-# Stops the phase while any Octo runs, naming each one. Nothing is closed:
+# Stops the phase while any SoulCold runs, naming each one. Nothing is closed:
 # closing them is the listener's call.
-function Assert-NoOcto([string]$Doing) {
-    $running = @(Get-OctoProcesses)
+function Assert-NoSoulCold([string]$Doing) {
+    $running = @(Get-SoulColdProcesses)
     if ($running.Count -gt 0) {
         $names = ($running | ForEach-Object { Format-Process $_ }) -join "`n"
-        throw "Close Octo before $Doing. Running now:`n$names"
+        throw "Close SoulCold before $Doing. Running now:`n$names"
     }
 }
 
@@ -167,11 +167,11 @@ function Invoke-Msi($On, [string]$Name, [object[]]$With = @(), [switch]$Call) {
     , $On.GetType().InvokeMember($Name, $how, $null, $On, $With)
 }
 
-# The installed Octo, as Windows Installer files it under the upgrade
+# The installed SoulCold, as Windows Installer files it under the upgrade
 # code: its product code, MSI version and folder. A per-user MSI has no
 # entry under the Uninstall keys, which are read only as a last resort.
-# Null when Octo is not installed.
-function Get-InstalledOcto {
+# Null when SoulCold is not installed.
+function Get-InstalledSoulCold {
     try {
         $installer = New-Object -ComObject WindowsInstaller.Installer
         foreach ($code in (Invoke-Msi $installer RelatedProducts @($UpgradeCode))) {
@@ -182,21 +182,21 @@ function Get-InstalledOcto {
     } catch {}
     $places = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall", "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall"
     Get-ChildItem $places -ErrorAction SilentlyContinue | ForEach-Object { Get-ItemProperty $_.PSPath } |
-        Where-Object { $_.DisplayName -eq "Octo" } | Select-Object -First 1 |
+        Where-Object { $_.DisplayName -eq "SoulCold" } | Select-Object -First 1 |
         ForEach-Object { [pscustomobject]@{ ProductCode = $_.PSChildName; DisplayVersion = $_.DisplayVersion; InstallLocation = $_.InstallLocation } }
 }
 
-# The installed Octo's folder: where Windows Installer says, else the
-# folder that holds an Octo.exe, new place first.
+# The installed SoulCold's folder: where Windows Installer says, else the
+# folder that holds an SoulCold.exe, new place first.
 function Get-InstallFolder {
-    $installed = Get-InstalledOcto
+    $installed = Get-InstalledSoulCold
     if ($installed -and $installed.InstallLocation) { return $installed.InstallLocation.TrimEnd('\') }
-    foreach ($folder in $DefaultFolder, $OldFolder) { if (Test-Path (Join-Path $folder "Octo.exe")) { return $folder } }
+    foreach ($folder in $DefaultFolder, $OldFolder) { if (Test-Path (Join-Path $folder "SoulCold.exe")) { return $folder } }
     return $DefaultFolder
 }
 
-# Where an MSI puts Octo, from its Directory table (INSTALLDIR up to the
-# root), as LocalAppDataFolder\OctoPlayer. Reads the file; installs nothing.
+# Where an MSI puts SoulCold, from its Directory table (INSTALLDIR up to the
+# root), as LocalAppDataFolder\SoulColdPlayer. Reads the file; installs nothing.
 function Get-MsiInstallDir([string]$Msi) {
     $installer = New-Object -ComObject WindowsInstaller.Installer
     $database = Invoke-Msi $installer OpenDatabase @($Msi, 0) -Call
@@ -225,9 +225,9 @@ function Get-MsiInstallDir([string]$Msi) {
 
 # The version the app itself shows, from its launcher settings.
 function Get-AppVersion([string]$Folder) {
-    $cfg = Join-Path $Folder "app\Octo.cfg"
+    $cfg = Join-Path $Folder "app\SoulCold.cfg"
     if (-not (Test-Path $cfg)) { return $null }
-    $line = Select-String -Path $cfg -Pattern 'octo\.version=(\S+)' | Select-Object -First 1
+    $line = Select-String -Path $cfg -Pattern 'soulcold\.version=(\S+)' | Select-Object -First 1
     if ($line) { $line.Matches[0].Groups[1].Value } else { $null }
 }
 
@@ -237,7 +237,7 @@ function Get-PackedKeys([string]$Jar) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead($Jar)
     try {
-        $entry = $zip.GetEntry("app/winters/octo/update/trusted-keys.txt")
+        $entry = $zip.GetEntry("app/soulcold/update/trusted-keys.txt")
         if (-not $entry) { return $null }
         $reader = [IO.StreamReader]::new($entry.Open())
         try { return $reader.ReadToEnd() } finally { $reader.Dispose() }
@@ -266,7 +266,7 @@ function Read-Settings([string]$File) {
 
 function Get-NewestBackup {
     if ($From) {
-        if (-not (Test-Path (Join-Path $From "Octo"))) { throw "$From is not a backup made by -Backup." }
+        if (-not (Test-Path (Join-Path $From "SoulCold"))) { throw "$From is not a backup made by -Backup." }
         return (Resolve-Path $From).Path
     }
     $newest = Get-ChildItem $Work -Directory -Filter "backup-*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1
@@ -275,13 +275,13 @@ function Get-NewestBackup {
 
 # Builds one MSI trusting the rehearsal key, and checks what it carries.
 function Build-Rehearsal([string]$Version, [int]$Number, [string]$Key, [string[]]$Tasks) {
-    Say "building Octo $Version (MSI $("1.1.$Number")): $($Tasks -join ' ')"
-    $code = Invoke-Gradle ($Tasks + @("-PoctoDesktopVersion=$Version", "-PoctoBuild=$Number", "-PoctoRehearsalKey=$Key"))
+    Say "building SoulCold $Version (MSI $("1.1.$Number")): $($Tasks -join ' ')"
+    $code = Invoke-Gradle ($Tasks + @("-PsoulcoldDesktopVersion=$Version", "-PsoulcoldBuild=$Number", "-PsoulcoldRehearsalKey=$Key"))
     if ($code -ne 0) { throw "The build of $Version failed ($code)." }
     # What the installer was made from: packageMsi keeps its arguments and
     # the list of jars it packed, and removes the app image itself.
     $made = Join-Path $root "desktop\build\compose\tmp"
-    $said = Select-String -Path (Join-Path $made "packageMsi.args.txt") -Pattern "octo\.version=([^'`"\s]+)" | Select-Object -First 1
+    $said = Select-String -Path (Join-Path $made "packageMsi.args.txt") -Pattern "soulcold\.version=([^'`"\s]+)" | Select-Object -First 1
     $shown = if ($said) { $said.Matches[0].Groups[1].Value } else { "" }
     if ($shown -ne $Version) { throw "The installer was made to say $shown, not $Version." }
     $core = Join-Path $root "shared\core\build\libs\core-desktop.jar"
@@ -289,8 +289,8 @@ function Build-Rehearsal([string]$Version, [int]$Number, [string]$Key, [string[]
     $packed = Get-PackedKeys $core
     if (-not $packed -or -not (($packed -split "`r?`n") -contains $Key)) { throw "The installer's app does not trust the rehearsal key." }
     # Named for the MSI's own version; up to date on a rerun with nothing changed.
-    $msi = Get-Item (Join-Path $root "desktop\build\compose\binaries\main\msi\Octo-1.1.$Number.msi") -ErrorAction SilentlyContinue
-    if (-not $msi) { throw "The build of $Version made no Octo-1.1.$Number.msi." }
+    $msi = Get-Item (Join-Path $root "desktop\build\compose\binaries\main\msi\SoulCold-1.1.$Number.msi") -ErrorAction SilentlyContinue
+    if (-not $msi) { throw "The build of $Version made no SoulCold-1.1.$Number.msi." }
     Say "  built $($msi.Name): the app shows $shown and trusts the rehearsal key"
     return $msi.FullName
 }
@@ -302,10 +302,10 @@ function Build-Rehearsal([string]$Version, [int]$Number, [string]$Key, [string[]
 # release as publish-player-release.yml does, and checks the signature
 # the way that workflow checks it. Builds only: installs nothing.
 if ($Prepare) {
-    $mine = @(Get-OctoProcesses | Where-Object { ($_.CommandLine -replace '/', '\') -match ([regex]::Escape("$root\") + '(desktop|gradle)\\') })
+    $mine = @(Get-SoulColdProcesses | Where-Object { ($_.CommandLine -replace '/', '\') -match ([regex]::Escape("$root\") + '(desktop|gradle)\\') })
     if ($mine.Count -gt 0) {
         $names = ($mine | ForEach-Object { Format-Process $_ }) -join "`n"
-        throw "A dev Octo runs from this checkout, and building here would fight it over its files. Stop it, or run this from a worktree (git worktree add ..\octo-rehearsal HEAD). Running:`n$names"
+        throw "A dev SoulCold runs from this checkout, and building here would fight it over its files. Stop it, or run this from a worktree (git worktree add ..\soulcold-rehearsal HEAD). Running:`n$names"
     }
     $openssl = Get-OpenSsl
     New-Item -ItemType Directory -Force $Work | Out-Null
@@ -326,7 +326,7 @@ if ($Prepare) {
 
     # The guards, each shown refusing before anything is built.
     Assert-Refused "a build with the rehearsal key and a real version (1.1.0)" "only for a rehearsal build" {
-        & .\gradlew.bat :shared:core:help -q "-PoctoRehearsalKey=$public" "-PoctoDesktopVersion=1.1.0" "-PoctoBuild=$Build"
+        & .\gradlew.bat :shared:core:help -q "-PsoulcoldRehearsalKey=$public" "-PsoulcoldDesktopVersion=1.1.0" "-PsoulcoldBuild=$Build"
     }
     Assert-Refused "staging $VersionB for a real release" "is a rehearsal version" {
         & $Python[0] @($Python | Select-Object -Skip 1) $ReleaseScript stage-desktop --version $VersionB --artifacts $Work --out (Join-Path $Work "never")
@@ -348,20 +348,20 @@ if ($Prepare) {
     if (Test-Path $unpacked) { Remove-Item -Recurse -Force $unpacked }
     $unpack = Start-Process msiexec.exe -ArgumentList "/a `"$MsiA`" /qn TARGETDIR=`"$unpacked`"" -Wait -PassThru
     if ($unpack.ExitCode -ne 0) { throw "Unpacking MSI A failed ($($unpack.ExitCode))." }
-    $exe = Get-ChildItem -Recurse $unpacked -Filter Octo.exe | Select-Object -First 1
-    if (-not $exe) { throw "MSI A unpacked with no Octo.exe in it." }
+    $exe = Get-ChildItem -Recurse $unpacked -Filter SoulCold.exe | Select-Object -First 1
+    if (-not $exe) { throw "MSI A unpacked with no SoulCold.exe in it." }
     $laid = [IO.Path]::GetRelativePath($unpacked, $exe.FullName)
-    if (-not $laid.EndsWith("$InstallPath\Octo.exe", [StringComparison]::OrdinalIgnoreCase)) { throw "MSI A unpacks Octo.exe as $laid, not under $InstallPath." }
+    if (-not $laid.EndsWith("$InstallPath\SoulCold.exe", [StringComparison]::OrdinalIgnoreCase)) { throw "MSI A unpacks SoulCold.exe as $laid, not under $InstallPath." }
     Remove-Item -Recurse -Force $unpacked
     Say "MSI A and B install to %LOCALAPPDATA%\$InstallPath ($dir; A unpacks as $laid)"
 
     # The files as the build job uploads them, in a folder named for the runner.
     $artifacts = Join-Path $Work "artifacts"
-    $uploaded = Join-Path $artifacts "octo-desktop-Windows-X64"
+    $uploaded = Join-Path $artifacts "soulcold-desktop-Windows-X64"
     if (Test-Path $artifacts) { Remove-Item -Recurse -Force $artifacts }
     New-Item -ItemType Directory -Force $uploaded | Out-Null
     Copy-Item $built $uploaded
-    $zip = Get-ChildItem (Join-Path $root "desktop\build\compose\binaries\main\zip") -Filter "Octo-$VersionB-*.zip" | Select-Object -First 1
+    $zip = Get-ChildItem (Join-Path $root "desktop\build\compose\binaries\main\zip") -Filter "SoulCold-$VersionB-*.zip" | Select-Object -First 1
     if (-not $zip) { throw "The build of $VersionB made no portable zip." }
     Copy-Item $zip.FullName $uploaded
 
@@ -369,7 +369,7 @@ if ($Prepare) {
     if (Test-Path $Release) { Remove-Item -Recurse -Force $Release }
     if ((Invoke-Python @($ReleaseScript,"--rehearsal", "stage-desktop", "--version", $VersionB, "--artifacts", $artifacts, "--out", $Release)) -ne 0) { throw "Staging failed." }
     $notes = Join-Path $Work "releases\$TagB.md"
-    Set-Content -Path $notes -Encoding utf8NoBOM -Value "- A rehearsal of the self-update, built on this PC and never published.`n- Seeing this under Update ready means Octo found the release and checked its signature."
+    Set-Content -Path $notes -Encoding utf8NoBOM -Value "- A rehearsal of the self-update, built on this PC and never published.`n- Seeing this under Update ready means SoulCold found the release and checked its signature."
     if ((Invoke-Python @($ReleaseScript,"--rehearsal", "manifest", "--app", "desktop", "--tag", $TagB, "--notes", $notes, "--dir", $Release)) -ne 0) { throw "The manifest failed." }
 
     # Sign the manifest's exact bytes, as the workflow's "Sign the manifest" step.
@@ -406,14 +406,14 @@ if ($Prepare) {
     Say "  pretend GitHub:    -Serve starts it at $Url"
 }
 
-# -Backup: before -Install, while Octo is closed. Copies %APPDATA%\Octo
+# -Backup: before -Install, while SoulCold is closed. Copies %APPDATA%\SoulCold
 # (settings, queue, plays) and records each file's hash, so -Verify can say
 # what the update changed and -Restore can put it back.
 if ($Backup) {
     if (-not (Test-Path $Config)) { throw "There are no settings at $Config to back up." }
-    if (@(Get-OctoProcesses).Count -gt 0) { Say "Octo is running, so a file or two may be mid-change; closing it first makes a cleaner copy." }
+    if (@(Get-SoulColdProcesses).Count -gt 0) { Say "SoulCold is running, so a file or two may be mid-change; closing it first makes a cleaner copy." }
     $target = Join-Path $Work ("backup-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
-    $copy = Join-Path $target "Octo"
+    $copy = Join-Path $target "SoulCold"
     $rows = @()
     foreach ($file in Get-ChildItem $Config -Recurse -File -Force) {
         $relative = [IO.Path]::GetRelativePath($Config, $file.FullName)
@@ -452,17 +452,17 @@ if ($Serve) {
         if (-not (Test-Server)) { throw "The pretend GitHub did not start (is port $Port taken?)." }
         Say "the pretend GitHub answers at $Url (pid $($process.Id), stops by itself in $ServeHours h)"
     }
-    Say "  releases list: ${Url}repos/winters27/octo/releases"
+    Say "  releases list: ${Url}repos/yangxiaobai118/soulcold/releases"
     Say "  request log:   $(Join-Path $Work 'server.log')"
 }
 
-# -Install: with every Octo closed. Installs MSI A for this user, quietly,
-# with a log, replacing the installed Octo (settings stay). Run again, it
+# -Install: with every SoulCold closed. Installs MSI A for this user, quietly,
+# with a log, replacing the installed SoulCold (settings stay). Run again, it
 # sees A is already there and does nothing.
 if ($Install) {
-    Assert-NoOcto "installing the rehearsal build"
+    Assert-NoSoulCold "installing the rehearsal build"
     if (-not (Test-Path $MsiA)) { throw "No MSI A yet: run -Prepare first." }
-    $installed = Get-InstalledOcto
+    $installed = Get-InstalledSoulCold
     $want = [version]$MsiNumbersA
     $skip = $false
     if ($installed) {
@@ -471,69 +471,69 @@ if ($Install) {
             Say "rehearsal A (MSI $want) is already installed"
             $skip = $true
         } elseif ($have -gt $want) {
-            throw "Octo $have is installed, newer than rehearsal A ($want), and Windows will not install an older version over it. Uninstall it first (Settings > Apps > Octo, or msiexec /x $($installed.ProductCode)); the settings stay. Then run -Install again."
+            throw "SoulCold $have is installed, newer than rehearsal A ($want), and Windows will not install an older version over it. Uninstall it first (Settings > Apps > SoulCold, or msiexec /x $($installed.ProductCode)); the settings stay. Then run -Install again."
         } else {
-            Say "replacing the installed Octo $have with rehearsal A ($VersionA, MSI $want)"
+            Say "replacing the installed SoulCold $have with rehearsal A ($VersionA, MSI $want)"
         }
     }
     if (-not $skip) {
         $from = Get-InstallFolder
-        if ($from -ieq $OldFolder -and (Test-Path (Join-Path $OldFolder "Octo.exe"))) {
-            Say "the Octo in $OldFolder goes, and its removal empties that folder, Cache included (covers download again); settings in $Config stay"
+        if ($from -ieq $OldFolder -and (Test-Path (Join-Path $OldFolder "SoulCold.exe"))) {
+            Say "the SoulCold in $OldFolder goes, and its removal empties that folder, Cache included (covers download again); settings in $Config stay"
         }
         $log = Join-Path $Work "install-A.log"
         $run = Start-Process msiexec.exe -ArgumentList "/i `"$MsiA`" /qn /norestart /l*v `"$log`"" -Wait -PassThru
         if ($run.ExitCode -notin 0, 3010) { throw "msiexec ended with $($run.ExitCode); see $log" }
-        $installed = Get-InstalledOcto
+        $installed = Get-InstalledSoulCold
         $folder = Get-InstallFolder
-        Say "installed: Octo $(Get-AppVersion $folder) (MSI $($installed.DisplayVersion)) in ${folder}; log $log"
+        Say "installed: SoulCold $(Get-AppVersion $folder) (MSI $($installed.DisplayVersion)) in ${folder}; log $log"
         if ($folder -ine $DefaultFolder) { Say "  NOT in $DefaultFolder, where it belongs" }
     }
 }
 
-# -Launch: after -Serve and -Install. Opens the installed Octo pointed at
-# the pretend GitHub (-Docto.updates.api through JAVA_TOOL_OPTIONS, for
-# this start only). An installed Octo updates without the force flag.
+# -Launch: after -Serve and -Install. Opens the installed SoulCold pointed at
+# the pretend GitHub (-Dsoulcold.updates.api through JAVA_TOOL_OPTIONS, for
+# this start only). An installed SoulCold updates without the force flag.
 if ($Launch) {
-    Assert-NoOcto "opening the rehearsal build (a second Octo hands over to the first)"
-    $exe = Join-Path (Get-InstallFolder) "Octo.exe"
-    if (-not (Test-Path $exe)) { throw "No installed Octo at ${exe}: run -Install first." }
-    if (-not (Test-Server)) { Say "the pretend GitHub does not answer at ${Url}: run -Serve, or Octo will find nothing" }
+    Assert-NoSoulCold "opening the rehearsal build (a second SoulCold hands over to the first)"
+    $exe = Join-Path (Get-InstallFolder) "SoulCold.exe"
+    if (-not (Test-Path $exe)) { throw "No installed SoulCold at ${exe}: run -Install first." }
+    if (-not (Test-Server)) { Say "the pretend GitHub does not answer at ${Url}: run -Serve, or SoulCold will find nothing" }
     # -Verify counts only what was fetched after the last launch.
     Add-Content -Path (Join-Path $Work "server.log") -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') rehearse -Launch" -Encoding utf8NoBOM
     $before = $env:JAVA_TOOL_OPTIONS
-    $env:JAVA_TOOL_OPTIONS = "-Docto.updates.api=$Url"
+    $env:JAVA_TOOL_OPTIONS = "-Dsoulcold.updates.api=$Url"
     try { $launcher = Start-Process -FilePath $exe -PassThru } finally { $env:JAVA_TOOL_OPTIONS = $before }
-    # Octo.exe is a launcher that starts the app as a second Octo.exe; the
+    # SoulCold.exe is a launcher that starts the app as a second SoulCold.exe; the
     # app inherits the setting and does the checking.
     $deadline = (Get-Date).AddSeconds(30)
     $app = $null
     while (-not $app -and (Get-Date) -lt $deadline -and -not $launcher.HasExited) {
-        $app = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($launcher.Id) AND Name='Octo.exe'" | Select-Object -First 1
+        $app = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($launcher.Id) AND Name='SoulCold.exe'" | Select-Object -First 1
         if (-not $app) { Start-Sleep -Milliseconds 250 }
     }
     $pids = if ($app) { "launcher pid $($launcher.Id), app pid $($app.ProcessId)" } else { "launcher pid $($launcher.Id), no app process seen yet" }
     Say "opened $exe ($(Get-AppVersion (Get-InstallFolder))) against $Url ($pids)"
-    Say "in Octo: Settings > About > Updates"
+    Say "in SoulCold: Settings > About > Updates"
     Say "  1. turn on Try early versions (a rehearsal version counts as early)"
     Say "  2. Check now: 'Update ready: $VersionB' appears with its notes, and a dot sits beside Settings"
-    Say "  3. Restart to update: Octo closes, the installer's progress bar shows, Octo opens again"
+    Say "  3. Restart to update: SoulCold closes, the installer's progress bar shows, SoulCold opens again"
     Say "then run -Verify"
 }
 
 # -Verify: after the update (or to see how far it got). Says which version
-# is installed and where, what Octo fetched from the pretend GitHub,
-# whether Start with Windows and octo:// links name the installed Octo,
-# how the update's installer ended, and what changed in %APPDATA%\Octo
+# is installed and where, what SoulCold fetched from the pretend GitHub,
+# whether Start with Windows and soulcold:// links name the installed SoulCold,
+# how the update's installer ended, and what changed in %APPDATA%\SoulCold
 # since the backup.
 if ($Verify) {
     $folder = Get-InstallFolder
-    $installed = Get-InstalledOcto
+    $installed = Get-InstalledSoulCold
     $shown = Get-AppVersion $folder
     $state = switch ($shown) { $VersionB { "UPDATED to B" } $VersionA { "still A, not updated yet" } default { "neither rehearsal build" } }
-    Say "installed: Octo $shown (MSI $($installed.DisplayVersion)) in ${folder}: $state"
+    Say "installed: SoulCold $shown (MSI $($installed.DisplayVersion)) in ${folder}: $state"
     if ($folder -ine $DefaultFolder) { Say "  NOT in $DefaultFolder, where it belongs" }
-    if (Test-Path (Join-Path $OldFolder "Octo.exe")) { Say "  an Octo.exe is still in $OldFolder" }
+    if (Test-Path (Join-Path $OldFolder "SoulCold.exe")) { Say "  an SoulCold.exe is still in $OldFolder" }
 
     $log = Join-Path $Work "server.log"
     if (Test-Path $log) {
@@ -544,7 +544,7 @@ if ($Verify) {
             $lines = @($lines | Select-Object -Skip ($launched[-1] + 1))
         }
         foreach ($want in @(
-            @{ Name = "release list"; Pattern = "GET /repos/winters27/octo/releases" },
+            @{ Name = "release list"; Pattern = "GET /repos/yangxiaobai118/soulcold/releases" },
             @{ Name = "update.json"; Pattern = "GET /assets/$TagB/update\.json " },
             @{ Name = "update.json.sig"; Pattern = "GET /assets/$TagB/update\.json\.sig " },
             @{ Name = $MsiNameB; Pattern = "GET /assets/$TagB/$([regex]::Escape($MsiNameB)) " }
@@ -557,15 +557,15 @@ if ($Verify) {
         Say "  no server log yet at $log"
     }
 
-    # Start with Windows and octo:// links name the installed program (the
-    # update points them at a moved Octo, or its first start does).
-    $exe = Join-Path $folder "Octo.exe"
+    # Start with Windows and soulcold:// links name the installed program (the
+    # update points them at a moved SoulCold, or its first start does).
+    $exe = Join-Path $folder "SoulCold.exe"
     foreach ($place in @(
-        @{ Name = "Start with Windows"; Key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"; Value = "Octo" },
-        @{ Name = "octo:// links"; Key = "HKCU:\Software\Classes\octo\shell\open\command"; Value = "(default)" }
+        @{ Name = "Start with Windows"; Key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"; Value = "SoulCold" },
+        @{ Name = "soulcold:// links"; Key = "HKCU:\Software\Classes\soulcold\shell\open\command"; Value = "(default)" }
     )) {
         $line = (Get-ItemProperty -LiteralPath $place.Key -ErrorAction SilentlyContinue).($place.Value)
-        $state = if (-not $line) { "not set" } elseif ($line.StartsWith("`"$exe`"", [StringComparison]::OrdinalIgnoreCase)) { "the installed Octo" } else { "ANOTHER program: $line" }
+        $state = if (-not $line) { "not set" } elseif ($line.StartsWith("`"$exe`"", [StringComparison]::OrdinalIgnoreCase)) { "the installed SoulCold" } else { "ANOTHER program: $line" }
         Say ("  {0,-20} {1}" -f $place.Name, $state)
     }
 
@@ -600,7 +600,7 @@ if ($Verify) {
         $changed = @($before.Keys | Where-Object { $now.ContainsKey($_) -and $now[$_] -ne $before[$_] } | Sort-Object)
         $gone = @($before.Keys | Where-Object { -not $now.ContainsKey($_) } | Sort-Object)
         $new = @($now.Keys | Where-Object { -not $before.ContainsKey($_) } | Sort-Object)
-        Say "  %APPDATA%\Octo against $saved"
+        Say "  %APPDATA%\SoulCold against $saved"
         Say "    unchanged $($before.Count - $changed.Count - $gone.Count), changed $($changed.Count), vanished $($gone.Count), new $($new.Count)"
         $changed | ForEach-Object { Say "    changed:  $_" }
         $gone | ForEach-Object { Say "    VANISHED: $_" }
@@ -618,11 +618,11 @@ if ($Verify) {
     }
 }
 
-# -Restore: only when the rehearsal left the settings wrong. With Octo
-# closed, moves the current %APPDATA%\Octo aside (nothing is deleted) and
+# -Restore: only when the rehearsal left the settings wrong. With SoulCold
+# closed, moves the current %APPDATA%\SoulCold aside (nothing is deleted) and
 # copies the backup back in its place.
 if ($Restore) {
-    Assert-NoOcto "restoring the settings"
+    Assert-NoSoulCold "restoring the settings"
     $saved = Get-NewestBackup
     if (-not $saved) { throw "No backup in $Work to restore." }
     if (Test-Path $Config) {
@@ -630,6 +630,6 @@ if ($Restore) {
         Move-Item -LiteralPath $Config -Destination $aside
         Say "moved the current settings aside to $aside"
     }
-    Copy-Item -LiteralPath (Join-Path $saved "Octo") -Destination $Config -Recurse
+    Copy-Item -LiteralPath (Join-Path $saved "SoulCold") -Destination $Config -Recurse
     Say "restored $Config from $saved"
 }

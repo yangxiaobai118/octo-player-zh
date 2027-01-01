@@ -19,13 +19,13 @@ spec.loader.exec_module(store_inputs)
 def tree(root: Path) -> Path:
     files = {
         "ios/AppIcon.icon/icon.json": "{}",
-        "ios/AppIcon.icon/Assets/octopus.svg": "<svg/>",
+        "ios/AppIcon.icon/Assets/snowflake.svg": "<svg/>",
         "ios/Launch.xcassets/Contents.json": "{}",
         "ios/Package.swift": "// swift-tools-version: 6.0",
-        "ios/project.yml": "name: Octo",
+        "ios/project.yml": "name: SoulCold",
         "ios/xtool.yml": "version: 1",
-        "ios/Sources/OctoIntents/MusicIntents.swift": "import AppIntents\nstruct A: AppIntent {}",
-        "ios/Sources/Octo/Player.swift": "import AVFoundation",
+        "ios/Sources/SoulColdIntents/MusicIntents.swift": "import AppIntents\nstruct A: AppIntent {}",
+        "ios/Sources/SoulCold/Player.swift": "import AVFoundation",
         "ios/XcodeSupport/AppShortcuts.xcstrings": "{\"sourceLanguage\": \"en\"}",
         ".github/workflows/ios-store-assets.yml": "name: iOS store assets",
     }
@@ -56,7 +56,7 @@ class StoreInputsTests(unittest.TestCase):
     def test_icon_inputs_are_both_catalogs_and_the_workflow(self):
         self.assertEqual(store_inputs.files(self.root, "icon"), [
             ".github/workflows/ios-store-assets.yml",
-            "ios/AppIcon.icon/Assets/octopus.svg",
+            "ios/AppIcon.icon/Assets/snowflake.svg",
             "ios/AppIcon.icon/icon.json",
             "ios/Launch.xcassets/Contents.json",
         ])
@@ -65,7 +65,7 @@ class StoreInputsTests(unittest.TestCase):
         self.assertEqual(store_inputs.files(self.root, "intents"), [
             ".github/workflows/ios-store-assets.yml",
             "ios/Package.swift",
-            "ios/Sources/OctoIntents/MusicIntents.swift",
+            "ios/Sources/SoulColdIntents/MusicIntents.swift",
             "ios/XcodeSupport/AppShortcuts.xcstrings",
             "ios/project.yml",
             "ios/xtool.yml",
@@ -85,7 +85,7 @@ class StoreInputsTests(unittest.TestCase):
     def test_a_source_without_app_intents_leaves_the_hash_alone(self):
         names = store_inputs.files(self.root, "intents")
         before = store_inputs.digest(self.root, names)
-        (self.root / "ios/Sources/Octo/Player.swift").write_text("import AVFoundation\n// changed", encoding="utf-8")
+        (self.root / "ios/Sources/SoulCold/Player.swift").write_text("import AVFoundation\n// changed", encoding="utf-8")
         self.assertEqual(store_inputs.digest(self.root, store_inputs.files(self.root, "intents")), before)
 
     def test_the_framing_tells_moved_bytes_apart(self):
@@ -132,24 +132,24 @@ class StoreInputsTests(unittest.TestCase):
         self.assertTrue(refuses(lambda: store_inputs.files(self.root, "icon")))
 
     def test_collect_takes_exactly_the_expected_metadata(self):
-        app = Path(self.temp.name) / "Octo.app"
-        for where in ("Metadata.appintents", "PlugIns/OctoWidgets.appex/Metadata.appintents"):
+        app = Path(self.temp.name) / "SoulCold.app"
+        for where in ("Metadata.appintents", "PlugIns/SoulColdWidgets.appex/Metadata.appintents"):
             (app / where).mkdir(parents=True)
             (app / where / "extract.actionsdata").write_text("{}")
         out = Path(self.temp.name) / "out"
         entry = store_inputs.collect(self.root, app, out, "27A9275")
-        self.assertTrue((out / "Octo/Metadata.appintents/extract.actionsdata").is_file())
-        self.assertTrue((out / "OctoWidgets/Metadata.appintents/extract.actionsdata").is_file())
+        self.assertTrue((out / "SoulCold/Metadata.appintents/extract.actionsdata").is_file())
+        self.assertTrue((out / "SoulColdWidgets/Metadata.appintents/extract.actionsdata").is_file())
         self.assertEqual(json.loads((out / "inputs.json").read_text())["sha256"], entry["sha256"])
         self.assertEqual(entry["xcode_build"], "27A9275")
 
     def test_collect_refuses_missing_or_extra_metadata(self):
-        app = Path(self.temp.name) / "Octo.app"
+        app = Path(self.temp.name) / "SoulCold.app"
         (app / "Metadata.appintents").mkdir(parents=True)
         out = Path(self.temp.name) / "out"
         self.assertTrue(refuses(lambda: store_inputs.collect(self.root, app, out, "27A9275")))
-        (app / "PlugIns/OctoWidgets.appex/Metadata.appintents").mkdir(parents=True)
-        (app / "PlugIns/OctoShare.appex/Metadata.appintents").mkdir(parents=True)
+        (app / "PlugIns/SoulColdWidgets.appex/Metadata.appintents").mkdir(parents=True)
+        (app / "PlugIns/SoulColdShare.appex/Metadata.appintents").mkdir(parents=True)
         self.assertTrue(refuses(lambda: store_inputs.collect(self.root, app, out, "27A9275")))
 
 

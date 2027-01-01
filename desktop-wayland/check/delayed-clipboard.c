@@ -5,7 +5,7 @@
 #include <string.h>
 #include <signal.h>
 #include <unistd.h>
-#include "octo-data-control.h"
+#include "soulcold-data-control.h"
 
 static struct ext_data_control_manager_v1 *manager;
 static struct wl_seat *seat;
@@ -45,7 +45,7 @@ static void removed(void *d, struct wl_registry *r, unsigned id) {}
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
     text = argv[1];
-    gate = getenv("OCTO_CLIPBOARD_GATE");
+    gate = getenv("SOULCOLD_CLIPBOARD_GATE");
     signal(SIGPIPE, SIG_IGN);
     struct wl_display *display = wl_display_connect(NULL);
     if (!display) return 3;

@@ -40,7 +40,7 @@ function ConvertFrom-Levels([string]$Text) {
     $rows
 }
 
-$scratch = Join-Path ([IO.Path]::GetTempPath()) "octo-soak-selftest-$PID"
+$scratch = Join-Path ([IO.Path]::GetTempPath()) "soulcold-soak-selftest-$PID"
 if (Test-Path $scratch) { Remove-Item -Recurse -Force $scratch }
 New-Item -ItemType Directory -Force $scratch | Out-Null
 try {
@@ -100,7 +100,7 @@ if (Test-Group "options") {
 if (Test-Group "lock") {
     $folder = Join-Path $scratch "lock"
     New-Item -ItemType Directory -Force $folder | Out-Null
-    $write = { param($label, $id, $start, $display) [IO.File]::WriteAllText((Join-Path $folder "octo-soak-$label.running"), (([pscustomobject]@{ label = $label; pid = $id; start = $start; display = $display }) | ConvertTo-Json)) }
+    $write = { param($label, $id, $start, $display) [IO.File]::WriteAllText((Join-Path $folder "soulcold-soak-$label.running"), (([pscustomobject]@{ label = $label; pid = $id; start = $start; display = $display }) | ConvertTo-Json)) }
     $lookup = { param([int]$Id) switch ($Id) { 222 { "600" } 333 { "700" } 444 { "800" } default { $null } } }
     & $write "gone" 111 "100" $false
     & $write "reused" 222 "500" $false
@@ -108,19 +108,19 @@ if (Test-Group "lock") {
     & $write "own" $PID "1" $false
     $refused = Test-RunLock $folder "mine" $true $lookup
     Check "a display run refuses beside a running soak" ("$refused" -match 'a display soak runs alone, and soak other is running')
-    Check "a running file whose process is gone is removed" (-not (Test-Path (Join-Path $folder "octo-soak-gone.running")))
-    Check "a running file whose id now names a process started at another time is removed" (-not (Test-Path (Join-Path $folder "octo-soak-reused.running")))
-    Check "this PowerShell's own leftover running file is removed" (-not (Test-Path (Join-Path $folder "octo-soak-own.running")))
-    Check "a running soak's file stays" (Test-Path (Join-Path $folder "octo-soak-other.running"))
+    Check "a running file whose process is gone is removed" (-not (Test-Path (Join-Path $folder "soulcold-soak-gone.running")))
+    Check "a running file whose id now names a process started at another time is removed" (-not (Test-Path (Join-Path $folder "soulcold-soak-reused.running")))
+    Check "this PowerShell's own leftover running file is removed" (-not (Test-Path (Join-Path $folder "soulcold-soak-own.running")))
+    Check "a running soak's file stays" (Test-Path (Join-Path $folder "soulcold-soak-other.running"))
     Check "a soak runs beside another soak" ($null -eq (Test-RunLock $folder "mine" $false $lookup))
     Check "a soak with the same label as a running one refuses" ("$(Test-RunLock $folder 'other' $false $lookup)" -match 'already running')
     & $write "screens" 444 "800" $true
     Check "a soak refuses beside a display run" ("$(Test-RunLock $folder 'mine' $false $lookup)" -match 'display soak screens is running')
-    Remove-Item -Force (Join-Path $folder "octo-soak-*.running")
+    Remove-Item -Force (Join-Path $folder "soulcold-soak-*.running")
     & $write "elevated" 555 "900" $true
     $unreadable = { param([int]$Id) if ($Id -eq 555) { "unreadable" } else { $null } }
-    Check "a running soak whose start time cannot be read still counts as running" ("$(Test-RunLock $folder 'mine' $false $unreadable)" -match 'display soak elevated is running' -and (Test-Path (Join-Path $folder "octo-soak-elevated.running")))
-    Remove-Item -Force (Join-Path $folder "octo-soak-*.running")
+    Check "a running soak whose start time cannot be read still counts as running" ("$(Test-RunLock $folder 'mine' $false $unreadable)" -match 'display soak elevated is running' -and (Test-Path (Join-Path $folder "soulcold-soak-elevated.running")))
+    Remove-Item -Force (Join-Path $folder "soulcold-soak-*.running")
     Check "a display run starts when nothing else runs" ($null -eq (Test-RunLock $folder "mine" $true $lookup))
     $file = Enter-RunLock $folder "mine" $true
     $saved = Get-Content -Raw $file | ConvertFrom-Json
@@ -130,7 +130,7 @@ if (Test-Group "lock") {
 if (Test-Group "marker") {
     # A shell inside a packaged app writes %LOCALAPPDATA% into the package's
     # own copy, which the guard (started outside it) cannot see.
-    Check "the default marker is in the user's folder, not under %LOCALAPPDATA%" ($Marker -eq (Join-Path $env:USERPROFILE ".octo-soak\display-changed.json") -and -not $Marker.StartsWith($env:LOCALAPPDATA, [StringComparison]::OrdinalIgnoreCase))
+    Check "the default marker is in the user's folder, not under %LOCALAPPDATA%" ($Marker -eq (Join-Path $env:USERPROFILE ".soulcold-soak\display-changed.json") -and -not $Marker.StartsWith($env:LOCALAPPDATA, [StringComparison]::OrdinalIgnoreCase))
     $calls = New-Object System.Collections.ArrayList
     $fakes = @{
         MonitorPower = { param([bool]$On) [void]$calls.Add("power $On"); $true }

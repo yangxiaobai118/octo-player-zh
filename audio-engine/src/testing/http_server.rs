@@ -398,7 +398,7 @@ impl ClientCa {
         let key = rcgen::KeyPair::generate().unwrap();
         let mut params = rcgen::CertificateParams::default();
         params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
-        params.distinguished_name.push(rcgen::DnType::CommonName, "Octo test clients");
+        params.distinguished_name.push(rcgen::DnType::CommonName, "SoulCold test clients");
         let der = params.self_signed(&key).unwrap().der().to_vec();
         Self { der, issuer: rcgen::Issuer::new(params, key) }
     }

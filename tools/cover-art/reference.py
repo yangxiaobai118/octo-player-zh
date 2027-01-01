@@ -1,4 +1,4 @@
-"""The reference for Octo's designed covers: the words' layout and the
+"""The reference for SoulCold's designed covers: the words' layout and the
 colour-keeping veil under them, exactly as cover-design.json describes, so
 the phone, desktop and server ports can be checked against it.
 
@@ -24,7 +24,7 @@ from colour import gamut_clip, linear_to_oklab, oklab_to_linear, srgb_to_linear,
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-COVERS = REPO / "shared/core/src/commonMain/resources/app/winters/octo/covers"
+COVERS = REPO / "shared/core/src/commonMain/resources/app/soulcold/covers"
 FONTS = REPO / "design/src/main/res/font"
 GOLDEN = HERE / "golden"
 BOOK = json.loads((COVERS / "cover-design.json").read_text(encoding="utf-8"))

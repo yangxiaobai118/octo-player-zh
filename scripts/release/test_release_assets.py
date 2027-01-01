@@ -32,7 +32,7 @@ MC4CAQAwBQYDK2VwBCIEIN8bQJAoryOV4Vbz5WYhutfNEPI/Hwntbrm8sapvIvEy
 -----END PRIVATE KEY-----
 """
 TEST_PUBLIC = "B7uL13u1MWGnL639nRABmwTegi5EBx8FCBnsrI+xwEs="
-FIXTURE = ROOT / "ios/Tests/OctoKitTests/Settings/IOSManifestFixture.swift"
+FIXTURE = ROOT / "ios/Tests/SoulColdKitTests/Settings/IOSManifestFixture.swift"
 IPA_BYTES = b"an iPhone build"
 
 
@@ -40,7 +40,7 @@ def ipa_reading(version: str) -> bytes:
     """A minimal IPA whose app reads the given version."""
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as archive:
-        archive.writestr("Payload/Octo.app/Info.plist", plistlib.dumps({"CFBundleShortVersionString": version}))
+        archive.writestr("Payload/SoulCold.app/Info.plist", plistlib.dumps({"CFBundleShortVersionString": version}))
     return out.getvalue()
 
 
@@ -116,22 +116,22 @@ class IOSReleaseTests(unittest.TestCase):
             manifest, _ = staged_release(Path(temp))
         data = json.loads(manifest)
         self.assertEqual((data["product"], data["tag"], data["version"]), ("ios", "ios-v1.11.0", "1.11.0"))
-        self.assertEqual(data["assets"], [{"name": "Octo-1.11.0-iPhone.ipa", "sha256": hashlib.sha256(IPA_BYTES).hexdigest(),
+        self.assertEqual(data["assets"], [{"name": "SoulCold-1.11.0-iPhone.ipa", "sha256": hashlib.sha256(IPA_BYTES).hexdigest(),
                                            "size": len(IPA_BYTES), "os": "ios", "arch": "arm64", "kind": "ipa"}])
 
     def test_a_badly_named_ipa_is_refused(self):
-        self.assertTrue(refuses(lambda: release.describe("Octo-1.11.0.ipa", "ios", "1.11.0")))
-        self.assertTrue(refuses(lambda: release.describe("Octo-1.10.0-iPhone.ipa", "ios", "1.11.0")))
+        self.assertTrue(refuses(lambda: release.describe("SoulCold-1.11.0.ipa", "ios", "1.11.0")))
+        self.assertTrue(refuses(lambda: release.describe("SoulCold-1.10.0-iPhone.ipa", "ios", "1.11.0")))
 
     def test_the_apps_read_the_notes_as_plain_words(self):
         notes = (
-            "<!-->\n\n![Octo](https://example.com/banner.webp)\n\n<!-- -->\n\nThe Octo apps.\n\n---\n\n"
-            "## On TestFlight\n\nJoin from **[octoplayer.app/testflight](https://octoplayer.app/testflight/)**.\n\n"
-            '<!-->\n\n<a href="https://octoplayer.app/"><img src="https://example.com/b.png" alt="Join"></a>\n\n<!-- -->\n\n'
-            "## Issues fixed\n\n- The **+** adds songs (winters27/octo#200), and covers show (winters27/octo#179, winters27/octo-player#36).\n"
+            "<!-->\n\n![SoulCold](https://example.com/banner.webp)\n\n<!-- -->\n\nThe SoulCold apps.\n\n---\n\n"
+            "## On TestFlight\n\nJoin from **[soulcold.app/testflight](https://soulcold.app/testflight/)**.\n\n"
+            '<!-->\n\n<a href="https://soulcold.app/"><img src="https://example.com/b.png" alt="Join"></a>\n\n<!-- -->\n\n'
+            "## Issues fixed\n\n- The **+** adds songs (yangxiaobai118/soulcold#200), and covers show (yangxiaobai118/soulcold#179, yangxiaobai118/soulcold-player#36).\n"
             "- Songs < 3 minutes and > 1 (live) stay.\n\n## Thank you\n\n**Reported:** @someone.\n")
         self.assertEqual(release.plain_notes(notes), (
-            "The Octo apps.\n\nOn TestFlight\n\nJoin from octoplayer.app/testflight.\n\n"
+            "The SoulCold apps.\n\nOn TestFlight\n\nJoin from soulcold.app/testflight.\n\n"
             "Issues fixed\n\n- The + adds songs, and covers show.\n- Songs < 3 minutes and > 1 (live) stay."))
 
     def test_the_tag_lines_never_reach_the_notes(self):
@@ -180,7 +180,7 @@ class IOSReleaseTests(unittest.TestCase):
             for bad in (b"<plist><dict><key>x", plistlib.dumps(["not", "a", "dict"])):
                 out = io.BytesIO()
                 with zipfile.ZipFile(out, "w") as archive:
-                    archive.writestr("Payload/Octo.app/Info.plist", bad)
+                    archive.writestr("Payload/SoulCold.app/Info.plist", bad)
                 ipa.write_bytes(out.getvalue())
                 self.assertTrue(refuses(lambda: release.ipa_version(ipa)))
 
@@ -189,7 +189,7 @@ class IOSReleaseTests(unittest.TestCase):
             sha = git("rev-parse", "HEAD")
             ipa = Path("built.ipa")
             with zipfile.ZipFile(ipa, "w") as archive:
-                for name in ("Payload/Octo.app/", "Payload/Octo.app/Info.plist", "Payload/Octo.app/Octo"):
+                for name in ("Payload/SoulCold.app/", "Payload/SoulCold.app/Info.plist", "Payload/SoulCold.app/SoulCold"):
                     entry = zipfile.ZipInfo(name)
                     archive.writestr(entry, b"" if name.endswith("/") else
                                      plistlib.dumps({"CFBundleShortVersionString": "1.16.0"}))
@@ -197,7 +197,7 @@ class IOSReleaseTests(unittest.TestCase):
             good = hashlib.sha256(ipa.read_bytes()).hexdigest()
             git("-c", "user.name=t", "-c", "user.email=t@t", "tag", "-a", "ios-v1.16.0", "-m",
                 f"Notes.\n\nipa-sha256: {good}\nipa-commit: {sha}")
-            self.assertEqual(release.unreadable_files(ipa), ["Payload/Octo.app/Info.plist", "Payload/Octo.app/Octo"])
+            self.assertEqual(release.unreadable_files(ipa), ["Payload/SoulCold.app/Info.plist", "Payload/SoulCold.app/SoulCold"])
             self.assertTrue(refuses(lambda: release.verify_carrier("ios-v1.16.0", ipa)))
 
     def test_a_published_release_is_checked_against_the_keys_the_app_trusts(self):
@@ -214,8 +214,8 @@ class IOSReleaseTests(unittest.TestCase):
             self.assertTrue(refuses(lambda: release.verify_release("ios-v1.11.0", Path(temp) / "release", swift, good)))
 
     def test_the_iphone_trusts_the_same_keys_the_release_checks(self):
-        shared = (ROOT / "shared/core/src/commonMain/resources/app/winters/octo/update/trusted-keys.txt").read_text()
-        swift = release.swift_keys(ROOT / "ios/Sources/OctoKit/Settings/PlayerUpdates.swift")
+        shared = (ROOT / "shared/core/src/commonMain/resources/app/soulcold/update/trusted-keys.txt").read_text()
+        swift = release.swift_keys(ROOT / "ios/Sources/SoulColdKit/Settings/PlayerUpdates.swift")
         self.assertEqual(sorted(release.key_lines(shared)), sorted(release.key_lines(swift)))
 
     def test_the_iphone_fixture_is_current(self):

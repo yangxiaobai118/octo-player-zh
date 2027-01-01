@@ -1,14 +1,14 @@
 [package]
-name = "octo-system"
+name = "soulcold-system"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-description = "The Octo desktop app's hooks into Windows and macOS: the system media controls, sleep, and on Windows the taskbar and jump list."
+description = "The SoulCold desktop app's hooks into Windows and macOS: the system media controls, sleep, and on Windows the taskbar and jump list."
 license = "PolyForm-Noncommercial-1.0.0"
 publish = false
 
 [lib]
-name = "octo_system"
+name = "soulcold_system"
 crate-type = ["cdylib", "rlib"]
 
 [target.'cfg(windows)'.dependencies]

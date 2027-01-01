@@ -10,14 +10,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "octo-input-method.h"
+#include "soulcold-input-method.h"
 
 static struct zwp_input_method_context_v1 *context;
 static unsigned serial;
 static void surrounding(void *d, struct zwp_input_method_context_v1 *c, const char *text, unsigned cursor, unsigned anchor) {
     /* Hex keeps Unicode/newlines unambiguous and gives the harness real field
      * readiness instead of sleeping after an asynchronous clipboard request. */
-    fputs("octo-ime: surrounding=", stdout);
+    fputs("soulcold-ime: surrounding=", stdout);
     for (const unsigned char *p = (const unsigned char *)text; *p; p++) printf("%02x", *p);
     printf(" cursor=%u anchor=%u\n", cursor, anchor); fflush(stdout);
 }
@@ -30,7 +30,7 @@ static const struct zwp_input_method_context_v1_listener listener = {surrounding
 static void activate(void *d, struct zwp_input_method_v1 *im, struct zwp_input_method_context_v1 *c) {
     context = c;
     zwp_input_method_context_v1_add_listener(c, &listener, NULL);
-    puts("octo-ime: active"); fflush(stdout);
+    puts("soulcold-ime: active"); fflush(stdout);
 }
 static void deactivate(void *d, struct zwp_input_method_v1 *im, struct zwp_input_method_context_v1 *c) {
     if (context == c) context = NULL;
@@ -45,7 +45,7 @@ static void global(void *d, struct wl_registry *r, unsigned id, const char *name
 }
 static void removed(void *d, struct wl_registry *r, unsigned id) {}
 static void command(char *line) {
-    if (!context) { fputs("octo-ime: no active context\n", stderr); return; }
+    if (!context) { fputs("soulcold-ime: no active context\n", stderr); return; }
     int before, after;
     if (!strncmp(line, "preedit=", 8)) {
         zwp_input_method_context_v1_preedit_cursor(context, strlen(line + 8));
@@ -57,9 +57,9 @@ static void command(char *line) {
     }
 }
 int main(void) {
-    const char *log = getenv("OCTO_IME_LOG");
+    const char *log = getenv("SOULCOLD_IME_LOG");
     if (log && !freopen(log, "w", stdout)) return 5;
-    const char *path = getenv("OCTO_IME_CONTROL");
+    const char *path = getenv("SOULCOLD_IME_CONTROL");
     if (!path) return 2;
     struct wl_display *display = wl_display_connect(NULL);
     if (!display) return 3;

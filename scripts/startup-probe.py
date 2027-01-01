@@ -1,5 +1,5 @@
 """Times the packaged desktop runtime from process start to the first frame,
-without starting Octo: StartupProbe (desktop tests) builds the app's state
+without starting SoulCold: StartupProbe (desktop tests) builds the app's state
 and draws the signed-out window once, off screen, then ends. It runs on the
 app image's own runtime and jars, with a java launcher lent from the JDK
 that built it (the trimmed runtime has none), so the numbers show what the
@@ -14,7 +14,7 @@ the runtime's CDS archive on and off. Runs alternate between variants and
 the median is printed.
 
 --steps runs StartupStepsProbe instead, which times each step the app takes
-before and around its window one after another (the settings, the one-Octo
+before and around its window one after another (the settings, the one-SoulCold
 lock, the HTTP client, the password store, the audio engine, the app state,
 the first frame), and prints each step's median per variant. --settings
 starts it from a copy of a profile's settings file.
@@ -38,7 +38,7 @@ import zipfile
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 parser = argparse.ArgumentParser()
-parser.add_argument("--app", default=os.path.join(root, "desktop", "build", "compose", "binaries", "main", "app", "Octo"))
+parser.add_argument("--app", default=os.path.join(root, "desktop", "build", "compose", "binaries", "main", "app", "SoulCold"))
 parser.add_argument("--jdk", default=os.environ.get("JAVA_HOME", ""), help="the JDK that built the runtime (lends its java launcher)")
 parser.add_argument("--runs", type=int, default=8)
 parser.add_argument("--steps", action="store_true", help="time each startup step (StartupStepsProbe)")
@@ -49,7 +49,7 @@ args = parser.parse_args()
 probe_class = args.probe or ("StartupStepsProbeKt" if args.steps else "StartupProbeKt")
 
 app = os.path.join(args.app, "app")
-cfg = open(os.path.join(app, "Octo.cfg"), encoding="utf-8").read().splitlines()
+cfg = open(os.path.join(app, "SoulCold.cfg"), encoding="utf-8").read().splitlines()
 jars = [line.split("=", 1)[1].replace("$APPDIR", app) for line in cfg if line.startswith("app.classpath=")]
 options = [line.split("=", 1)[1].replace("$APPDIR", app) for line in cfg if line.startswith("java-options=")]
 exe = "java.exe" if os.name == "nt" else "java"
@@ -57,7 +57,7 @@ launcher = os.path.join(args.jdk, "bin", exe) if args.jdk else shutil.which("jav
 if not launcher or not os.path.exists(launcher):
     sys.exit("No JDK launcher: pass --jdk <the JDK the runtime was built from>")
 
-work = tempfile.mkdtemp(prefix="octo-probe-")
+work = tempfile.mkdtemp(prefix="soulcold-probe-")
 try:
     # The runtime, with the launcher lent to it.
     runtime = os.path.join(work, "runtime")
@@ -67,16 +67,16 @@ try:
     classes = os.path.join(root, "desktop", "build", "classes", "kotlin", "test")
     probe = os.path.join(work, "probe.jar")
     with zipfile.ZipFile(probe, "w") as out:
-        folder = os.path.join(classes, "app", "winters", "octo", "desktop", "perf")
+        folder = os.path.join(classes, "app", "soulcold", "desktop", "perf")
         for name in os.listdir(folder):
             if name.startswith(probe_class):
-                out.write(os.path.join(folder, name), "app/winters/octo/desktop/perf/" + name)
+                out.write(os.path.join(folder, name), "app/soulcold/desktop/perf/" + name)
     path = os.pathsep.join(jars + [probe])
 
-    settings = ["-Docto.probe.settings=" + os.path.abspath(args.settings)] if args.settings else []
+    settings = ["-Dsoulcold.probe.settings=" + os.path.abspath(args.settings)] if args.settings else []
 
     def run(extra):
-        done = subprocess.run([os.path.join(runtime, "bin", exe)] + extra + options + settings + ["-cp", path, "app.winters.octo.desktop.perf." + probe_class], capture_output=True, text=True, timeout=300)
+        done = subprocess.run([os.path.join(runtime, "bin", exe)] + extra + options + settings + ["-cp", path, "app.soulcold.desktop.perf." + probe_class], capture_output=True, text=True, timeout=300)
         if args.steps:
             steps = {m.group(1).strip(): int(m.group(2)) for m in re.finditer(r"^step (.+?)\s+(\d+) ms", done.stdout, re.M)}
             if not steps:
@@ -92,7 +92,7 @@ try:
     for _ in range(args.runs):
         for name, extra in variants:
             results[name].append(run([o for o in extra.split(" ") if o]))
-    print(f"{len(jars)} jars, JVM options from Octo.cfg: {' '.join(o for o in options if not o.startswith('-D'))}")
+    print(f"{len(jars)} jars, JVM options from SoulCold.cfg: {' '.join(o for o in options if not o.startswith('-D'))}")
     if args.steps:
         names = list(results)
         print(f"{'step (median ms)':<34}" + "".join(f"{n:>14}" for n in names))

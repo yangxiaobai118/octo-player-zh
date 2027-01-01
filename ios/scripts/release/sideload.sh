@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Builds the Octo iPhone IPA for sideloading from one commit, on Linux, with no TestFlight: a
+# Builds the SoulCold iPhone IPA for sideloading from one commit, on Linux, with no TestFlight: a
 # release build with xtool, then the sideload IPA staged, signed and validated as testflight.sh
 # does. Its build number is the commit's count, so every commit's number is its own and only grows.
 # It never uploads or publishes: the carrier draft and the ios-v tag do that, at their own gate.
 #
 #   build-slot -Kind wsl-xtool ... -Command 'bash <this script> --ref <full sha>'
 #
-# Output: /root/octo-sideload/dist/Octo-<version>-iPhone.ipa, and its SHA-256 and commit as the
+# Output: /root/soulcold-sideload/dist/SoulCold-<version>-iPhone.ipa, and its SHA-256 and commit as the
 # ipa-sha256: and ipa-commit: lines the ios-v tag carries.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=release-lib.sh
 source "$here/release-lib.sh"
-repo=/mnt/c/OctoPlayer
-work=/root/octo-testflight
-dist=/root/octo-sideload/dist
+repo=/mnt/c/SoulColdPlayer
+work=/root/soulcold-testflight
+dist=/root/soulcold-sideload/dist
 die() { echo "sideload: $*" >&2; exit 1; }
 
 ref=""
@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
 done
 [[ $ref =~ ^[0-9a-f]{40}$ ]] || die "--ref takes a full 40-character commit id"
 in_build_slot /root/.lanes-wsl.lock || die "run me through build-slot (kind wsl-xtool)"
-[ -f /root/.octo-asc/reserved.json ] && die "a TestFlight reservation is open; build it with testflight.sh instead"
+[ -f /root/.soulcold-asc/reserved.json ] && die "a TestFlight reservation is open; build it with testflight.sh instead"
 
 src=$work/src/$ref
 mkdir -p "$work/logs" "$work/src" "$dist"
@@ -38,19 +38,19 @@ bad=$(cr_files "$src")
 tree=$(git -c safe.directory='*' -C "$repo" rev-parse "$ref:ios")
 log=$work/logs/xtool-${ref:0:8}.log
 echo "building $ref (log $log)"
-rm -f "$src/ios/xtool/Octo.ipa"
-(cd "$src/ios" && flock -w "${OCTO_SWIFT_LOCK_SECONDS:-900}" /root/sn-ios-core/build.lock xtool dev build -c release --ipa < /dev/null > "$log" 2>&1) \
+rm -f "$src/ios/xtool/SoulCold.ipa"
+(cd "$src/ios" && flock -w "${SOULCOLD_SWIFT_LOCK_SECONDS:-900}" /root/sn-ios-core/build.lock xtool dev build -c release --ipa < /dev/null > "$log" 2>&1) \
   || { tail -40 "$log"; die "the release build failed (or StreamNook's build lock stayed busy)"; }
-[ -f "$src/ios/xtool/Octo.ipa" ] || die "xtool wrote no Octo.ipa"
-cp "$src/ios/xtool/Octo.ipa" "$work/unsigned.ipa"
+[ -f "$src/ios/xtool/SoulCold.ipa" ] || die "xtool wrote no SoulCold.ipa"
+cp "$src/ios/xtool/SoulCold.ipa" "$work/unsigned.ipa"
 release_symbol_check_ipa "$work/unsigned.ipa" "the unsigned ipa" || die "the unsigned ipa failed the symbol check"
 echo "$ref $tree" > "$work/unsigned.from"
 
-asc="python3 -I $src/ios/scripts/release/octo_asc.py"
+asc="python3 -I $src/ios/scripts/release/soulcold_asc.py"
 build=$(git -c safe.directory='*' -C "$repo" rev-list --count "$ref")
 version=$(python3 -I -c 'import plistlib, sys; print(plistlib.load(open(sys.argv[1], "rb"))["CFBundleShortVersionString"])' \
   "$src/ios/Info.plist")
-side=$dist/Octo-$version-iPhone.ipa
+side=$dist/SoulCold-$version-iPhone.ipa
 find "$dist" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 $asc sideload --tree "$src" --unsigned "$work/unsigned.ipa" --out "$side" --build "$build"
 $asc validate --tree "$src" --ipa "$side" --sideload

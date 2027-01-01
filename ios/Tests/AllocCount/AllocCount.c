@@ -30,14 +30,14 @@ static inline void count(void) {
     if (armed) calls++;
 }
 
-int octo_alloc_supported(void) { return 1; }
+int soulcold_alloc_supported(void) { return 1; }
 
-void octo_alloc_arm(void) {
+void soulcold_alloc_arm(void) {
     calls = 0;
     armed = 1;
 }
 
-long octo_alloc_disarm(void) {
+long soulcold_alloc_disarm(void) {
     armed = 0;
     return calls;
 }
@@ -105,8 +105,8 @@ void *aligned_alloc(size_t alignment, size_t size) {
 
 #else
 
-int octo_alloc_supported(void) { return 0; }
-void octo_alloc_arm(void) {}
-long octo_alloc_disarm(void) { return 0; }
+int soulcold_alloc_supported(void) { return 0; }
+void soulcold_alloc_arm(void) {}
+long soulcold_alloc_disarm(void) { return 0; }
 
 #endif

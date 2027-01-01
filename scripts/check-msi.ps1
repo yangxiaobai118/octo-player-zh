@@ -4,7 +4,7 @@
 # through the real player, reaches an https server and closes.
 #
 #   powershell -File scripts/check-msi.ps1
-#   powershell -File scripts/check-msi.ps1 -Msi path\to\Octo-1.2.3.msi
+#   powershell -File scripts/check-msi.ps1 -Msi path\to\SoulCold-1.2.3.msi
 param(
     [string]$Msi = "",
     [int]$TimeoutSeconds = 90
@@ -24,11 +24,11 @@ $unpacked = Join-Path $work "unpacked"
 
 $unpack = Start-Process msiexec.exe -ArgumentList "/a `"$Msi`" /qn TARGETDIR=`"$unpacked`"" -Wait -PassThru
 if ($unpack.ExitCode -ne 0) { throw "Unpacking the MSI failed ($($unpack.ExitCode))" }
-$exe = Get-ChildItem -Recurse $unpacked -Filter Octo.exe | Select-Object -First 1
-if (-not $exe) { throw "No Octo.exe in the MSI" }
+$exe = Get-ChildItem -Recurse $unpacked -Filter SoulCold.exe | Select-Object -First 1
+if (-not $exe) { throw "No SoulCold.exe in the MSI" }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-foreach ($library in "octo_audio.dll", "octo_system.dll") {
+foreach ($library in "soulcold_audio.dll", "soulcold_system.dll") {
     $found = Get-ChildItem -Recurse "$unpacked\*\app\*.jar" | Where-Object {
         $jar = [System.IO.Compression.ZipFile]::OpenRead($_.FullName)
         try { $jar.Entries | Where-Object { $_.Name -eq $library } } finally { $jar.Dispose() }
@@ -37,7 +37,7 @@ foreach ($library in "octo_audio.dll", "octo_system.dll") {
 }
 
 $tone = Join-Path $root "desktop\build\check\tone.wav"
-$env:JAVA_TOOL_OPTIONS = "-Docto.checkPlay=$tone"
+$env:JAVA_TOOL_OPTIONS = "-Dsoulcold.checkPlay=$tone"
 $out = Join-Path $work "run.out"
 $run = Start-Process $exe.FullName -PassThru -RedirectStandardOutput $out -RedirectStandardError (Join-Path $work "run.err")
 if (-not $run.WaitForExit($TimeoutSeconds * 1000)) {

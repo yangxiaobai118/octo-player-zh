@@ -61,7 +61,7 @@ fn opus(out: &Path) {
     writer.write_packet(head, serial, PacketWriteEndInfo::EndPage, 0).unwrap();
     let mut tags = Vec::new();
     tags.extend_from_slice(b"OpusTags");
-    let vendor = b"octo-audio fixtures";
+    let vendor = b"soulcold-audio fixtures";
     tags.extend_from_slice(&(vendor.len() as u32).to_le_bytes());
     tags.extend_from_slice(vendor);
     tags.extend_from_slice(&0u32.to_le_bytes());

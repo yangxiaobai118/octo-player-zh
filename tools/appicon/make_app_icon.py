@@ -1,30 +1,30 @@
-"""Octo's icons and logo, every one drawn from one vector: octopus.svg, the
-logo's octopus traced by trace_octopus.py (from octopus.png, the painted
-octopus). Nothing here scales a picture, so no size shows pixels.
+"""SoulCold's icons and logo, every one drawn from one vector: snowflake.svg, the
+logo's snowflake traced by trace_snowflake.py (from snowflake.png, the painted
+snowflake). Nothing here scales a picture, so no size shows pixels.
 
   python make_app_icon.py              writes the phone's adaptive icon layers
-                                       and launch screen's octopus as vector
+                                       and launch screen's snowflake as vector
                                        drawables, the square store icon and
                                        F-Droid's icon (the desktop draws its
-                                       octopus and every icon size from
-                                       octopus.svg itself)
+                                       snowflake and every icon size from
+                                       snowflake.svg itself)
   python make_app_icon.py ios          writes the iPhone app's icon: the Icon
                                        Composer file Apple's Liquid Glass
                                        draws from, ios/AppIcon.icon, and a
                                        flat ios/Resources/AppIcon.png; and
-                                       the octopus's paths for the app to draw
-  python make_app_icon.py logo FILE    writes the logo: the octopus alone on a
+                                       the snowflake's paths for the app to draw
+  python make_app_icon.py logo FILE    writes the logo: the snowflake alone on a
                                        clear 1024 square, where the painted
                                        logo had it (the server keeps it at
-                                       octo/Assets/octo_logo.png)
-  python make_app_icon.py take LOGO    copies the painted octopus out of a
-                                       logo PNG into octopus.png; run
-                                       trace_octopus.py and the lines above after
+                                       soulcold/Assets/soulcold_logo.png)
+  python make_app_icon.py take LOGO    copies the painted snowflake out of a
+                                       logo PNG into snowflake.png; run
+                                       trace_snowflake.py and the lines above after
   python make_app_icon.py preview DIR  writes the icons, plus previews in DIR
 
-Only the tile behind the octopus is drawn here, and the same tile is written
+Only the tile behind the snowflake is drawn here, and the same tile is written
 as the adaptive icon's vector background. The launch screen shows the
-octopus alone, over the app's own dark background.
+snowflake alone, over the app's own dark background.
 
 After a change, run ./gradlew :desktop:makeIcons to remake desktop/icons.
 
@@ -43,24 +43,24 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-OCTOPUS = HERE / "octopus.png"
-OCTOPUS_SVG = HERE / "octopus.svg"
+SNOWFLAKE = HERE / "snowflake.png"
+SNOWFLAKE_SVG = HERE / "snowflake.svg"
 RES = ROOT / "app/src/main/res"
 STORE = ROOT / "app/src/main/ic_launcher-playstore.png"
-FDROID = ROOT / "fdroid/octo.png"
+FDROID = ROOT / "fdroid/soulcold.png"
 # The iPhone app's icon: an Icon Composer file whose layers Apple's Liquid
 # Glass lights (Xcode's actool turns it into the app's Assets.car), and a
 # flat 1024 square for builds without that. iOS rounds the corners of both.
 IOS_ICON_FILE = ROOT / "ios/AppIcon.icon"
 IOS_FLAT = ROOT / "ios/Resources/AppIcon.png"
-IOS_ART = ROOT / "ios/Sources/Octo/Design/OctopusArt+Paths.swift"
+IOS_ART = ROOT / "ios/Sources/SoulCold/Design/SnowflakeArt+Paths.swift"
 IOS_SIZE = 1024
 
-# The octopus's parts, back to front.
+# The snowflake's parts, back to front.
 PARTS = ["body", "headphones", "pads"]
 
 # The tile: a lavender, lighter at the top left, with a soft white light
-# behind the octopus. A dark tile hid the octopus, and a lighter indigo
+# behind the snowflake. A dark tile hid the snowflake, and a lighter indigo
 # one blends into its violet; on lavender it stands out as painted.
 SKY_TOP = "#C9BEFF"
 SKY_BOTTOM = "#9C8AF0"
@@ -68,7 +68,7 @@ GLOW = "#FFFFFF"
 GLOW_ALPHA = 0.45
 GLOW_RADIUS = 0.50   # of the side, from the centre
 
-# How far the octopus reaches from the tile's centre, as a share of the side.
+# How far the snowflake reaches from the tile's centre, as a share of the side.
 # Launchers always show the middle 66 dp circle of the adaptive icon's 108.
 ADAPTIVE_REACH = 29 / 108
 SQUARE_REACH = 0.44
@@ -77,14 +77,14 @@ SQUARE_REACH = 0.44
 SPLASH_DP = 288
 SPLASH_REACH = 0.29
 
-# The logo: a clear 1024 square with the octopus at its painted size, where
+# The logo: a clear 1024 square with the snowflake at its painted size, where
 # the painted logo had it (its box's top left corner).
 LOGO_SIZE = 1024
 LOGO_AT = (242, 210)
 
 
 def take(logo_path):
-    """The octopus, cropped out of the logo. Alpha under 4 of 255 is stray
+    """The snowflake, cropped out of the logo. Alpha under 4 of 255 is stray
     specks and the trace of the glow, so it is cleared."""
     image = Image.open(logo_path).convert("RGBA")
     pixels = np.asarray(image).copy()
@@ -92,15 +92,15 @@ def take(logo_path):
     ys, xs = np.nonzero(pixels[..., 3])
     pad = 2
     crop = pixels[ys.min() - pad:ys.max() + pad + 1, xs.min() - pad:xs.max() + pad + 1]
-    Image.fromarray(crop).save(OCTOPUS, optimize=True)
-    print("Took the octopus from", logo_path, "into", OCTOPUS.relative_to(ROOT), f"({crop.shape[1]}x{crop.shape[0]})")
+    Image.fromarray(crop).save(SNOWFLAKE, optimize=True)
+    print("Took the snowflake from", logo_path, "into", SNOWFLAKE.relative_to(ROOT), f"({crop.shape[1]}x{crop.shape[0]})")
 
 
 @functools.cache
-def octopus():
-    """octopus.svg's parts: each one's path data and its gradient (the line
+def snowflake():
+    """snowflake.svg's parts: each one's path data and its gradient (the line
     it runs along and its two colours), and the box they are drawn in."""
-    text = OCTOPUS_SVG.read_text(encoding="utf-8")
+    text = SNOWFLAKE_SVG.read_text(encoding="utf-8")
     width, height = (float(v) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', text).groups())
     parts = {}
     for name in PARTS:
@@ -116,7 +116,7 @@ def svg(size, share, names=PARTS, fill=None, at=None, scale=None):
     """The named parts on a clear square `size` wide: centred with the ink
     reaching `share` of the side, or at `at` and `scale` when given. With
     `fill`, every part is that one colour."""
-    parts, width, height = octopus()
+    parts, width, height = snowflake()
     if scale is None:
         scale = size * share / reach()
     x, y = at if at is not None else ((size - width * scale) / 2, (size - height * scale) / 2)
@@ -145,9 +145,9 @@ def render(svg_text, size):
 
 @functools.cache
 def reach():
-    """How far the octopus's ink goes from its box's centre, in the SVG's
+    """How far the snowflake's ink goes from its box's centre, in the SVG's
     units, measured on a drawing four times its size."""
-    _, width, height = octopus()
+    _, width, height = snowflake()
     side = int(max(width, height) * 4)
     alpha = np.asarray(render(svg(side, 0, at=(0, 0), scale=4), side))[..., 3]
     ys, xs = np.nonzero(alpha > 127)
@@ -156,7 +156,7 @@ def reach():
 
 
 def placed(size, share):
-    """The octopus centred on a clear square `size` wide, its ink reaching
+    """The snowflake centred on a clear square `size` wide, its ink reaching
     `share` of the side from the centre."""
     return render(svg(size, share), size)
 
@@ -212,10 +212,10 @@ def background_vector():
             f"{layer(sky)}{layer(glow)}</vector>\n")
 
 
-def octopus_vector(dp, share, fill=None):
-    """The octopus as an Android vector drawable `dp` square, centred with
+def snowflake_vector(dp, share, fill=None):
+    """The snowflake as an Android vector drawable `dp` square, centred with
     its ink reaching `share` of the side. With `fill`, one colour."""
-    parts, width, height = octopus()
+    parts, width, height = snowflake()
     scale = dp * share / reach()
     x, y = (dp - width * scale) / 2, (dp - height * scale) / 2
     paths = []
@@ -240,11 +240,11 @@ def octopus_vector(dp, share, fill=None):
 def write():
     drawables = RES / "drawable"
     (drawables / "ic_launcher_background.xml").write_text(background_vector(), encoding="utf-8")
-    (drawables / "ic_launcher_foreground.xml").write_text(octopus_vector(108, ADAPTIVE_REACH), encoding="utf-8")
+    (drawables / "ic_launcher_foreground.xml").write_text(snowflake_vector(108, ADAPTIVE_REACH), encoding="utf-8")
     # Themed icons: the silhouette alone; the launcher tints it.
     (drawables / "ic_launcher_monochrome.xml").write_text(
-        octopus_vector(108, ADAPTIVE_REACH, fill="#FFFFFFFF"), encoding="utf-8")
-    (drawables / "splash_octopus.xml").write_text(octopus_vector(SPLASH_DP, SPLASH_REACH), encoding="utf-8")
+        snowflake_vector(108, ADAPTIVE_REACH, fill="#FFFFFFFF"), encoding="utf-8")
+    (drawables / "splash_snowflake.xml").write_text(snowflake_vector(SPLASH_DP, SPLASH_REACH), encoding="utf-8")
     square(512).convert("RGB").save(STORE, optimize=True)
     square(512).convert("RGB").save(FDROID, optimize=True)
     print("Wrote the adaptive icon and launch screen drawables,",
@@ -258,13 +258,13 @@ def colour(hex_colour):
 
 def ios():
     """The iPhone icon. Two glass groups, so the system lights and lifts them
-    apart: the headphones in front, the octopus behind them. The tile is Icon
+    apart: the headphones in front, the snowflake behind them. The tile is Icon
     Composer's own gradient fill, lighter at the top left; the glass lighting
     takes the place of the white glow the flat icons draw."""
     assets = IOS_ICON_FILE / "Assets"
     assets.mkdir(parents=True, exist_ok=True)
     (assets / "headphones.svg").write_text(svg(IOS_SIZE, SQUARE_REACH, ["headphones", "pads"]), encoding="utf-8")
-    (assets / "octopus.svg").write_text(svg(IOS_SIZE, SQUARE_REACH, ["body"]), encoding="utf-8")
+    (assets / "snowflake.svg").write_text(svg(IOS_SIZE, SQUARE_REACH, ["body"]), encoding="utf-8")
 
     def group(name):
         return {
@@ -279,22 +279,22 @@ def ios():
             "linear-gradient": [colour(SKY_TOP), colour(SKY_BOTTOM)],
             "orientation": {"start": {"x": 0, "y": 0}, "stop": {"x": 1, "y": 1}},
         },
-        "groups": [group("headphones"), group("octopus")],
+        "groups": [group("headphones"), group("snowflake")],
         "supported-platforms": {"squares": "shared"},
     }
     (IOS_ICON_FILE / "icon.json").write_text(json.dumps(icon, indent=2) + "\n", encoding="utf-8")
     IOS_FLAT.parent.mkdir(parents=True, exist_ok=True)
     square(IOS_SIZE).convert("RGB").save(IOS_FLAT, optimize=True)
 
-    # The octopus inside the app, drawn by SwiftUI from the same paths.
-    parts, width, height = octopus()
+    # The snowflake inside the app, drawn by SwiftUI from the same paths.
+    parts, width, height = snowflake()
     lines = [f'        Part(\n            top: 0x{start[1:].upper()}, bottom: 0x{stop[1:].upper()}, from: {y1:g}, to: {y2:g},\n'
              f'            path: "{d}"\n        ),'
              for d, (_, y1, _, y2), (start, stop) in (parts[name] for name in PARTS)]
     IOS_ART.write_text(
-        "// Made by tools/appicon/make_app_icon.py from octopus.svg; change that, not this.\n\n"
+        "// Made by tools/appicon/make_app_icon.py from snowflake.svg; change that, not this.\n\n"
         "import CoreGraphics\n\n"
-        "extension OctopusArt {\n"
+        "extension SnowflakeArt {\n"
         f"    static let size = CGSize(width: {width:g}, height: {height:g})\n\n"
         "    /// Back to front: the body, the headphones, the ear pads.\n"
         "    static let parts: [Part] = [\n" + "\n".join(lines) + "\n    ]\n}\n",
@@ -304,7 +304,7 @@ def ios():
 
 
 def logo(out):
-    """The logo: the octopus at its own size on a clear square."""
+    """The logo: the snowflake at its own size on a clear square."""
     render(svg(LOGO_SIZE, 0, at=LOGO_AT, scale=1), LOGO_SIZE).save(out, optimize=True)
     print("Wrote the logo to", out)
 

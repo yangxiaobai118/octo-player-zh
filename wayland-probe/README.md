@@ -15,14 +15,14 @@ and protocol checks. See [historical measurements and current scope](RESULTS.md)
 Install JDK 25 and the normal Linux desktop build dependencies. Run in
 a Wayland session with working EGL/OpenGL drivers. KDT's native library also
 needs the usual Wayland, xkbcommon and D-Bus libraries. The module is in the
-build only with `-Poctowayland=true`.
+build only with `-Psoulcoldwayland=true`.
 
 ```sh
-./gradlew -Poctowayland=true :wayland-probe:installDist
+./gradlew -Psoulcoldwayland=true :wayland-probe:installDist
 bash wayland-probe/check-gpu.sh /path/to/results
 
 # Interactive protocol inspector:
-env -u DISPLAY ./gradlew -Poctowayland=true :wayland-probe:run
+env -u DISPLAY ./gradlew -Psoulcoldwayland=true :wayland-probe:run
 ```
 
 The acceptance script requires `strace`, `timeout` and Python 3. It runs for
@@ -38,7 +38,7 @@ The standalone launcher accepts `--seconds=N`, `--exercise` (at least 20 seconds
 `-Dkdt.library.folder.path=<installDist>/lib/kdt` and `-Dkdt.native.log.path=...`
 in `JAVA_OPTS` when running it directly. Unset `DISPLAY`. The graphics card
 cache cap (`-Dskiko.gpu.resourceCacheLimit`, from `gradle.properties`'
-`octo.gpuCacheLimit`) is in the launcher's default options; a start without
+`soulcold.gpuCacheLimit`) is in the launcher's default options; a start without
 it stops and says so.
 
 ## Interactive checks
@@ -62,7 +62,7 @@ or presentation timestamps. KDT paces drawing through Wayland frame callbacks.
 
 ## Relationship to the native player
 
-The native player reuses this module's EGL/Skia bridge and adds the real Octo
+The native player reuses this module's EGL/Skia bridge and adds the real SoulCold
 UI/audio engine, Compose keyboard/focus/IME/clipboard adapters, incoming file
 drops, portal dialogs, decorations and main/mini-window lifecycle. Its
 [verification and preview boundaries](../desktop-wayland/README.md) describe the

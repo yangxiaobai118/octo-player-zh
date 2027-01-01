@@ -3,8 +3,8 @@
     python tools/icons/make_ios_icons.py
 
 reads icons.json and the vectors make_icons.py wrote into design/src/main/res/drawable,
-and writes ios/Sources/Octo/Design/OctoIcon+Paths.swift: one outline per icon, on
-Phosphor's 256 grid, in the order and with the names OctoIcon uses.
+and writes ios/Sources/SoulCold/Design/SoulColdIcon+Paths.swift: one outline per icon, on
+Phosphor's 256 grid, in the order and with the names SoulColdIcon uses.
 """
 
 import json
@@ -13,9 +13,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DRAWABLES = ROOT / "design/src/main/res/drawable"
-OUT = ROOT / "ios/Sources/Octo/Design/OctoIcon+Paths.swift"
+OUT = ROOT / "ios/Sources/SoulCold/Design/SoulColdIcon+Paths.swift"
 
-# The Swift name for each vector, in the order OctoIcon lists them.
+# The Swift name for each vector, in the order SoulColdIcon lists them.
 NAMES = [
     ("previous", "sym_fast_rewind"),
     ("next", "sym_fast_forward"),
@@ -131,7 +131,7 @@ def main():
     lines = [
         "// Made by tools/icons/make_ios_icons.py from tools/icons/icons.json; change that, not this.",
         "",
-        "extension OctoIcon {",
+        "extension SoulColdIcon {",
         "    /// The outline, on Phosphor's 256 grid, filled with the nonzero rule.",
         "    var pathData: String {",
         "        switch self {",

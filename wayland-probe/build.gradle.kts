@@ -33,10 +33,10 @@ val unpackKdt = tasks.register<Sync>("unpackKdt") {
 }
 
 application {
-    mainClass.set("app.winters.octo.wayland.MainKt")
+    mainClass.set("app.soulcold.wayland.MainKt")
     // The graphics card cache's cap, the same key the desktop app reads.
     applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED", "-Djava.awt.headless=true",
-        "-Dskiko.gpu.resourceCacheLimit=${providers.gradleProperty("octo.gpuCacheLimit").get()}")
+        "-Dskiko.gpu.resourceCacheLimit=${providers.gradleProperty("soulcold.gpuCacheLimit").get()}")
 }
 
 tasks.named<JavaExec>("run") {

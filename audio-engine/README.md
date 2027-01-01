@@ -1,6 +1,6 @@
-# octo-audio
+# soulcold-audio
 
-The audio engine for the Octo desktop app (Windows, macOS, Linux). A Rust
+The audio engine for the SoulCold desktop app (Windows, macOS, Linux). A Rust
 library driven from Kotlin on the JVM through generated UniFFI bindings. It
 plays local files and server streams with gapless joins, crossfades, the
 same sound shaping as the Android app, and a sample-accurate clock.
@@ -150,7 +150,7 @@ sh scripts/gen-kotlin.sh        # or scripts/gen-kotlin.ps1 on Windows
 ```
 
 This builds the release library and writes
-`bindings/kotlin/app/winters/octo/audio/octo_audio.kt`. The JVM side needs
+`bindings/kotlin/app/soulcold/audio/soulcold_audio.kt`. The JVM side needs
 JNA 5.12 or newer (tested with 5.17) and the native library on
 `jna.library.path` or bundled as a JNA resource.
 
@@ -267,7 +267,7 @@ video.stop()
 - **Windows.** A Media Foundation Source Reader with advanced video
   processing gives RGB32 at the size asked for. It decodes on the graphics
   card through a Direct3D 11 device when one opens and decodes the first
-  frame, else on the processor. `OCTO_VIDEO_SOFTWARE=1` forces the
+  frame, else on the processor. `SOULCOLD_VIDEO_SOFTWARE=1` forces the
   processor, for comparing.
 - **macOS.** An `AVAssetReader` on the video track gives 32BGRA pixel
   buffers (VideoToolbox decodes). A reader cannot go back, so each round

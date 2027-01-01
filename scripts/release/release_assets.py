@@ -1,4 +1,4 @@
-"""Prepares a player release for the public Octo repository: names the
+"""Prepares a player release for the public SoulCold repository: names the
 built files, writes the release notes from the commits, and writes the
 signed manifest (update.json) and SHA256SUMS the apps and people check.
 
@@ -45,18 +45,18 @@ from pathlib import Path
 APPS = {
     "desktop": {
         "prefix": "desktop-v",
-        "title": "Octo for Windows, macOS and Linux",
+        "title": "SoulCold for Windows, macOS and Linux",
         # The parts of the repository the desktop app is built from.
         "paths": ["desktop", "desktop-design", "design", "shared", "subsonic", "audio-engine"],
     },
     "android": {
         "prefix": "android-v",
-        "title": "Octo for Android",
+        "title": "SoulCold for Android",
         "paths": ["app", "design", "shared", "subsonic"],
     },
     "ios": {
         "prefix": "ios-v",
-        "title": "Octo for iPhone",
+        "title": "SoulCold for iPhone",
         "paths": ["ios"],
     },
 }
@@ -66,13 +66,13 @@ QUIET = re.compile(r"^(ci|tools|build|scripts|test|tests|docs)(\([^)]*\))?:", re
 # "desktop: ", "player and nav: ", "audio-engine: ": the part of the app a
 # commit touched, which release notes leave out.
 AREA = re.compile(r"^[a-z][a-z0-9 /-]{0,30}: ")
-# Files the manifest describes, by name: Octo-<version>-<system>-<chip>[-portable].<type>
-DESKTOP_NAME = re.compile(r"^Octo-(?P<version>.+)-(?P<os>windows|macos|linux)-(?P<arch>x64|arm64)(?P<portable>-portable)?\.(?P<kind>msi|dmg|deb|rpm|flatpak|AppImage|pkg\.tar\.zst|zip)$")
+# Files the manifest describes, by name: SoulCold-<version>-<system>-<chip>[-portable].<type>
+DESKTOP_NAME = re.compile(r"^SoulCold-(?P<version>.+)-(?P<os>windows|macos|linux)-(?P<arch>x64|arm64)(?P<portable>-portable)?\.(?P<kind>msi|dmg|deb|rpm|flatpak|AppImage|pkg\.tar\.zst|zip)$")
 # The files each system's build holds, as their names end. The manifest
 # gives each kind in lowercase (appimage), as the apps look for it.
 DESKTOP_KINDS = {"windows": ["msi", "zip"], "macos": ["dmg"], "linux": ["deb", "rpm", "flatpak", "AppImage", "pkg.tar.zst", "zip"]}
-ANDROID_NAME = re.compile(r"^Octo-(?P<version>.+)-android\.apk$")
-IOS_NAME = re.compile(r"^Octo-(?P<version>.+)-iPhone\.ipa$")
+ANDROID_NAME = re.compile(r"^SoulCold-(?P<version>.+)-android\.apk$")
+IOS_NAME = re.compile(r"^SoulCold-(?P<version>.+)-iPhone\.ipa$")
 # Lines an iPhone release tag carries for the release workflow, never for people to read.
 TAG_LINES = re.compile(r"^ipa-(?:sha256|commit): .*$\n?", re.M)
 PLATFORM_HEADINGS = {
@@ -126,7 +126,7 @@ def git(*args: str) -> str:
 
 
 # The built files, under the names the release shows. Each artifact folder
-# is named octo-desktop-<runner os>-<runner arch>, as the workflow uploads them.
+# is named soulcold-desktop-<runner os>-<runner arch>, as the workflow uploads them.
 # Every file its system makes must be there, once; `required` names the
 # systems (macos-arm64) a release can't go out without.
 def stage_desktop(version: str, artifacts: Path, out: Path, required: list[str] = ()) -> list[Path]:
@@ -136,9 +136,9 @@ def stage_desktop(version: str, artifacts: Path, out: Path, required: list[str] 
     chips = {"x64": "x64", "arm64": "arm64"}
     staged = []
     platforms = set()
-    folders = sorted(p for p in artifacts.iterdir() if p.is_dir() and p.name.startswith("octo-desktop-"))
+    folders = sorted(p for p in artifacts.iterdir() if p.is_dir() and p.name.startswith("soulcold-desktop-"))
     if not folders:
-        fail(f"no octo-desktop-* folders in {artifacts}")
+        fail(f"no soulcold-desktop-* folders in {artifacts}")
     for folder in folders:
         _, _, os_name, chip = folder.name.lower().split("-", 3)
         system, arch = systems.get(os_name), chips.get(chip)
@@ -155,7 +155,7 @@ def stage_desktop(version: str, artifacts: Path, out: Path, required: list[str] 
             if len(found) != 1:
                 fail(f"{folder.name} should hold one .{kind}, found {len(found)}")
             suffix = "-portable" if kind == "zip" else ""
-            target = out / f"Octo-{version}-{system}-{arch}{suffix}.{kind}"
+            target = out / f"SoulCold-{version}-{system}-{arch}{suffix}.{kind}"
             shutil.copyfile(found[0], target)
             staged.append(target)
     missing = sorted(set(required) - platforms)
@@ -167,7 +167,7 @@ def stage_desktop(version: str, artifacts: Path, out: Path, required: list[str] 
 def stage_android(version: str, apk: Path, out: Path) -> Path:
     check_version(version)
     out.mkdir(parents=True, exist_ok=True)
-    target = out / f"Octo-{version}-android.apk"
+    target = out / f"SoulCold-{version}-android.apk"
     shutil.copyfile(apk, target)
     return target
 
@@ -175,7 +175,7 @@ def stage_android(version: str, apk: Path, out: Path) -> Path:
 def stage_ios(version: str, ipa: Path, out: Path) -> Path:
     check_version(version)
     out.mkdir(parents=True, exist_ok=True)
-    target = out / f"Octo-{version}-iPhone.ipa"
+    target = out / f"SoulCold-{version}-iPhone.ipa"
     shutil.copyfile(ipa, target)
     return target
 
@@ -184,18 +184,18 @@ def describe(name: str, app: str, version: str) -> dict:
     if app == "desktop":
         match = DESKTOP_NAME.match(name)
         if not match or match["version"] != version:
-            fail(f"{name} is not named like Octo-{version}-<system>-<chip>.<type>")
+            fail(f"{name} is not named like SoulCold-{version}-<system>-<chip>.<type>")
         if match["kind"] not in DESKTOP_KINDS[match["os"]] or bool(match["portable"]) != (match["kind"] == "zip"):
-            fail(f"{name} is not a file Octo makes for {match['os']}")
+            fail(f"{name} is not a file SoulCold makes for {match['os']}")
         return {"os": match["os"], "arch": match["arch"], "kind": match["kind"].lower()}
     if app == "ios":
         match = IOS_NAME.match(name)
         if not match or match["version"] != version:
-            fail(f"{name} is not named like Octo-{version}-iPhone.ipa")
+            fail(f"{name} is not named like SoulCold-{version}-iPhone.ipa")
         return {"os": "ios", "arch": "arm64", "kind": "ipa"}
     match = ANDROID_NAME.match(name)
     if not match or match["version"] != version:
-        fail(f"{name} is not named like Octo-{version}-android.apk")
+        fail(f"{name} is not named like SoulCold-{version}-android.apk")
     return {"os": "android", "arch": "any", "kind": "apk"}
 
 
@@ -631,7 +631,7 @@ def mirror_notes(version: str, app_bodies: dict[str, str], tag_message: str | No
     by deduplicating the per-app release bodies."""
     check_version(version)
     bare_title = re.compile(
-        rf"\A(?:#+\s*)?(?:(?:octo(?:\s+player)?|release)\s+)?v?{re.escape(version)}\s*\Z",
+        rf"\A(?:#+\s*)?(?:(?:soulcold(?:\s+player)?|release)\s+)?v?{re.escape(version)}\s*\Z",
         re.I,
     )
     if tag_message is not None:
@@ -639,7 +639,7 @@ def mirror_notes(version: str, app_bodies: dict[str, str], tag_message: str | No
         if cleaned and not bare_title.fullmatch(cleaned):
             return cleaned + "\n"
 
-    title_re = re.compile(rf"\A(?:#+\s*)?Octo for [^\n]+ {re.escape(version)}\s*(?:\n+|\Z)", re.I)
+    title_re = re.compile(rf"\A(?:#+\s*)?SoulCold for [^\n]+ {re.escape(version)}\s*(?:\n+|\Z)", re.I)
     banner: str | None = None
     sections: dict[str, tuple[str, list[tuple[str, str]]]] = {}
     other_order: list[str] = []
@@ -723,7 +723,7 @@ def mirror_notes(version: str, app_bodies: dict[str, str], tag_message: str | No
     parts: list[str] = []
     if banner:
         parts.append(banner)
-    parts.append(f"The Octo apps for your Octo server, version {version}. Pick your device's file below; installed apps update themselves.")
+    parts.append(f"The SoulCold apps for your SoulCold server, version {version}. Pick your device's file below; installed apps update themselves.")
     parts.extend(shared_preambles)
 
     for key in ("every", "android", "desktop", "ios", *other_order):
@@ -945,12 +945,12 @@ def self_test() -> None:
         root = Path(temp)
         artifacts = root / "artifacts"
         for folder, names in {
-            "octo-desktop-Windows-X64": ["msi/Octo-1.0.0.msi", "zip/Octo-1.0.0-win32-x86-64.zip"],
-            "octo-desktop-macOS-ARM64": ["dmg/Octo-1.0.0.dmg"],
-            "octo-desktop-macOS-X64": ["dmg/Octo-1.0.0.dmg"],
-            "octo-desktop-Linux-X64": ["deb/octo_1.0.0-1_amd64.deb", "rpm/octo-1.0.0-1.x86_64.rpm", "flatpak/Octo-1.0.0-linux-x64.flatpak",
-                                       "appimage/Octo-1.0.0-linux-x64.AppImage", "pacman/Octo-1.0.0-linux-x64.pkg.tar.zst",
-                                       "zip/Octo-1.0.0-linux-x86-64.zip"],
+            "soulcold-desktop-Windows-X64": ["msi/SoulCold-1.0.0.msi", "zip/SoulCold-1.0.0-win32-x86-64.zip"],
+            "soulcold-desktop-macOS-ARM64": ["dmg/SoulCold-1.0.0.dmg"],
+            "soulcold-desktop-macOS-X64": ["dmg/SoulCold-1.0.0.dmg"],
+            "soulcold-desktop-Linux-X64": ["deb/soulcold_1.0.0-1_amd64.deb", "rpm/soulcold-1.0.0-1.x86_64.rpm", "flatpak/SoulCold-1.0.0-linux-x64.flatpak",
+                                       "appimage/SoulCold-1.0.0-linux-x64.AppImage", "pacman/SoulCold-1.0.0-linux-x64.pkg.tar.zst",
+                                       "zip/SoulCold-1.0.0-linux-x86-64.zip"],
         }.items():
             for name in names:
                 path = artifacts / folder / name
@@ -960,53 +960,53 @@ def self_test() -> None:
         every = ["windows-x64", "macos-arm64", "macos-x64", "linux-x64"]
         staged = stage_desktop("1.2.0", artifacts, out, every)
         assert sorted(p.name for p in staged) == sorted([
-            "Octo-1.2.0-windows-x64.msi", "Octo-1.2.0-windows-x64-portable.zip", "Octo-1.2.0-macos-arm64.dmg", "Octo-1.2.0-macos-x64.dmg",
-            "Octo-1.2.0-linux-x64.deb", "Octo-1.2.0-linux-x64.rpm", "Octo-1.2.0-linux-x64.flatpak",
-            "Octo-1.2.0-linux-x64.AppImage", "Octo-1.2.0-linux-x64.pkg.tar.zst", "Octo-1.2.0-linux-x64-portable.zip",
+            "SoulCold-1.2.0-windows-x64.msi", "SoulCold-1.2.0-windows-x64-portable.zip", "SoulCold-1.2.0-macos-arm64.dmg", "SoulCold-1.2.0-macos-x64.dmg",
+            "SoulCold-1.2.0-linux-x64.deb", "SoulCold-1.2.0-linux-x64.rpm", "SoulCold-1.2.0-linux-x64.flatpak",
+            "SoulCold-1.2.0-linux-x64.AppImage", "SoulCold-1.2.0-linux-x64.pkg.tar.zst", "SoulCold-1.2.0-linux-x64-portable.zip",
         ]), staged
         manifest = json.loads(write_manifest("desktop", "desktop-v1.2.0", "- Hello.", out).read_bytes())
         assert manifest["version"] == "1.2.0" and manifest["product"] == "desktop" and len(manifest["assets"]) == 10
         flatpak = next(a for a in manifest["assets"] if a["kind"] == "flatpak")
-        assert (flatpak["os"], flatpak["arch"], flatpak["name"]) == ("linux", "x64", "Octo-1.2.0-linux-x64.flatpak")
+        assert (flatpak["os"], flatpak["arch"], flatpak["name"]) == ("linux", "x64", "SoulCold-1.2.0-linux-x64.flatpak")
         appimage = next(a for a in manifest["assets"] if a["kind"] == "appimage")
-        assert (appimage["os"], appimage["arch"], appimage["name"]) == ("linux", "x64", "Octo-1.2.0-linux-x64.AppImage")
+        assert (appimage["os"], appimage["arch"], appimage["name"]) == ("linux", "x64", "SoulCold-1.2.0-linux-x64.AppImage")
         pacman = next(a for a in manifest["assets"] if a["kind"] == "pkg.tar.zst")
-        assert (pacman["os"], pacman["arch"], pacman["name"]) == ("linux", "x64", "Octo-1.2.0-linux-x64.pkg.tar.zst")
+        assert (pacman["os"], pacman["arch"], pacman["name"]) == ("linux", "x64", "SoulCold-1.2.0-linux-x64.pkg.tar.zst")
         dmgs = sorted((a["os"], a["arch"], a["name"]) for a in manifest["assets"] if a["kind"] == "dmg")
-        assert dmgs == [("macos", "arm64", "Octo-1.2.0-macos-arm64.dmg"), ("macos", "x64", "Octo-1.2.0-macos-x64.dmg")], dmgs
+        assert dmgs == [("macos", "arm64", "SoulCold-1.2.0-macos-arm64.dmg"), ("macos", "x64", "SoulCold-1.2.0-macos-x64.dmg")], dmgs
         msi = next(a for a in manifest["assets"] if a["kind"] == "msi")
-        assert msi == {"name": "Octo-1.2.0-windows-x64.msi", "sha256": hashlib.sha256(b"msi/Octo-1.0.0.msi").hexdigest(), "size": 18, "os": "windows", "arch": "x64", "kind": "msi"}
+        assert msi == {"name": "SoulCold-1.2.0-windows-x64.msi", "sha256": hashlib.sha256(b"msi/SoulCold-1.0.0.msi").hexdigest(), "size": 18, "os": "windows", "arch": "x64", "kind": "msi"}
         sums = (out / SUMS).read_text()
-        assert sums.count("\n") == 10 and "Octo-1.2.0-macos-x64.dmg" in sums and "Octo-1.2.0-linux-x64.AppImage" in sums
+        assert sums.count("\n") == 10 and "SoulCold-1.2.0-macos-x64.dmg" in sums and "SoulCold-1.2.0-linux-x64.AppImage" in sums
         # A file of the wrong system, or a portable one that isn't the zip, is never described.
-        assert refuses(lambda: describe("Octo-1.2.0-windows-x64.AppImage", "desktop", "1.2.0"))
-        assert refuses(lambda: describe("Octo-1.2.0-macos-arm64.msi", "desktop", "1.2.0"))
-        assert refuses(lambda: describe("Octo-1.2.0-linux-x64-portable.AppImage", "desktop", "1.2.0"))
-        assert refuses(lambda: describe("Octo-1.2.0-linux-x64.appimage", "desktop", "1.2.0"))
+        assert refuses(lambda: describe("SoulCold-1.2.0-windows-x64.AppImage", "desktop", "1.2.0"))
+        assert refuses(lambda: describe("SoulCold-1.2.0-macos-arm64.msi", "desktop", "1.2.0"))
+        assert refuses(lambda: describe("SoulCold-1.2.0-linux-x64-portable.AppImage", "desktop", "1.2.0"))
+        assert refuses(lambda: describe("SoulCold-1.2.0-linux-x64.appimage", "desktop", "1.2.0"))
         # A release missing a system's build, or a Linux build missing one
         # of its files or holding two, stops before anything is named.
         for chip in ["ARM64", "X64"]:
-            mac = artifacts / f"octo-desktop-macOS-{chip}"
+            mac = artifacts / f"soulcold-desktop-macOS-{chip}"
             shutil.move(mac, root / "mac-aside")
             assert refuses(lambda: stage_desktop("1.2.0", artifacts, root / f"no-mac-{chip}", every)), chip
             assert len(stage_desktop("1.2.0", artifacts, root / f"by-hand-{chip}")) == 9, "a build by hand needs no system"
             shutil.move(root / "mac-aside", mac)
         # The Apple silicon DMG alone is the whole Mac release when only it is required.
-        intel = artifacts / "octo-desktop-macOS-X64"
+        intel = artifacts / "soulcold-desktop-macOS-X64"
         shutil.move(intel, root / "intel-aside")
         arm_only = stage_desktop("1.2.0", artifacts, root / "arm-only", ["windows-x64", "macos-arm64", "linux-x64"])
-        assert sorted(p.name for p in arm_only if p.name.endswith(".dmg")) == ["Octo-1.2.0-macos-arm64.dmg"], arm_only
+        assert sorted(p.name for p in arm_only if p.name.endswith(".dmg")) == ["SoulCold-1.2.0-macos-arm64.dmg"], arm_only
         assert len(arm_only) == 9, arm_only
         shutil.move(root / "intel-aside", intel)
-        linux = artifacts / "octo-desktop-Linux-X64"
-        image = linux / "appimage/Octo-1.0.0-linux-x64.AppImage"
+        linux = artifacts / "soulcold-desktop-Linux-X64"
+        image = linux / "appimage/SoulCold-1.0.0-linux-x64.AppImage"
         image.rename(root / "aside.AppImage")
         assert refuses(lambda: stage_desktop("1.2.0", artifacts, root / "no-appimage"))
         (root / "aside.AppImage").rename(image)
         (linux / "pacman/second.pkg.tar.zst").write_bytes(b"again")
         assert refuses(lambda: stage_desktop("1.2.0", artifacts, root / "two-packages"))
         (linux / "pacman/second.pkg.tar.zst").unlink()
-        twice = artifacts / "octo-desktop-linux-x64"
+        twice = artifacts / "soulcold-desktop-linux-x64"
         # Only where names differ by case alone (Linux): Windows sees one folder.
         if not twice.exists():
             twice.mkdir()
@@ -1035,7 +1035,7 @@ def self_test() -> None:
 def mirror_notes_self_test(root: Path) -> None:
     # Tier 1: annotated v<version> tag message wins verbatim, with GPG signature and tag lines stripped.
     signed_tag = (
-        "<!-->\n\n![Octo](https://example.com/banner.webp)\n\n<!-- -->\n\n"
+        "<!-->\n\n![SoulCold](https://example.com/banner.webp)\n\n<!-- -->\n\n"
         "Custom hand-written release notes for 1.17.0.\r\n\r\n"
         "ipa-sha256: deadbeef\r\n"
         "ipa-commit: 01234567\r\n"
@@ -1052,51 +1052,51 @@ def mirror_notes_self_test(root: Path) -> None:
     assert "Ignored." not in tier1
 
     # Lightweight / bare tag message equal to v<version> falls through to Tier 2.
-    banner = "<!-->\n\n![Octo](https://raw.githubusercontent.com/winters27/octo/2026.12.14/docs/images/octo-banner.webp)\n\n<!-- -->"
+    banner = "<!-->\n\n![SoulCold](https://raw.githubusercontent.com/yangxiaobai118/soulcold/2026.12.14/docs/images/soulcold-banner.webp)\n\n<!-- -->"
     android_body = (
-        f"Octo for Android 1.17.0\n\n{banner}\n\n"
+        f"SoulCold for Android 1.17.0\n\n{banner}\n\n"
         "## New on Android\n\n"
-        "- **Android Auto album art fixed.** Recover artwork across drops (winters27/octo-player#43).\n"
-        "- **Open albums and artists from online tracks** (winters27/octo-player#41).\n\n"
+        "- **Android Auto album art fixed.** Recover artwork across drops (yangxiaobai118/soulcold-player#43).\n"
+        "- **Open albums and artists from online tracks** (yangxiaobai118/soulcold-player#41).\n\n"
         "## Every device\n\n"
-        "- **Streaming format chooser.** Pick Opus, AAC, or MP3 for smaller streams on mobile data or slower connections, and seek cleanly anywhere in the track (winters27/octo-player#26).\n"
-        "- **Smarter sign-in for HTTPS and HTTP.** Automatic probe (winters27/octo-player#44).\n"
+        "- **Streaming format chooser.** Pick Opus, AAC, or MP3 for smaller streams on mobile data or slower connections, and seek cleanly anywhere in the track (yangxiaobai118/soulcold-player#26).\n"
+        "- **Smarter sign-in for HTTPS and HTTP.** Automatic probe (yangxiaobai118/soulcold-player#44).\n"
         "- **Resting player backgrounds.** Pause animation when paused.\n\n"
         "## Issues fixed\n\n"
-        "- Shared queue fix (winters27/octo#163).\n\n"
+        "- Shared queue fix (yangxiaobai118/soulcold#163).\n\n"
         "## License change\n\n"
-        "Starting with **Octo Player 1.17.0**, the Octo apps are licensed under **PolyForm Noncommercial 1.0.0**. Version **1.16.0 and earlier** remain under **GPL-3.0**. Octo Server remains **GPL-3.0**.\n\n"
+        "Starting with **SoulCold Player 1.17.0**, the SoulCold apps are licensed under **PolyForm Noncommercial 1.0.0**. Version **1.16.0 and earlier** remain under **GPL-3.0**. SoulCold Server remains **GPL-3.0**.\n\n"
         "## Thank you\n\n"
-        "**Contributors:** @v4d1s (winters27/octo-player#41).\n\n"
+        "**Contributors:** @v4d1s (yangxiaobai118/soulcold-player#41).\n\n"
         "**Reported the bugs and asked for the features above:** @Doomoocloo, @Jean-PierreJ, and @thonysama.\n"
     )
     desktop_body = (
         f"{banner}\n\n"
         "## New on Windows, macOS and Linux\n\n"
-        "- **Maximized Windows fix.** No accidental edge resize (winters27/octo-player#40).\n"
-        "- **Open albums and artists from online tracks** (winters27/octo-player#42).\n\n"
+        "- **Maximized Windows fix.** No accidental edge resize (yangxiaobai118/soulcold-player#40).\n"
+        "- **Open albums and artists from online tracks** (yangxiaobai118/soulcold-player#42).\n\n"
         "## New on every device\n\n"
-        "- **Streaming format chooser.** Pick Opus, AAC, or MP3 for smaller streams on slower connections (winters27/octo-player#26).\n"
-        "- **Smarter sign-in for HTTPS and HTTP.** Type your server address and Octo probes HTTPS or HTTP automatically (winters27/octo-player#44).\n"
+        "- **Streaming format chooser.** Pick Opus, AAC, or MP3 for smaller streams on slower connections (yangxiaobai118/soulcold-player#26).\n"
+        "- **Smarter sign-in for HTTPS and HTTP.** Type your server address and SoulCold probes HTTPS or HTTP automatically (yangxiaobai118/soulcold-player#44).\n"
         "- **Resting player backgrounds.** Pause animation when paused.\n\n"
         "## Issues fixed\n\n"
-        "- Shared queue fix across platforms (winters27/octo#163).\n\n"
+        "- Shared queue fix across platforms (yangxiaobai118/soulcold#163).\n\n"
         "## License\n\n"
         "Licensed under PolyForm Noncommercial 1.0.0.\n\n"
         "## Thank you\n\n"
-        "**Contributors:** @v4d1s (winters27/octo-player#40, winters27/octo-player#42, winters27/octo-player#41).\n\n"
+        "**Contributors:** @v4d1s (yangxiaobai118/soulcold-player#40, yangxiaobai118/soulcold-player#42, yangxiaobai118/soulcold-player#41).\n\n"
         "**Reported the bugs and asked for the features above:** @Doomoocloo and @makimakiyo.\n\n"
         "Thanks to everyone testing betas.\n"
     )
     ios_body = (
-        f"Octo for iPhone 1.17.0\n\n{banner}\n\n"
+        f"SoulCold for iPhone 1.17.0\n\n{banner}\n\n"
         "## New on iPhone\n\n"
-        "- **Tailscale on cellular works reliably.** Smooth VPN handoff (winters27/octo#215).\n\n"
+        "- **Tailscale on cellular works reliably.** Smooth VPN handoff (yangxiaobai118/soulcold#215).\n\n"
         "## New on every device\n\n"
-        "- **Streaming format chooser.** Short variant (winters27/octo-player#26).\n"
-        "- **Smarter sign-in for HTTPS and HTTP.** Automatic probe (winters27/octo-player#44).\n\n"
+        "- **Streaming format chooser.** Short variant (yangxiaobai118/soulcold-player#26).\n"
+        "- **Smarter sign-in for HTTPS and HTTP.** Automatic probe (yangxiaobai118/soulcold-player#44).\n\n"
         "## License change\n\n"
-        "Starting with **Octo Player 1.17.0**, the Octo apps are licensed under **PolyForm Noncommercial 1.0.0**.\n\n"
+        "Starting with **SoulCold Player 1.17.0**, the SoulCold apps are licensed under **PolyForm Noncommercial 1.0.0**.\n\n"
         "## Thank you\n\n"
         "**Reported the bugs and asked for the features above:** @hys17, @jean-pierrej, and @SanketBaraiya.\n\n"
         "Thanks to everyone testing betas.\n"
@@ -1106,25 +1106,25 @@ def mirror_notes_self_test(root: Path) -> None:
         {"android": android_body, "desktop": desktop_body, "ios": ios_body},
         tag_message="v1.17.0",
     )
-    assert merged.startswith(banner + "\n\nThe Octo apps for your Octo server, version 1.17.0. Pick your device's file below; installed apps update themselves.\n\n")
-    assert merged.count("octo-banner.webp") == 1, merged
-    assert "Octo for Android 1.17.0" not in merged
-    assert "Octo for iPhone 1.17.0" not in merged
+    assert merged.startswith(banner + "\n\nThe SoulCold apps for your SoulCold server, version 1.17.0. Pick your device's file below; installed apps update themselves.\n\n")
+    assert merged.count("soulcold-banner.webp") == 1, merged
+    assert "SoulCold for Android 1.17.0" not in merged
+    assert "SoulCold for iPhone 1.17.0" not in merged
     assert merged.count("## New on every device") == 1
     assert merged.count("Streaming format chooser") == 1
     assert "mobile data or slower connections" in merged, "keeps longest variant for #26"
-    assert "Type your server address and Octo probes HTTPS or HTTP automatically" in merged, "keeps longest variant for #44"
+    assert "Type your server address and SoulCold probes HTTPS or HTTP automatically" in merged, "keeps longest variant for #44"
     assert merged.count("Resting player backgrounds") == 1
     assert merged.count("## New on Android") == 1
     assert merged.count("## New on Windows, macOS, and Linux") == 1
     assert merged.count("## New on iPhone") == 1
     assert merged.count("## Issues fixed") == 1
-    assert "Shared queue fix across platforms (winters27/octo#163)." in merged
+    assert "Shared queue fix across platforms (yangxiaobai118/soulcold#163)." in merged
     assert merged.count("## License change") == 1
     assert "## License\n" not in merged
-    assert "Octo Server remains **GPL-3.0**." in merged
+    assert "SoulCold Server remains **GPL-3.0**." in merged
     assert merged.count("## Thank you") == 1
-    assert "**Contributors:** @v4d1s (winters27/octo-player#40, winters27/octo-player#41, winters27/octo-player#42)." in merged, merged
+    assert "**Contributors:** @v4d1s (yangxiaobai118/soulcold-player#40, yangxiaobai118/soulcold-player#41, yangxiaobai118/soulcold-player#42)." in merged, merged
     assert "**Reported the bugs and asked for the features above:** @Doomoocloo, @hys17, @Jean-PierreJ, @makimakiyo, @SanketBaraiya, and @thonysama." in merged, merged
     assert merged.count("Thanks to everyone testing betas.") == 1
     # Section ordering: every < android < desktop < ios < other < license < thanks
@@ -1142,20 +1142,20 @@ def mirror_notes_self_test(root: Path) -> None:
     # Single-app partial run + commit-log fallback (no H2 headings).
     partial = mirror_notes("1.18.0", {"android": "- Fixed offline download queue.\n- Added sleep timer."})
     assert partial == (
-        "The Octo apps for your Octo server, version 1.18.0. Pick your device's file below; installed apps update themselves.\n\n"
+        "The SoulCold apps for your SoulCold server, version 1.18.0. Pick your device's file below; installed apps update themselves.\n\n"
         "## New on Android\n\n"
         "- Fixed offline download queue.\n"
         "- Added sleep timer.\n"
     ), partial
 
     # Section-embedded HTML comment badge stays intact (not stripped or reordered).
-    badge_block = "<!-->\n\n<a href=\"https://octoplayer.app/testflight/\"><img src=\"https://example.com/tf.png\"></a>\n\n<!-- -->"
+    badge_block = "<!-->\n\n<a href=\"https://soulcold.app/testflight/\"><img src=\"https://example.com/tf.png\"></a>\n\n<!-- -->"
     with_badge = mirror_notes("1.16.0", {"ios": f"{banner}\n\n## TestFlight\n\nJoin now.\n\n{badge_block}\n"})
-    assert with_badge.count("octo-banner.webp") == 1
+    assert with_badge.count("soulcold-banner.webp") == 1
     assert f"## TestFlight\n\nJoin now.\n\n{badge_block}\n" in with_badge, with_badge
 
     # Bare title/version-only annotated tags fall through to Tier 2 instead of wiping per-app notes.
-    for bare in ("Octo Player 1.17.0\n\n", "Release 1.17.0", "Octo 1.17.0", "# Octo Player 1.17.0", "1.17.0"):
+    for bare in ("SoulCold Player 1.17.0\n\n", "Release 1.17.0", "SoulCold 1.17.0", "# SoulCold Player 1.17.0", "1.17.0"):
         fell_through = mirror_notes("1.17.0", {"android": "## New on Android\n\n- Real changelog item."}, tag_message=bare)
         assert "## New on Android\n\n- Real changelog item.\n" in fell_through, (bare, fell_through)
 
@@ -1170,7 +1170,7 @@ def mirror_notes_self_test(root: Path) -> None:
                 "## New on every device\n\n"
                 "- **Search:** Faster album filtering.\n"
                 "- Use `#121214` for dark surface.\n"
-                "- **Streaming format chooser.** Pick Opus or AAC (winters27/octo-player#26).\n"
+                "- **Streaming format chooser.** Pick Opus or AAC (yangxiaobai118/soulcold-player#26).\n"
             ),
             "android": (
                 "## New on every device\n\n"
@@ -1183,33 +1183,33 @@ def mirror_notes_self_test(root: Path) -> None:
     assert "- **CarPlay:** Fixed queue order." in edge_merged and "- **CarPlay:** Added album artwork caching." in edge_merged, edge_merged
     assert "- **Search:** Faster album filtering." in edge_merged and "- **Search:** Fixed empty query crash." in edge_merged, edge_merged
     assert "- Use `#121214` for dark surface." in edge_merged and "- Match `#121214` on splash screen." in edge_merged, edge_merged
-    assert edge_merged.count("Streaming format chooser") == 1 and "winters27/octo-player#26" in edge_merged, edge_merged
+    assert edge_merged.count("Streaming format chooser") == 1 and "yangxiaobai118/soulcold-player#26" in edge_merged, edge_merged
 
     # Hard-wrapped Thank you lines, non-@handle credits, emails, markdown-linked refs, and shared preambles.
     thanks_and_preamble = mirror_notes(
         "1.20.0",
         {
             "android": (
-                "Works best with Octo server 2026.12.14 or newer.\n\n"
+                "Works best with SoulCold server 2026.12.14 or newer.\n\n"
                 "## New on Android\n\n- Fix A.\n\n"
                 "## Thank you\n\n"
                 "**Contributors:** Alice and Bob.\n\n"
-                "**Contributors:** @v4d1s ([winters27/octo-player#41](https://github.com/winters27/octo-player/issues/41)).\n\n"
+                "**Contributors:** @v4d1s ([yangxiaobai118/soulcold-player#41](https://github.com/yangxiaobai118/soulcold-player/issues/41)).\n\n"
                 "**Reported the bugs and asked for the features above:** @Alice,\n@Bob, and foo@bar.com.\n"
             ),
             "desktop": (
-                "Works best with Octo server 2026.12.14 or newer.\n\n"
+                "Works best with SoulCold server 2026.12.14 or newer.\n\n"
                 "## New on Windows, macOS, and Linux\n\n- Fix B.\n\n"
                 "## Thank you\n\n"
-                "**Contributors:** @v4d1s ([winters27/octo-player#42](https://github.com/winters27/octo-player/issues/42)).\n\n"
+                "**Contributors:** @v4d1s ([yangxiaobai118/soulcold-player#42](https://github.com/yangxiaobai118/soulcold-player/issues/42)).\n\n"
                 "**Reported the bugs and asked for the features above:** @Bob,\n@Charlie.\n"
             ),
         },
     )
-    assert thanks_and_preamble.count("Works best with Octo server 2026.12.14 or newer.") == 1, thanks_and_preamble
-    assert thanks_and_preamble.index("Works best with Octo server") < thanks_and_preamble.index("## New on Android")
+    assert thanks_and_preamble.count("Works best with SoulCold server 2026.12.14 or newer.") == 1, thanks_and_preamble
+    assert thanks_and_preamble.index("Works best with SoulCold server") < thanks_and_preamble.index("## New on Android")
     assert "**Contributors:** Alice and Bob." in thanks_and_preamble, thanks_and_preamble
-    assert "([winters27/octo-player#41](https://github.com/winters27/octo-player/issues/41), [winters27/octo-player#42](https://github.com/winters27/octo-player/issues/42))" in thanks_and_preamble, thanks_and_preamble
+    assert "([yangxiaobai118/soulcold-player#41](https://github.com/yangxiaobai118/soulcold-player/issues/41), [yangxiaobai118/soulcold-player#42](https://github.com/yangxiaobai118/soulcold-player/issues/42))" in thanks_and_preamble, thanks_and_preamble
     assert "**Reported the bugs and asked for the features above:** @Alice, @Bob, and @Charlie." in thanks_and_preamble, thanks_and_preamble
     assert "@bar" not in thanks_and_preamble, thanks_and_preamble
 

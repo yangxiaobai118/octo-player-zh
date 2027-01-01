@@ -4,7 +4,7 @@
  "budgets": {"head": 2000, "crash": 30000, "history": 6000},
  "cut": {"rest": "(cut, the .txt file has the rest)", "older": "(older lines cut, the .txt file has them)"},
  "headings": {
-  "Octo desktop:": "head",
+  "SoulCold desktop:": "head",
   "Server:": "head",
   "Last crash (raw):": "crash",
   "Crash:": "crash",

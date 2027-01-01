@@ -1,17 +1,17 @@
 # Parity contract: sound
 
-Read from octo-player `origin/main` 0f11df0f (git ref only, not the working tree).
+Read from soulcold-player `origin/main` 0f11df0f (git ref only, not the working tree).
 
 Path roots used in the references below:
 
-- `ui/sound/` = `app/src/main/java/app/winters/octo/ui/sound/`
-- `sound/` = `app/src/main/java/app/winters/octo/sound/`
-- `shared/sound/` = `shared/core/src/commonMain/kotlin/app/winters/octo/sound/`
-- `shared/ui/sound/` = `shared/core/src/commonMain/kotlin/app/winters/octo/ui/sound/`
-- `design/` = `design/src/main/java/app/winters/octo/design/`
-- `ui/common/`, `ui/settings/`, `playback/`, `player/`, `backup/` = the same folders under `app/src/main/java/app/winters/octo/`
+- `ui/sound/` = `app/src/main/java/app/soulcold/ui/sound/`
+- `sound/` = `app/src/main/java/app/soulcold/sound/`
+- `shared/sound/` = `shared/core/src/commonMain/kotlin/app/soulcold/sound/`
+- `shared/ui/sound/` = `shared/core/src/commonMain/kotlin/app/soulcold/ui/sound/`
+- `design/` = `design/src/main/java/app/soulcold/design/`
+- `ui/common/`, `ui/settings/`, `playback/`, `player/`, `backup/` = the same folders under `app/src/main/java/app/soulcold/`
 
-Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary = Accent; TextMuted = Accent at alpha 0.8; Error = #EF4444; type `display` 32sp Black (-0.5sp tracking), `section` 18sp Bold, `body` 16sp Medium, `bodySmall` 14sp Normal, `caption` 12sp Normal, `label` 13.5sp SemiBold (design/OctoColors.kt:19-30, design/OctoType.kt:9-16). Glass surfaces are native Liquid Glass on iPhone (owner rule), so the Android Glaze numbers are recorded only where they decide a state.
+Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary = Accent; TextMuted = Accent at alpha 0.8; Error = #EF4444; type `display` 32sp Black (-0.5sp tracking), `section` 18sp Bold, `body` 16sp Medium, `bodySmall` 14sp Normal, `caption` 12sp Normal, `label` 13.5sp SemiBold (design/SoulColdColors.kt:19-30, design/SoulColdType.kt:9-16). Glass surfaces are native Liquid Glass on iPhone (owner rule), so the Android Glaze numbers are recorded only where they decide a state.
 
 ## Ways in to the Sound page
 
@@ -82,7 +82,7 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 - [x] Defaults: equalizer off, mode Graphic, ten gains of 0, no filters, preset "Flat", preamp 0 dB, automatic preamp on, no correction, ReplayGain Off, ReplayGain preamp 0 dB, fallback 0 dB, prevent clipping on, limiter on, balance 0, mono off (shared/sound/SoundModel.kt:51-73)
 - [x] Because defaults are not written, a stored set with no "preset" key means "Flat", while a stored `"preset": null` means a hand-made curve (shared/sound/SoundModel.kt:58, sound/SoundEngine.kt:86)
 - [x] JSON field names: eqEnabled, mode (Graphic/Parametric), graphicGains, filters [type (Peak/LowShelf/HighShelf), frequency, gainDb, q (default 1.41), enabled (default true)], preset, preampDb, autoPreamp, correction {name, source, preampDb, filters}, replayGain (Off/Track/Album/Smart), replayGainPreampDb, replayGainFallbackDb, preventClipping, limiter, balance, mono (shared/sound/SoundModel.kt:13-73)
-- [x] The audio path reads the current settings on every change (sound/SoundEngine.kt:79-81, playback/OctoPlaybackService.kt:169)
+- [x] The audio path reads the current settings on every change (sound/SoundEngine.kt:79-81, playback/SoulColdPlaybackService.kt:169)
 
 ## Equalizer card
 
@@ -222,7 +222,7 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 - [x] With automatic preamp off, a "Preamp" slider -12..+6 dB, step 0.5, reading readDb(preampDb), changes as previews (ui/sound/SoundScreen.kt:69-70, ui/sound/SoundScreen.kt:317-325)
 - [x] A "Level now" row, 4dp above: "Level now" in `bodySmall` TextSecondary on the left, readDb(effective preamp) in `bodySmall` tabular TextPrimary on the right (ui/sound/SoundScreen.kt:326-329)
 - [x] Effective preamp: 0 dB while the equalizer is off; automatic = minus the highest boost of the active curve (never positive), measured on a 512-point curve; manual = the correction's own preamp + the manual preamp (so "Level now" can differ from the slider reading when a correction is loaded) (shared/sound/SoundModel.kt:88-95, shared/sound/SoundModel.kt:171-172)
-- [x] "Level now" on the page is worked out at 48 kHz; the audio path uses the real sample rate (ui/sound/SoundScreen.kt:309, sound/OctoDspProcessor.kt:93)
+- [x] "Level now" on the page is worked out at 48 kHz; the audio path uses the real sample rate (ui/sound/SoundScreen.kt:309, sound/SoulColdDspProcessor.kt:93)
 
 ## Hold to hear it flat
 
@@ -278,10 +278,10 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 - [x] Import reads at most 256 KiB as UTF-8 off the main thread; the correction is named from the file's display name (falling back to the last path segment) (sound/SoundFiles.kt:18-33, sound/SoundFiles.kt:59-75)
 - [x] Correction name: file name without the extension, trimmed, with a trailing "ParametricEQ" removed, then trailing "-" and "_" removed and trimmed; if that is empty, the bare name; if that is empty, "Correction" (shared/sound/ParametricEqFile.kt:48-54)
 - [x] An imported correction has source "Imported", the file's preamp, and its filters (shared/sound/ParametricEqFile.kt:40-46, shared/sound/ParametricEqFile.kt:69-70)
-- [x] A file that cannot be read or has no usable filters shows "That file has no filters Octo can read." and changes nothing (ui/sound/SoundViewModel.kt:143-148)
+- [x] A file that cannot be read or has no usable filters shows "That file has no filters SoulCold can read." and changes nothing (ui/sound/SoundViewModel.kt:143-148)
 - [x] A good file clears the message, stores the correction, and turns the equalizer on (a correction plays only through it), saved at once (ui/sound/SoundViewModel.kt:149-151)
 - [x] The correction's filters run before the own curve and are not draggable nodes; they shape the drawn curve the nodes sit on (shared/sound/SoundModel.kt:74-83, ui/sound/ResponseGraph.kt:160-165)
-- [x] "Export my curve…" with value "Saves it as a ParametricEQ.txt file" opens the system create-document picker for text/plain with the suggested name "Octo ParametricEQ.txt" (ui/sound/SoundScreen.kt:398-400, ui/sound/SoundScreen.kt:424)
+- [x] "Export my curve…" with value "Saves it as a ParametricEQ.txt file" opens the system create-document picker for text/plain with the suggested name "SoulCold ParametricEQ.txt" (ui/sound/SoundScreen.kt:398-400, ui/sound/SoundScreen.kt:424)
 - [x] Export writes everything the equalizer would apply as if it were on: the effective preamp (automatic, or correction preamp + manual) and the active filters (correction first, then own, leaving out 0 dB and disabled ones) (ui/sound/SoundViewModel.kt:157-165)
 - [x] Export writes UTF-8 replacing the file's contents; on failure it shows "The file could not be saved.", on success it clears the message (ui/sound/SoundViewModel.kt:162-164, sound/SoundFiles.kt:35-40)
 - [x] Export file format (see ParametricEqFile below): first line "Preamp: {x.x} dB", then one line per filter "Filter {n}: ON {PK|LSC|HSC} Fc {hz} Hz Gain {x.x} dB Q {x.xx}" (shared/sound/ParametricEqFile.kt:56-67)
@@ -290,10 +290,10 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 
 - [~] "Open system equalizer" with value "The phone's own sound effects" is shown only when some app on the phone answers the "display audio effect control panel" request (checked once when the card appears) (ui/sound/SoundScreen.kt:402, ui/sound/SoundScreen.kt:425-430, sound/SoundFiles.kt:42-57) (not on iPhone: iOS has no system equalizer panel for apps to open)
 - [~] Tapping it builds the request again (so it carries the session in use now) and opens that app's panel; a failure to open is swallowed (ui/sound/SoundScreen.kt:427-428) (not on iPhone: iOS has no audio effect control panel request)
-- [~] The request carries Octo's audio session id, Octo's package name, and content type music (sound/SoundFiles.kt:45-48) (not on iPhone: iOS has no audio session ids or effect panels for other apps)
-- [~] Both decks play in one audio session made once for the app (0 when the phone would not make one), so an outside equalizer keeps working through crossfades (sound/AudioSession.kt:14-21, playback/OctoPlaybackService.kt:169-171) (not on iPhone: no other app can process Octo's sound on iOS, so there is no shared session for one)
-- [~] Octo announces "session opened" to outside equalizer apps when music starts playing on the phone (not when casting), once until it is closed (sound/AudioSession.kt:25-30, playback/OctoPlaybackService.kt:528-531) (not on iPhone: iOS has no audio effect session announcements)
-- [~] Octo announces "session closed" when playback goes idle or ends, when it plays on another device, and when the service is destroyed; a pause does not close it (sound/AudioSession.kt:32-37, playback/OctoPlaybackService.kt:287, playback/OctoPlaybackService.kt:501-502) (not on iPhone: iOS has no audio effect session announcements)
+- [~] The request carries SoulCold's audio session id, SoulCold's package name, and content type music (sound/SoundFiles.kt:45-48) (not on iPhone: iOS has no audio session ids or effect panels for other apps)
+- [~] Both decks play in one audio session made once for the app (0 when the phone would not make one), so an outside equalizer keeps working through crossfades (sound/AudioSession.kt:14-21, playback/SoulColdPlaybackService.kt:169-171) (not on iPhone: no other app can process SoulCold's sound on iOS, so there is no shared session for one)
+- [~] SoulCold announces "session opened" to outside equalizer apps when music starts playing on the phone (not when casting), once until it is closed (sound/AudioSession.kt:25-30, playback/SoulColdPlaybackService.kt:528-531) (not on iPhone: iOS has no audio effect session announcements)
+- [~] SoulCold announces "session closed" when playback goes idle or ends, when it plays on another device, and when the service is destroyed; a pause does not close it (sound/AudioSession.kt:32-37, playback/SoulColdPlaybackService.kt:287, playback/SoulColdPlaybackService.kt:501-502) (not on iPhone: iOS has no audio effect session announcements)
 
 ## Draft, previews, and save pacing
 
@@ -329,48 +329,48 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 
 ## Audio path order
 
-- [x] Every deck builds its own audio output with its own Octo shaping step, all reading the same current settings (sound/OctoRenderersFactory.kt:9-39, playback/OctoPlaybackService.kt:168-173)
-- [x] The output is asked for 16-bit sound (float output off), because the player only runs these steps on 16-bit sound; the shaping step itself turns it into floats (sound/OctoRenderersFactory.kt:11-13, sound/OctoRenderersFactory.kt:33-37) (iPhone: decks hand the shaping 32-bit float at 48 kHz, which it takes as it is)
-- [x] Step order: skip silence, then speed and pitch (Sonic), then Octo's shaping last (sound/OctoProcessorChain.kt:10-18) (iPhone: skip silence works on the decoded sound, then Octo's shaping, then AVAudioUnitTimePitch for speed and pitch)
-- [x] Speed changes go to Sonic (speed and pitch) and also to the shaping step, which uses speed to keep song time (sound/OctoProcessorChain.kt:22-27) (iPhone: the shaping runs on the song's own frames before the speed stage, so song time needs no speed)
-- [x] Media duration accounts for speed only while Sonic is active; skipped frames come from the silence step (sound/OctoProcessorChain.kt:34-37) (iPhone: song time comes from the ring's song frames, moved on past skipped silence; the speed stage comes after)
-- [x] Inside the shaping step, in order: level (ReplayGain factor x equalizer preamp), equalizer filters, mono then balance, limiter, then the crossfade transition (sound/OctoDspProcessor.kt:53-56, sound/OctoDspProcessor.kt:112-117, sound/OctoDspProcessor.kt:312-314)
-- [x] The live tap for crossfade planning is fed the step's input, before any shaping, and only while crossfade keeps the step active (sound/OctoDspProcessor.kt:310-312)
-- [x] Input samples: 16-bit divided by 32768, or float passed in; samples are interleaved floats with full scale at 1, and boosts may exceed 1 until the limiter (sound/OctoDspProcessor.kt:193-196, sound/OctoDspProcessor.kt:302-308) (iPhone: planar floats, one buffer per channel)
+- [x] Every deck builds its own audio output with its own SoulCold shaping step, all reading the same current settings (sound/SoulColdRenderersFactory.kt:9-39, playback/SoulColdPlaybackService.kt:168-173)
+- [x] The output is asked for 16-bit sound (float output off), because the player only runs these steps on 16-bit sound; the shaping step itself turns it into floats (sound/SoulColdRenderersFactory.kt:11-13, sound/SoulColdRenderersFactory.kt:33-37) (iPhone: decks hand the shaping 32-bit float at 48 kHz, which it takes as it is)
+- [x] Step order: skip silence, then speed and pitch (Sonic), then SoulCold's shaping last (sound/SoulColdProcessorChain.kt:10-18) (iPhone: skip silence works on the decoded sound, then SoulCold's shaping, then AVAudioUnitTimePitch for speed and pitch)
+- [x] Speed changes go to Sonic (speed and pitch) and also to the shaping step, which uses speed to keep song time (sound/SoulColdProcessorChain.kt:22-27) (iPhone: the shaping runs on the song's own frames before the speed stage, so song time needs no speed)
+- [x] Media duration accounts for speed only while Sonic is active; skipped frames come from the silence step (sound/SoulColdProcessorChain.kt:34-37) (iPhone: song time comes from the ring's song frames, moved on past skipped silence; the speed stage comes after)
+- [x] Inside the shaping step, in order: level (ReplayGain factor x equalizer preamp), equalizer filters, mono then balance, limiter, then the crossfade transition (sound/SoulColdDspProcessor.kt:53-56, sound/SoulColdDspProcessor.kt:112-117, sound/SoulColdDspProcessor.kt:312-314)
+- [x] The live tap for crossfade planning is fed the step's input, before any shaping, and only while crossfade keeps the step active (sound/SoulColdDspProcessor.kt:310-312)
+- [x] Input samples: 16-bit divided by 32768, or float passed in; samples are interleaved floats with full scale at 1, and boosts may exceed 1 until the limiter (sound/SoulColdDspProcessor.kt:193-196, sound/SoulColdDspProcessor.kt:302-308) (iPhone: planar floats, one buffer per channel)
 
 ## When the shaping step runs
 
-- [x] The step accepts only 16-bit or float input; anything else bypasses it (sound/OctoDspProcessor.kt:254-256) (iPhone: the decks and the AVPlayer tap hand over 32-bit float only)
-- [x] It bypasses entirely (sound untouched, bit for bit) when the settings shape nothing and crossfade is off (sound/OctoDspProcessor.kt:257)
-- [x] Settings shape sound when any of: equalizer on, ReplayGain not Off, limiter on, balance not 0, mono on (sound/OctoDspProcessor.kt:17-21)
-- [x] With the default settings (limiter on) the step runs; while it runs, the output stays in one format from song to song, so songs join without a gap (sound/OctoDspProcessor.kt:17-21, shared/sound/SoundModel.kt:69) (iPhone: decks always hand over 48 kHz float stereo, so songs join without a gap either way)
-- [x] Whether it runs is decided when the output is set up for a stream, not on every settings change (sound/OctoDspProcessor.kt:254-259)
-- [x] With crossfade on, the step runs even with nothing to shape, passing sound through unchanged, so a blend can start at any moment (sound/OctoDspProcessor.kt:200-202, playback/OctoPlaybackService.kt:163-169)
-- [x] When active, output is float at the input's sample rate and channel count (sound/OctoDspProcessor.kt:258)
+- [x] The step accepts only 16-bit or float input; anything else bypasses it (sound/SoulColdDspProcessor.kt:254-256) (iPhone: the decks and the AVPlayer tap hand over 32-bit float only)
+- [x] It bypasses entirely (sound untouched, bit for bit) when the settings shape nothing and crossfade is off (sound/SoulColdDspProcessor.kt:257)
+- [x] Settings shape sound when any of: equalizer on, ReplayGain not Off, limiter on, balance not 0, mono on (sound/SoulColdDspProcessor.kt:17-21)
+- [x] With the default settings (limiter on) the step runs; while it runs, the output stays in one format from song to song, so songs join without a gap (sound/SoulColdDspProcessor.kt:17-21, shared/sound/SoundModel.kt:69) (iPhone: decks always hand over 48 kHz float stereo, so songs join without a gap either way)
+- [x] Whether it runs is decided when the output is set up for a stream, not on every settings change (sound/SoulColdDspProcessor.kt:254-259)
+- [x] With crossfade on, the step runs even with nothing to shape, passing sound through unchanged, so a blend can start at any moment (sound/SoulColdDspProcessor.kt:200-202, playback/SoulColdPlaybackService.kt:163-169)
+- [x] When active, output is float at the input's sample rate and channel count (sound/SoulColdDspProcessor.kt:258)
 
 ## Song hand-over and changes without clicks
 
-- [x] When a song is set up, its loudness is handed to the step as "next song" and taken up only at the flush that comes once the song before has played out, so the level changes exactly between the two songs (sound/OctoDspProcessor.kt:196-198, sound/OctoDspProcessor.kt:249-252, sound/OctoDspProcessor.kt:261-267)
-- [x] At a flush: the shaper is kept when sample rate and channels are unchanged, otherwise a new one is made; the limiter's held sound is cleared; settings are applied instantly when the shaper is new or a new song arrived, otherwise with glides (sound/OctoDspProcessor.kt:268-275)
-- [x] So a new song's level holds from its very first sample, with no glide from the previous song's level (sound/OctoDspProcessor.kt:275, app/src/test/java/app/winters/octo/sound/OctoDspProcessorTest.kt:31-62)
-- [x] During a stream, any new settings object is taken up at the start of the next buffer, with glides (sound/OctoDspProcessor.kt:289-296)
-- [x] Glide time is 30ms (frames = round(sampleRate x 0.03), at least 1): 1440 frames at 48 kHz, 1323 at 44.1 kHz (sound/OctoDspProcessor.kt:14-15, sound/OctoDspProcessor.kt:58)
-- [x] Each glide is a straight-line ramp per frame to the new value, landing exactly on it; a glide to the current value or with 0 frames jumps (sound/OctoDspProcessor.kt:23-51)
-- [x] Glided values: overall level, left level, right level, mono amount (sound/OctoDspProcessor.kt:59-62, sound/OctoDspProcessor.kt:95-102)
-- [x] A new filter set is built only when the list of coefficients differs from the running one (sound/OctoDspProcessor.kt:84-85)
-- [x] A new filter set first copies the old one's memory when both have the same number of filters and channels, so a small curve change does not restart from silence (sound/OctoDspProcessor.kt:86-87, shared/sound/Biquad.kt:55-61)
-- [x] Curve change with glide: old and new filter sets both run on the same input for 30ms, and the output crossfades linearly from old to new; then the old set is dropped (sound/OctoDspProcessor.kt:66-69, sound/OctoDspProcessor.kt:88-90, sound/OctoDspProcessor.kt:138-159)
-- [x] Curve change when instant: no crossfade, the new set takes over at once (still with copied memory when it lines up) (sound/OctoDspProcessor.kt:88-89)
-- [x] When the gain is at exactly 1 and not moving, the gain stage is skipped (sound/OctoDspProcessor.kt:126-127)
+- [x] When a song is set up, its loudness is handed to the step as "next song" and taken up only at the flush that comes once the song before has played out, so the level changes exactly between the two songs (sound/SoulColdDspProcessor.kt:196-198, sound/SoulColdDspProcessor.kt:249-252, sound/SoulColdDspProcessor.kt:261-267)
+- [x] At a flush: the shaper is kept when sample rate and channels are unchanged, otherwise a new one is made; the limiter's held sound is cleared; settings are applied instantly when the shaper is new or a new song arrived, otherwise with glides (sound/SoulColdDspProcessor.kt:268-275)
+- [x] So a new song's level holds from its very first sample, with no glide from the previous song's level (sound/SoulColdDspProcessor.kt:275, app/src/test/java/app/soulcold/sound/SoulColdDspProcessorTest.kt:31-62)
+- [x] During a stream, any new settings object is taken up at the start of the next buffer, with glides (sound/SoulColdDspProcessor.kt:289-296)
+- [x] Glide time is 30ms (frames = round(sampleRate x 0.03), at least 1): 1440 frames at 48 kHz, 1323 at 44.1 kHz (sound/SoulColdDspProcessor.kt:14-15, sound/SoulColdDspProcessor.kt:58)
+- [x] Each glide is a straight-line ramp per frame to the new value, landing exactly on it; a glide to the current value or with 0 frames jumps (sound/SoulColdDspProcessor.kt:23-51)
+- [x] Glided values: overall level, left level, right level, mono amount (sound/SoulColdDspProcessor.kt:59-62, sound/SoulColdDspProcessor.kt:95-102)
+- [x] A new filter set is built only when the list of coefficients differs from the running one (sound/SoulColdDspProcessor.kt:84-85)
+- [x] A new filter set first copies the old one's memory when both have the same number of filters and channels, so a small curve change does not restart from silence (sound/SoulColdDspProcessor.kt:86-87, shared/sound/Biquad.kt:55-61)
+- [x] Curve change with glide: old and new filter sets both run on the same input for 30ms, and the output crossfades linearly from old to new; then the old set is dropped (sound/SoulColdDspProcessor.kt:66-69, sound/SoulColdDspProcessor.kt:88-90, sound/SoulColdDspProcessor.kt:138-159)
+- [x] Curve change when instant: no crossfade, the new set takes over at once (still with copied memory when it lines up) (sound/SoulColdDspProcessor.kt:88-89)
+- [x] When the gain is at exactly 1 and not moving, the gain stage is skipped (sound/SoulColdDspProcessor.kt:126-127)
 
 ## Gain stage
 
-- [x] Level = ReplayGain factor x 10^(effective preamp dB / 20), with the preamp worked out at the stream's real sample rate (sound/OctoDspProcessor.kt:93-95)
-- [x] The same level multiplies every channel of a frame (sound/OctoDspProcessor.kt:126-136)
+- [x] Level = ReplayGain factor x 10^(effective preamp dB / 20), with the preamp worked out at the stream's real sample rate (sound/SoulColdDspProcessor.kt:93-95)
+- [x] The same level multiplies every channel of a frame (sound/SoulColdDspProcessor.kt:126-136)
 
 ## Equalizer filters
 
-- [x] The filters run are the active filters (correction first, then the own curve, leaving out disabled and 0 dB ones), in that order, each a cascaded second-order section (shared/sound/SoundModel.kt:76-83, sound/OctoDspProcessor.kt:84)
+- [x] The filters run are the active filters (correction first, then the own curve, leaving out disabled and 0 dB ones), in that order, each a cascaded second-order section (shared/sound/SoundModel.kt:76-83, sound/SoulColdDspProcessor.kt:84)
 - [x] Filters at or above 0.45 x sample rate are left out (for example a 21 kHz filter at 44.1 kHz) (shared/sound/Biquad.kt:5-7, shared/sound/Biquad.kt:73-74)
 - [x] Coefficients follow the Audio EQ Cookbook peak, low shelf and high shelf formulas with A = 10^(gain / 40), w0 = 2 pi f / rate, alpha = sin(w0) / (2Q), normalized so a0 = 1 (shared/sound/SoundModel.kt:128-154)
 - [x] Filtering is transposed direct form II in doubles, with separate memory per filter per channel (shared/sound/Biquad.kt:13-53)
@@ -378,17 +378,17 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 
 ## Mono and balance math
 
-- [x] Mono and balance apply only with 2 or more channels; a mono stream ignores both (sound/OctoDspProcessor.kt:97-102, sound/OctoDspProcessor.kt:161-162) (iPhone: the rule is in SoundShaper; decks hand a mono file over as two equal channels)
-- [x] Mono amount m (0 to 1, glided): every channel moves toward the average of all channels of that frame by m: sample += (average - sample) x m (sound/OctoDspProcessor.kt:167-173)
-- [x] Balance is clamped to -1..1; left level = 1 - balance when balance > 0, else 1; right level = 1 + balance when balance < 0, else 1; the near side is never raised (sound/OctoDspProcessor.kt:98-100)
-- [x] Mono is applied first, then left level multiplies channel 0 and right level channel 1; further channels are not balanced (sound/OctoDspProcessor.kt:166-176)
-- [x] With mono off and balance centred and nothing moving, the mix stage is skipped (sound/OctoDspProcessor.kt:163-164)
-- [x] Example: input left 0.4, right 0, mono on, balance 0.5 gives left 0.1, right 0.2 (app/src/test/java/app/winters/octo/sound/SoundPathTest.kt:102-113)
+- [x] Mono and balance apply only with 2 or more channels; a mono stream ignores both (sound/SoulColdDspProcessor.kt:97-102, sound/SoulColdDspProcessor.kt:161-162) (iPhone: the rule is in SoundShaper; decks hand a mono file over as two equal channels)
+- [x] Mono amount m (0 to 1, glided): every channel moves toward the average of all channels of that frame by m: sample += (average - sample) x m (sound/SoulColdDspProcessor.kt:167-173)
+- [x] Balance is clamped to -1..1; left level = 1 - balance when balance > 0, else 1; right level = 1 + balance when balance < 0, else 1; the near side is never raised (sound/SoulColdDspProcessor.kt:98-100)
+- [x] Mono is applied first, then left level multiplies channel 0 and right level channel 1; further channels are not balanced (sound/SoulColdDspProcessor.kt:166-176)
+- [x] With mono off and balance centred and nothing moving, the mix stage is skipped (sound/SoulColdDspProcessor.kt:163-164)
+- [x] Example: input left 0.4, right 0, mono on, balance 0.5 gives left 0.1, right 0.2 (app/src/test/java/app/soulcold/sound/SoundPathTest.kt:102-113)
 
 ## Limiter
 
-- [x] The limiter is the last shaping stage, after mono and balance, and before the crossfade transition (sound/OctoDspProcessor.kt:112-117, sound/OctoDspProcessor.kt:312-313)
-- [x] It limits only when the Limiter switch is on and the sound is not left as it is: it does nothing when there are no filters, the level is exactly 1, balance is 0, and mono is off (sound/OctoDspProcessor.kt:104-107)
+- [x] The limiter is the last shaping stage, after mono and balance, and before the crossfade transition (sound/SoulColdDspProcessor.kt:112-117, sound/SoulColdDspProcessor.kt:312-313)
+- [x] It limits only when the Limiter switch is on and the sound is not left as it is: it does nothing when there are no filters, the level is exactly 1, balance is 0, and mono is off (sound/SoulColdDspProcessor.kt:104-107)
 - [x] Ceiling -1 dBFS (linear 10^(-1/20), about 0.891) (shared/sound/Limiter.kt:9-10, shared/sound/Limiter.kt:37)
 - [x] Lookahead 1.5ms: the sound always runs that many frames late (max(1, round(rate x 0.0015)): 72 at 48 kHz, 66 at 44.1 kHz), even when the limiter is not limiting, so timing never changes (shared/sound/Limiter.kt:12-14, shared/sound/Limiter.kt:30-35)
 - [x] For each frame the needed level is ceiling / peak, where peak is the largest absolute sample across all channels; 1 when the peak is under the ceiling or the limiter is off (shared/sound/Limiter.kt:66-69)
@@ -396,9 +396,9 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 - [x] Turning down is instant; coming back up is a one-pole release of 100ms: gain += (target - gain) x (1 - exp(-1 / (rate x 0.1))) (shared/sound/Limiter.kt:14, shared/sound/Limiter.kt:38, shared/sound/Limiter.kt:119)
 - [x] All channels share one gain, so the stereo picture stays put (shared/sound/Limiter.kt:19)
 - [x] When on, every output sample is also hard-clamped to plus or minus the ceiling (shared/sound/Limiter.kt:121-124)
-- [x] At end of stream, every frame still in the delay is handed out, so nothing is lost or added between songs (shared/sound/Limiter.kt:89-102, sound/OctoDspProcessor.kt:317-324)
-- [x] After a seek (flush) the delayed sound and the lookahead are forgotten; the current gain is kept (shared/sound/Limiter.kt:104-112, sound/OctoDspProcessor.kt:272)
-- [x] With everything off (default settings, limiter on but nothing changed) the sound passes through exactly, only delayed (app/src/test/java/app/winters/octo/sound/SoundPathTest.kt:88-100)
+- [x] At end of stream, every frame still in the delay is handed out, so nothing is lost or added between songs (shared/sound/Limiter.kt:89-102, sound/SoulColdDspProcessor.kt:317-324)
+- [x] After a seek (flush) the delayed sound and the lookahead are forgotten; the current gain is kept (shared/sound/Limiter.kt:104-112, sound/SoulColdDspProcessor.kt:272)
+- [x] With everything off (default settings, limiter on but nothing changed) the sound passes through exactly, only delayed (app/src/test/java/app/soulcold/sound/SoundPathTest.kt:88-100)
 
 ## ReplayGain: tags in the sound
 
@@ -415,10 +415,10 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 
 - [x] Each queued song carries the loudness its source keeps (track gain, track peak, album gain, album peak) in its media item extras, when known (playback/MediaItems.kt:38-42, playback/MediaItems.kt:81-84, playback/MediaItems.kt:135-140)
 - [x] Stored values come from the playing copy, or failing that the first other copy of the same song that has them (playback/Copies.kt:129-132, playback/PlayableSongs.kt:98)
-- [x] Server copies take the OpenSubsonic replayGain fields (track gain, album gain, finite; peaks finite and above 0); phone copies take their parsed file tags (app/src/main/java/app/winters/octo/server/ServerCatalog.kt:137-140, app/src/main/java/app/winters/octo/device/TagParsing.kt:146-149)
+- [x] Server copies take the OpenSubsonic replayGain fields (track gain, album gain, finite; peaks finite and above 0); phone copies take their parsed file tags (app/src/main/java/app/soulcold/server/ServerCatalog.kt:137-140, app/src/main/java/app/soulcold/device/TagParsing.kt:146-149)
 - [x] Stored values are checked like tags: a gain that is not finite or beyond plus or minus 64 dB is dropped, a peak that is not finite or not above 0 is dropped; with no gain left there is no stored info (shared/sound/ReplayGain.kt:128-134)
-- [x] Choice: the sound's own tags when they carry a gain; else the stored values when they carry a gain; else the sound's tags as they are (peak only, or none) (shared/sound/ReplayGain.kt:118-126, sound/OctoAudioSink.kt:22-28)
-- [x] So a stream the server made smaller (which loses its tags) plays at the server's values, and a stream with only a peak still uses the stored gains (sound/OctoAudioSink.kt:11-15, app/src/test/java/app/winters/octo/sound/StoredReplayGainTest.kt:23-31)
+- [x] Choice: the sound's own tags when they carry a gain; else the stored values when they carry a gain; else the sound's tags as they are (peak only, or none) (shared/sound/ReplayGain.kt:118-126, sound/SoulColdAudioSink.kt:22-28)
+- [x] So a stream the server made smaller (which loses its tags) plays at the server's values, and a stream with only a peak still uses the stored gains (sound/SoulColdAudioSink.kt:11-15, app/src/test/java/app/soulcold/sound/StoredReplayGainTest.kt:23-31)
 
 ## ReplayGain: level and Smart
 
@@ -429,22 +429,22 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 - [x] The peak used is the one of the chosen gain's kind, falling back to the other kind's peak (shared/sound/ReplayGain.kt:89-92)
 - [x] dB = chosen gain + ReplayGain preamp; for a song with no gain at all, dB = the fallback level (the preamp is not added to the fallback) (shared/sound/ReplayGain.kt:94)
 - [x] Factor = 10^(dB / 20); with prevent clipping on and a peak above 0, the factor is capped at 1 / peak (a cut is never affected) (shared/sound/ReplayGain.kt:95-96)
-- [x] Album identity for Smart: the catalog album id, or "{album title trimmed}/{album artist, else artist, else empty}" when there is no id; no album title means no album (sound/OctoAudioSink.kt:42-49)
-- [x] Album run (one per playback service, shared by both decks): a song "follows" when its album is known and equals the album of the last song set up; the same song set up twice in a row keeps its earlier answer; the song key is the media id, empty treated as none (shared/sound/ReplayGain.kt:99-116, sound/OctoAudioSink.kt:25-27, playback/OctoPlaybackService.kt:158-162)
+- [x] Album identity for Smart: the catalog album id, or "{album title trimmed}/{album artist, else artist, else empty}" when there is no id; no album title means no album (sound/SoulColdAudioSink.kt:42-49)
+- [x] Album run (one per playback service, shared by both decks): a song "follows" when its album is known and equals the album of the last song set up; the same song set up twice in a row keeps its earlier answer; the song key is the media id, empty treated as none (shared/sound/ReplayGain.kt:99-116, sound/SoulColdAudioSink.kt:25-27, playback/SoulColdPlaybackService.kt:158-162)
 
 ## Live tap feed (crossfade planning)
 
 - [x] The audio thread only copies samples into a ring of 2^18 floats (about 2.7 s of 48 kHz stereo); a buffer that does not fit whole is dropped, never wrapped over unread data (sound/LiveTapFeed.kt:10-12, sound/LiveTapFeed.kt:47-62)
-- [x] A worker takes the samples into the tap of the song they belong to every 100ms, on one shared low-priority daemon thread named "octo-live-tap" (sound/LiveTapFeed.kt:14-15, sound/LiveTapFeed.kt:41-45, sound/LiveTapFeed.kt:117-124) (iPhone: the timer is made with the feed, when the deck is made; after 10 drains in a row that took nothing it drains every 1 s, and every 100 ms again from the first drain that takes a sample or a song start, so sound that starts in an idle wait reaches the ring's 2.7 s within 1.1 s: TapDrainPace.swift, LiveTapFeed.swift `tick`)
+- [x] A worker takes the samples into the tap of the song they belong to every 100ms, on one shared low-priority daemon thread named "soulcold-live-tap" (sound/LiveTapFeed.kt:14-15, sound/LiveTapFeed.kt:41-45, sound/LiveTapFeed.kt:117-124) (iPhone: the timer is made with the feed, when the deck is made; after 10 drains in a row that took nothing it drains every 1 s, and every 100 ms again from the first drain that takes a sample or a song start, so sound that starts in an idle wait reaches the ring's 2.7 s within 1.1 s: TapDrainPace.swift, LiveTapFeed.swift `tick`)
 - [x] A new song or new format starts a new tap exactly at its first sample in the ring, even if nothing was drained in between (sound/LiveTapFeed.kt:33-43, sound/LiveTapFeed.kt:70-105) (iPhone: a radio station's start keeps no tap and the step pushes none of its sound, so a reading for it answers nothing; the starts list has room for 16 so the audio thread never grows it: DeckRender.swift `DeckFeed.listens`, DeckProcessor.swift `flush`, LiveTapFeed.swift `take`)
-- [x] The step begins a new tap at a flush only when the song changed or the shaper is new (sound/OctoDspProcessor.kt:277-286)
+- [x] The step begins a new tap at a flush only when the song changed or the shaper is new (sound/SoulColdDspProcessor.kt:277-286)
 - [x] A reading drains first, then returns heard length, body level and tempo (its octave picked by the song's tag tempo) only when the tap belongs to the asked queue entry, else nothing (sound/LiveTapFeed.kt:107-115) (iPhone: the envelope is taken under the feed's lock and analyzed after it is let go, so the worker never waits on it; the tap keeps the envelope of the song's last 30 minutes, dropping the oldest 5 minutes at a time once it holds 35, with that room reserved up front, while the heard length counts every hop: EnvelopeBuilder.swift, AutomixFeatures.swift `LiveTap`, LiveTapFeed.swift `reading`)
-- [x] Closing the feed (on reset) stops its worker task; a later begin starts it again (sound/LiveTapFeed.kt:64-68, sound/OctoDspProcessor.kt:326-333) (iPhone: the app never resets a deck, so the timer made with the feed runs for the deck's life at the pace above)
+- [x] Closing the feed (on reset) stops its worker task; a later begin starts it again (sound/LiveTapFeed.kt:64-68, sound/SoulColdDspProcessor.kt:326-333) (iPhone: the app never resets a deck, so the timer made with the feed runs for the deck's life at the pace above)
 
 ## Crossfade transition stage (TransitionShaper)
 
-- [x] Each deck keeps song time for every frame it hands on: stream start position (from the player) + frames handed on x (1000 x speed / sample rate) ms (sound/OctoDspProcessor.kt:277-281, sound/OctoDspProcessor.kt:335-348) (iPhone: song frames before the speed stage, so the speed term is 1)
-- [x] An armed transition applies to this stream when the transition names no entry, the stream's entry is unknown, or they match; a transition for another song leaves this one untouched (sound/OctoDspProcessor.kt:344-346, app/src/test/java/app/winters/octo/sound/TransitionShaperTest.kt:250-260)
+- [x] Each deck keeps song time for every frame it hands on: stream start position (from the player) + frames handed on x (1000 x speed / sample rate) ms (sound/SoulColdDspProcessor.kt:277-281, sound/SoulColdDspProcessor.kt:335-348) (iPhone: song frames before the speed stage, so the speed term is 1)
+- [x] An armed transition applies to this stream when the transition names no entry, the stream's entry is unknown, or they match; a transition for another song leaves this one untouched (sound/SoulColdDspProcessor.kt:344-346, app/src/test/java/app/soulcold/sound/TransitionShaperTest.kt:250-260)
 - [x] Progress through the blend: outgoing = (songMs - start) / overlap; incoming = ((songMs - entry) / beat match rate, default 1) / overlap; a zero overlap gives 1 once reached, else -1 (sound/TransitionShaper.kt:60-67)
 - [x] Volume: incoming 0 before, 1 after, plan in-gain x headroom inside; outgoing 1 before, 0 after, plan out-gain x headroom inside (sound/TransitionShaper.kt:69-77)
 - [x] Headroom = 10^(-headroomDb / 20), ramped in over the first 15% of the blend and out over the last 15% as headroom^w, w = min(1, min(t, 1 - t) / 0.15) (sound/TransitionShaper.kt:32-34, sound/TransitionShaper.kt:58, sound/TransitionShaper.kt:79-84)
@@ -458,7 +458,7 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 - [x] Arming: re-arming the same transition is a no-op; arming resets the early-fade state; an incoming transition armed fresh (no transition before and volume at 1) takes its first volume at once so it starts silent; an outgoing one armed late glides to the curve (sound/TransitionShaper.kt:187-200)
 - [x] With no transition, or an outgoing song before its blend, at full volume and fully dry, the sound passes through exactly (sound/TransitionShaper.kt:204-210)
 - [x] An incoming song past its blend, back at full and dry, drops the transition and plays untouched (sound/TransitionShaper.kt:252-255)
-- [x] The transition math (out-gain, in-gain, low-pass and high-pass curves, beat progress) lives in the shared Automix plan code and is checked against shared vectors (sound/TransitionShaper.kt:3-6, app/src/test/java/app/winters/octo/sound/TransitionShaperTest.kt:34-41)
+- [x] The transition math (out-gain, in-gain, low-pass and high-pass curves, beat progress) lives in the shared Automix plan code and is checked against shared vectors (sound/TransitionShaper.kt:3-6, app/src/test/java/app/soulcold/sound/TransitionShaperTest.kt:34-41)
 
 ## Backup and restore
 
@@ -469,28 +469,28 @@ Design tokens referenced: TextPrimary = white; Accent = #97B1B9; TextSecondary =
 
 ## Tests in the app module to port
 
-- [x] AudioOutputTest: earbuds listed twice are one output in either order (key "bluetooth:Enco X3", label "Enco X3", former keys "bluetooth:AA:01", "bluetooth:AA:02"); a nameless device is known by its first sorted address ("bluetooth:BB:01", label "Bluetooth", former "bluetooth:BB:02"); Bluetooth beats USB beats a cable; nothing connected is the speaker; settings under an old address are found and the current key wins (app/src/test/java/app/winters/octo/sound/AudioOutputTest.kt:8-58)
-- [x] OctoDspProcessorTest: a song's gain starts at its first sample (-6.0206 dB on half-scale gives 0.25 through the end of that song, then 0.5 from the first sample after the hand-over); everything off with the limiter off bypasses the step (app/src/test/java/app/winters/octo/sound/OctoDspProcessorTest.kt:31-69)
-- [x] SoundPathTest: a 1 kHz +6 dB peak gives 6.0 dB (within 0.05) after settling; channels filter on their own (-12 dB within 0.1, silent right stays exactly 0); a 21 kHz band is dropped at 44.1 kHz but kept at 96 kHz; the limiter never exceeds its ceiling and holds a 4x burst above 0.99 x ceiling; the limiter loses no frames and leaves quiet sound bit-exact; untouched sound passes through exactly; mono and balance mixing (app/src/test/java/app/winters/octo/sound/SoundPathTest.kt:22-113)
-- [x] ReplayGainMetadataTest: ID3 TXXX frames (-6.54, 0.988251, -7.10), Vorbis comments with comma decimals (-8.25, 1.02), R128 (-1792 gives -2, 256 gives 6), MP4 free-form only from com.apple.iTunes, MP3 header only as a last resort (-3 dB and peak 0.9 alone; a tag of -5 wins), no tags gives null (app/src/test/java/app/winters/octo/sound/ReplayGainMetadataTest.kt:12-80)
-- [x] StoredReplayGainTest: tags in the sound win; stored values stand in when the sound has none or only a peak; an album gain alone is still a gain; with neither the fallback applies (-6 dB gives 0.501); stored values set the level (-8.4 dB gives 0.380); stored values are checked like tags; the playing copy gives its values and other copies fill in (app/src/test/java/app/winters/octo/sound/StoredReplayGainTest.kt:12-78)
-- [x] LiveTapFeedTest: a 5 s half-scale sine reads 5000 ms heard and -9.03 dB (within 0.2); a new song starts a new tap where its sound starts; a steady 120 BPM beat gives 120 (within 1); sound that does not fit is dropped; a tag tempo of 61 picks the 60 octave (app/src/test/java/app/winters/octo/sound/LiveTapFeedTest.kt:13-99)
-- [x] TransitionShaperTest: sweep coefficients and impulse responses match the shared vectors; volumes and cutoffs follow the shared curves; outgoing follows its own song time; incoming silent until its entry then untouched; headroom dip mid-blend; sweeps cut top and bass; incoming opens up; early fade after 300ms of silence; shorter quiet does not end the song; transition for another song is ignored; nothing to shape passes through; song time runs with speed; dropping midway glides back; filter hand-over over 10ms; outgoing filters engage without a click; late-armed outgoing glides (app/src/test/java/app/winters/octo/sound/TransitionShaperTest.kt:30-344)
-- [x] SoundReadingsTest: "+3.5 dB", "-2 dB", "0 dB" for -0.01, "62 Hz, +3 dB", "1k", "16k", "1.2 kHz", "Centre" for 0.004, "30% left" for -0.3 (app/src/test/java/app/winters/octo/ui/sound/SoundReadingsTest.kt:6-19)
+- [x] AudioOutputTest: earbuds listed twice are one output in either order (key "bluetooth:Enco X3", label "Enco X3", former keys "bluetooth:AA:01", "bluetooth:AA:02"); a nameless device is known by its first sorted address ("bluetooth:BB:01", label "Bluetooth", former "bluetooth:BB:02"); Bluetooth beats USB beats a cable; nothing connected is the speaker; settings under an old address are found and the current key wins (app/src/test/java/app/soulcold/sound/AudioOutputTest.kt:8-58)
+- [x] SoulColdDspProcessorTest: a song's gain starts at its first sample (-6.0206 dB on half-scale gives 0.25 through the end of that song, then 0.5 from the first sample after the hand-over); everything off with the limiter off bypasses the step (app/src/test/java/app/soulcold/sound/SoulColdDspProcessorTest.kt:31-69)
+- [x] SoundPathTest: a 1 kHz +6 dB peak gives 6.0 dB (within 0.05) after settling; channels filter on their own (-12 dB within 0.1, silent right stays exactly 0); a 21 kHz band is dropped at 44.1 kHz but kept at 96 kHz; the limiter never exceeds its ceiling and holds a 4x burst above 0.99 x ceiling; the limiter loses no frames and leaves quiet sound bit-exact; untouched sound passes through exactly; mono and balance mixing (app/src/test/java/app/soulcold/sound/SoundPathTest.kt:22-113)
+- [x] ReplayGainMetadataTest: ID3 TXXX frames (-6.54, 0.988251, -7.10), Vorbis comments with comma decimals (-8.25, 1.02), R128 (-1792 gives -2, 256 gives 6), MP4 free-form only from com.apple.iTunes, MP3 header only as a last resort (-3 dB and peak 0.9 alone; a tag of -5 wins), no tags gives null (app/src/test/java/app/soulcold/sound/ReplayGainMetadataTest.kt:12-80)
+- [x] StoredReplayGainTest: tags in the sound win; stored values stand in when the sound has none or only a peak; an album gain alone is still a gain; with neither the fallback applies (-6 dB gives 0.501); stored values set the level (-8.4 dB gives 0.380); stored values are checked like tags; the playing copy gives its values and other copies fill in (app/src/test/java/app/soulcold/sound/StoredReplayGainTest.kt:12-78)
+- [x] LiveTapFeedTest: a 5 s half-scale sine reads 5000 ms heard and -9.03 dB (within 0.2); a new song starts a new tap where its sound starts; a steady 120 BPM beat gives 120 (within 1); sound that does not fit is dropped; a tag tempo of 61 picks the 60 octave (app/src/test/java/app/soulcold/sound/LiveTapFeedTest.kt:13-99)
+- [x] TransitionShaperTest: sweep coefficients and impulse responses match the shared vectors; volumes and cutoffs follow the shared curves; outgoing follows its own song time; incoming silent until its entry then untouched; headroom dip mid-blend; sweeps cut top and bass; incoming opens up; early fade after 300ms of silence; shorter quiet does not end the song; transition for another song is ignored; nothing to shape passes through; song time runs with speed; dropping midway glides back; filter hand-over over 10ms; outgoing filters engage without a click; late-armed outgoing glides (app/src/test/java/app/soulcold/sound/TransitionShaperTest.kt:30-344)
+- [x] SoundReadingsTest: "+3.5 dB", "-2 dB", "0 dB" for -0.01, "62 Hz, +3 dB", "1k", "16k", "1.2 kHz", "Centre" for 0.004, "30% left" for -0.3 (app/src/test/java/app/soulcold/ui/sound/SoundReadingsTest.kt:6-19)
 
 ## Shared logic to port line for line
 
 The shared model (SoundModel, Biquad, ReplayGain, Limiter, ParametricEqFile) is already ported to Swift; its tests still need porting.
 
-- `shared/core/src/commonMain/kotlin/app/winters/octo/sound/SoundModel.kt`: FilterType, EqFilter, EqMode, ReplayGainMode, GraphicBands, GRAPHIC_Q 1.41, GAIN_RANGE_DB 12, HeadphoneCorrection, SoundSettings (defaults, activeFilters, effectivePreampDb), EqPreset and the 19 built-in presets, Cookbook coefficients, ResponseCurve (frequencies, gainDb, curve, peakDb). Tests: `shared/core/src/commonTest/kotlin/app/winters/octo/sound/SoundModelTest.kt`
-- `shared/core/src/commonMain/kotlin/app/winters/octo/sound/Biquad.kt`: HIGHEST_BAND_SHARE 0.45, FilterBank (TDF-II in doubles, per-channel memory, denormal flush, continueFrom, clear), filterBank, bandCoefficients. Tests: `app/src/test/java/app/winters/octo/sound/SoundPathTest.kt` (first three tests)
-- `shared/core/src/commonMain/kotlin/app/winters/octo/sound/Limiter.kt`: lookahead limiter (ceiling -1 dBFS, 1.5ms lookahead, 100ms release, running-minimum queue, drain, clear). Tests: `app/src/test/java/app/winters/octo/sound/SoundPathTest.kt` (limiter tests)
-- `shared/core/src/commonMain/kotlin/app/winters/octo/sound/ParametricEqFile.kt`: parse, correction, nameFrom, write (dot decimals, no "-0.0", whole Hz when within 0.05), IMPORTED. Tests: `shared/core/src/commonTest/kotlin/app/winters/octo/sound/ParametricEqFileTest.kt`
-- `shared/core/src/commonMain/kotlin/app/winters/octo/sound/ReplayGain.kt`: ReplayGainInfo, SongLoudness, fromTags, parseGain, parsePeak, parseR128, replayGainFactor, AlbumRun, chooseReplayGain, storedReplayGain. Tests: `shared/core/src/commonTest/kotlin/app/winters/octo/sound/ReplayGainTest.kt`, `app/src/test/java/app/winters/octo/sound/StoredReplayGainTest.kt`
-- `shared/core/src/commonMain/kotlin/app/winters/octo/ui/sound/SoundEdits.kt`: MAX_FILTERS 16, MIN_HZ 20, MAX_HZ 20000, MIN_Q 0.1, MAX_Q 10, CUSTOM "Custom", cleanGain, withPreset, withBandGain, seedFromGraphic, withMode, withFilter, withNewFilter, withoutFilter, emptiestFrequency, tidyHz, presetLabel, soundSummary, shortHz, readHz, readDb, describeNode. Tests: `shared/core/src/commonTest/kotlin/app/winters/octo/ui/sound/SoundEditsTest.kt`, `app/src/test/java/app/winters/octo/ui/sound/SoundReadingsTest.kt`
-- `app/src/main/java/app/winters/octo/sound/OctoDspProcessor.kt` (platform-free parts): GLIDE_MS 30, shapesSound, Glide, SoundShaper (apply, process, drain, clearHeld, gain, filter crossfade, mix). Tests: `app/src/test/java/app/winters/octo/sound/SoundPathTest.kt` (last two tests), `app/src/test/java/app/winters/octo/sound/OctoDspProcessorTest.kt`
-- `app/src/main/java/app/winters/octo/sound/SoundEngine.kt` (platform-free parts): AudioOutput, PhoneSpeaker, BLUETOOTH_OUTPUT_PREFIX, OutputDevice, OutputKind ranks, outputFor, savedFor, and the per-output read and write rules. Tests: `app/src/test/java/app/winters/octo/sound/AudioOutputTest.kt`
-- `app/src/main/java/app/winters/octo/sound/ReplayGainMetadata.kt`: which tag containers are read and the MP3 header fallback order. Tests: `app/src/test/java/app/winters/octo/sound/ReplayGainMetadataTest.kt`
-- `app/src/main/java/app/winters/octo/sound/TransitionShaper.kt`: DeckTransition, sweepCoefficients, SweptFilter, TransitionShaper; depends on shared `playback/AutomixCurves.kt`, `playback/AutomixPlan.kt`, `playback/AutomixFilters.kt` (HIGHEST_CUTOFF_SHARE 0.45), `playback/AutomixFeatures.kt` (BEATS_PER_BAR 4). Tests: `app/src/test/java/app/winters/octo/sound/TransitionShaperTest.kt` with vectors `shared/core/src/commonTest/resources/automix-vectors.json`
-- `app/src/main/java/app/winters/octo/sound/LiveTapFeed.kt`: ring hand-off to LiveTap (`playback/LiveTap`). Tests: `app/src/test/java/app/winters/octo/sound/LiveTapFeedTest.kt`
-- `app/src/main/java/app/winters/octo/sound/UserPresets.kt`: save (case-insensitive replace, append), delete (exact name), restore, read filter. No dedicated tests.
+- `shared/core/src/commonMain/kotlin/app/soulcold/sound/SoundModel.kt`: FilterType, EqFilter, EqMode, ReplayGainMode, GraphicBands, GRAPHIC_Q 1.41, GAIN_RANGE_DB 12, HeadphoneCorrection, SoundSettings (defaults, activeFilters, effectivePreampDb), EqPreset and the 19 built-in presets, Cookbook coefficients, ResponseCurve (frequencies, gainDb, curve, peakDb). Tests: `shared/core/src/commonTest/kotlin/app/soulcold/sound/SoundModelTest.kt`
+- `shared/core/src/commonMain/kotlin/app/soulcold/sound/Biquad.kt`: HIGHEST_BAND_SHARE 0.45, FilterBank (TDF-II in doubles, per-channel memory, denormal flush, continueFrom, clear), filterBank, bandCoefficients. Tests: `app/src/test/java/app/soulcold/sound/SoundPathTest.kt` (first three tests)
+- `shared/core/src/commonMain/kotlin/app/soulcold/sound/Limiter.kt`: lookahead limiter (ceiling -1 dBFS, 1.5ms lookahead, 100ms release, running-minimum queue, drain, clear). Tests: `app/src/test/java/app/soulcold/sound/SoundPathTest.kt` (limiter tests)
+- `shared/core/src/commonMain/kotlin/app/soulcold/sound/ParametricEqFile.kt`: parse, correction, nameFrom, write (dot decimals, no "-0.0", whole Hz when within 0.05), IMPORTED. Tests: `shared/core/src/commonTest/kotlin/app/soulcold/sound/ParametricEqFileTest.kt`
+- `shared/core/src/commonMain/kotlin/app/soulcold/sound/ReplayGain.kt`: ReplayGainInfo, SongLoudness, fromTags, parseGain, parsePeak, parseR128, replayGainFactor, AlbumRun, chooseReplayGain, storedReplayGain. Tests: `shared/core/src/commonTest/kotlin/app/soulcold/sound/ReplayGainTest.kt`, `app/src/test/java/app/soulcold/sound/StoredReplayGainTest.kt`
+- `shared/core/src/commonMain/kotlin/app/soulcold/ui/sound/SoundEdits.kt`: MAX_FILTERS 16, MIN_HZ 20, MAX_HZ 20000, MIN_Q 0.1, MAX_Q 10, CUSTOM "Custom", cleanGain, withPreset, withBandGain, seedFromGraphic, withMode, withFilter, withNewFilter, withoutFilter, emptiestFrequency, tidyHz, presetLabel, soundSummary, shortHz, readHz, readDb, describeNode. Tests: `shared/core/src/commonTest/kotlin/app/soulcold/ui/sound/SoundEditsTest.kt`, `app/src/test/java/app/soulcold/ui/sound/SoundReadingsTest.kt`
+- `app/src/main/java/app/soulcold/sound/SoulColdDspProcessor.kt` (platform-free parts): GLIDE_MS 30, shapesSound, Glide, SoundShaper (apply, process, drain, clearHeld, gain, filter crossfade, mix). Tests: `app/src/test/java/app/soulcold/sound/SoundPathTest.kt` (last two tests), `app/src/test/java/app/soulcold/sound/SoulColdDspProcessorTest.kt`
+- `app/src/main/java/app/soulcold/sound/SoundEngine.kt` (platform-free parts): AudioOutput, PhoneSpeaker, BLUETOOTH_OUTPUT_PREFIX, OutputDevice, OutputKind ranks, outputFor, savedFor, and the per-output read and write rules. Tests: `app/src/test/java/app/soulcold/sound/AudioOutputTest.kt`
+- `app/src/main/java/app/soulcold/sound/ReplayGainMetadata.kt`: which tag containers are read and the MP3 header fallback order. Tests: `app/src/test/java/app/soulcold/sound/ReplayGainMetadataTest.kt`
+- `app/src/main/java/app/soulcold/sound/TransitionShaper.kt`: DeckTransition, sweepCoefficients, SweptFilter, TransitionShaper; depends on shared `playback/AutomixCurves.kt`, `playback/AutomixPlan.kt`, `playback/AutomixFilters.kt` (HIGHEST_CUTOFF_SHARE 0.45), `playback/AutomixFeatures.kt` (BEATS_PER_BAR 4). Tests: `app/src/test/java/app/soulcold/sound/TransitionShaperTest.kt` with vectors `shared/core/src/commonTest/resources/automix-vectors.json`
+- `app/src/main/java/app/soulcold/sound/LiveTapFeed.kt`: ring hand-off to LiveTap (`playback/LiveTap`). Tests: `app/src/test/java/app/soulcold/sound/LiveTapFeedTest.kt`
+- `app/src/main/java/app/soulcold/sound/UserPresets.kt`: save (case-insensitive replace, append), delete (exact name), restore, read filter. No dedicated tests.

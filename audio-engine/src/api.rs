@@ -595,7 +595,7 @@ impl Engine {
         let shared = Arc::new(Shared::counting(track_infos));
         let events_shared = shared.clone();
         let events = thread::Builder::new()
-            .name("octo-events".into())
+            .name("soulcold-events".into())
             .spawn(move || {
                 // Calls into the app happen here, never on the audio path.
                 while let Some(event) = event_rx.recv() {
@@ -608,7 +608,7 @@ impl Engine {
             .expect("event thread");
         let player_shared = shared.clone();
         let player = thread::Builder::new()
-            .name("octo-player".into())
+            .name("soulcold-player".into())
             .spawn(move || {
                 let driver = make_driver();
                 crate::player::run(Driven {

@@ -172,7 +172,7 @@ pub(crate) fn sum_by_key(processes: Vec<(&'static str, Option<u64>)>) -> Vec<Ove
     out
 }
 
-/// The folder Octo is installed in, from its launcher: on Windows the
+/// The folder SoulCold is installed in, from its launcher: on Windows the
 /// launcher sits in it, on Linux it sits in its bin folder.
 pub(crate) fn root_of(exe: &std::path::Path, windows: bool) -> Option<String> {
     let dir = exe.parent()?;
@@ -333,8 +333,8 @@ mod tests {
     fn sorts_a_windows_process() {
         let report = classify(
             &paths(&[
-                r"C:\Users\Sam\AppData\Local\OctoPlayer\Octo.exe",
-                r"C:\Users\Sam\AppData\Local\OctoPlayer\runtime\bin\server\jvm.dll",
+                r"C:\Users\Sam\AppData\Local\SoulColdPlayer\SoulCold.exe",
+                r"C:\Users\Sam\AppData\Local\SoulColdPlayer\runtime\bin\server\jvm.dll",
                 r"C:\WINDOWS\SYSTEM32\ntdll.dll",
                 r"C:\WINDOWS\System32\DriverStore\FileRepository\nv.inf_amd64\nvd3dumx.dll",
                 r"C:\WINDOWS\system32\nvspcap64.dll",
@@ -343,7 +343,7 @@ mod tests {
                 r"C:\Users\Sam\AppData\Local\Other\helper.dll",
             ]),
             &paths(&[r"C:\Windows"]),
-            r"C:\Users\Sam\AppData\Local\OctoPlayer",
+            r"C:\Users\Sam\AppData\Local\SoulColdPlayer",
         );
         assert_eq!(report.hooks, vec!["gameoverlayrenderer64.dll", "nvspcap64.dll"]);
         assert_eq!(report.foreign, 2);
@@ -353,11 +353,11 @@ mod tests {
     #[test]
     fn a_sibling_folder_of_the_app_is_foreign() {
         // The Windows image root is the launcher's own folder, so a program
-        // beside it in the same parent folder is not taken for Octo's.
+        // beside it in the same parent folder is not taken for SoulCold's.
         let report = classify(
             &paths(&[r"C:\Users\Sam\AppData\Local\Injector\inject.dll"]),
             &paths(&[r"C:\Windows"]),
-            r"C:\Users\Sam\AppData\Local\OctoPlayer",
+            r"C:\Users\Sam\AppData\Local\SoulColdPlayer",
         );
         assert_eq!(report.foreign_names, vec!["inject.dll"]);
     }
@@ -366,14 +366,14 @@ mod tests {
     fn sorts_a_linux_process() {
         let report = classify(
             &paths(&[
-                "/opt/octo/lib/runtime/lib/libjvm.so",
+                "/opt/soulcold/lib/runtime/lib/libjvm.so",
                 "/usr/lib/x86_64-linux-gnu/libc.so.6",
                 "/usr/lib/x86_64-linux-gnu/mangohud/libMangoHud.so",
                 "/home/sam/.local/share/Steam/ubuntu12_64/gameoverlayrenderer.so",
                 "/home/sam/tools/libhelper.so.1",
             ]),
             &system_dirs_linux(),
-            "/opt/octo",
+            "/opt/soulcold",
         );
         assert_eq!(report.hooks, vec!["gameoverlayrenderer.so", "libmangohud.so"]);
         assert_eq!(report.foreign_names, vec!["libhelper.so.1"]);
@@ -384,10 +384,10 @@ mod tests {
         // A backslash path only splits into folders on Windows.
         #[cfg(windows)]
         assert_eq!(
-            root_of(std::path::Path::new(r"C:\Users\Sam\AppData\Local\OctoPlayer\Octo.exe"), true).unwrap(),
-            r"C:\Users\Sam\AppData\Local\OctoPlayer"
+            root_of(std::path::Path::new(r"C:\Users\Sam\AppData\Local\SoulColdPlayer\SoulCold.exe"), true).unwrap(),
+            r"C:\Users\Sam\AppData\Local\SoulColdPlayer"
         );
-        assert_eq!(root_of(std::path::Path::new("/opt/octo/bin/Octo"), false).unwrap(), "/opt/octo");
+        assert_eq!(root_of(std::path::Path::new("/opt/soulcold/bin/SoulCold"), false).unwrap(), "/opt/soulcold");
     }
 
     fn system_dirs_linux() -> Vec<String> {
@@ -397,7 +397,7 @@ mod tests {
     #[test]
     fn keeps_at_most_twenty_names_and_counts_them_all() {
         let many: Vec<String> = (0..25).map(|i| format!(r"D:\tools\t{i:02}.dll")).collect();
-        let report = classify(&many, &paths(&[r"C:\Windows"]), r"C:\Octo");
+        let report = classify(&many, &paths(&[r"C:\Windows"]), r"C:\SoulCold");
         assert_eq!(report.foreign, 25);
         assert_eq!(report.foreign_names.len(), 20);
         assert!(report.foreign_names.iter().all(|n| !n.contains('\\') && !n.contains('/')));
@@ -408,7 +408,7 @@ mod tests {
         let text = "\
 7f0000000000-7f0000001000 r--p 00000000 08:01 123 /usr/lib/x86_64-linux-gnu/libc.so.6
 7f0000001000-7f0000002000 r-xp 00001000 08:01 123 /usr/lib/x86_64-linux-gnu/libc.so.6
-7f0000002000-7f0000003000 r--p 00000000 08:01 456 /home/sam/My Apps/octo/lib/libskiko-linux-x64.so
+7f0000002000-7f0000003000 r--p 00000000 08:01 456 /home/sam/My Apps/soulcold/lib/libskiko-linux-x64.so
 7f0000003000-7f0000004000 r--p 00000000 08:01 789 /tmp/libgone.so (deleted)
 7f0000004000-7f0000005000 rw-s 00000000 00:01 999 /memfd:wayland-shm (deleted)
 7f0000005000-7f0000006000 rw-p 00000000 00:00 0 [heap]
@@ -421,7 +421,7 @@ mod tests {
             maps_paths(text),
             vec![
                 "/usr/lib/x86_64-linux-gnu/libc.so.6",
-                "/home/sam/My Apps/octo/lib/libskiko-linux-x64.so",
+                "/home/sam/My Apps/soulcold/lib/libskiko-linux-x64.so",
                 "/tmp/libgone.so",
                 "/usr/lib/libVkLayer_obs_vkcapture.so",
             ]

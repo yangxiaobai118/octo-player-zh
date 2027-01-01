@@ -5,6 +5,6 @@
     {"name": "AAC picked", "offline": {"downloadQuality": "Kbps128", "downloadFormat": "Aac"}, "downloadFormat": "Aac"},
     {"name": "MP3 picked", "offline": {"downloadQuality": "Kbps256", "downloadFormat": "Mp3"}, "downloadFormat": "Mp3"},
     {"name": "Opus picked", "offline": {"downloadFormat": "Opus"}, "downloadFormat": "Opus"},
-    {"name": "a format from a newer Octo", "offline": {"downloadFormat": "Flac"}, "downloadFormat": "Opus"}
+    {"name": "a format from a newer SoulCold", "offline": {"downloadFormat": "Flac"}, "downloadFormat": "Opus"}
   ]
 }

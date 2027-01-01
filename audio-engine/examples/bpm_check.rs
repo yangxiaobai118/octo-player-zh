@@ -21,12 +21,12 @@ mod tags;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-use octo_audio::automix::{
+use soulcold_audio::automix::{
     self, EnvelopeBuilder, SectionAnalysis, SectionEnvelope, Tempo, analyze_head, analyze_tail,
     fold_tempo_ratio,
 };
-use octo_audio::scout::{PcmSink, SectionPart, scout_section};
-use octo_audio::source::http::HttpOptions;
+use soulcold_audio::scout::{PcmSink, SectionPart, scout_section};
+use soulcold_audio::source::http::HttpOptions;
 
 const AUDIO: [&str; 10] = ["flac", "mp3", "m4a", "mp4", "aac", "ogg", "opus", "wav", "aif", "aiff"];
 

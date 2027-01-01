@@ -1,16 +1,16 @@
 # Parity contract: full player
 
-Read from octo-player `origin/main` 0f11df0f (Android app, the design module and the shared Kotlin core). Every line is a behavior the iPhone player must match. Lyrics content (the lyrics pane, the lyrics bar's insides, the lyrics chooser) and sound (equalizer, crossfade, loudness) are covered by their own contracts and only appear here where the player's layout depends on them.
+Read from soulcold-player `origin/main` 0f11df0f (Android app, the design module and the shared Kotlin core). Every line is a behavior the iPhone player must match. Lyrics content (the lyrics pane, the lyrics bar's insides, the lyrics chooser) and sound (equalizer, crossfade, loudness) are covered by their own contracts and only appear here where the player's layout depends on them.
 
 Path shorthand used in the citations:
 
-- `app:` is `app/src/main/java/app/winters/octo/`
-- `design:` is `design/src/main/java/app/winters/octo/design/`
-- `shared:` is `shared/core/src/commonMain/kotlin/app/winters/octo/`
-- `sharedTest:` is `shared/core/src/commonTest/kotlin/app/winters/octo/`
-- `appTest:` is `app/src/test/java/app/winters/octo/`
+- `app:` is `app/src/main/java/app/soulcold/`
+- `design:` is `design/src/main/java/app/soulcold/design/`
+- `shared:` is `shared/core/src/commonMain/kotlin/app/soulcold/`
+- `sharedTest:` is `shared/core/src/commonTest/kotlin/app/soulcold/`
+- `appTest:` is `app/src/test/java/app/soulcold/`
 
-Values marked "Compose default", "Material3 default", "Media3 default" or "reorderable default" are not written in Octo's code; they come from the library at the version origin/main pins (Compose BOM 2026.09.00, Media3 1.11.1, sh.calvin.reorderable 3.1.0, Haze 2.0.0). Dimensions in `dp` map to iOS points one to one; `sp` maps to points before Dynamic Type.
+Values marked "Compose default", "Material3 default", "Media3 default" or "reorderable default" are not written in SoulCold's code; they come from the library at the version origin/main pins (Compose BOM 2026.09.00, Media3 1.11.1, sh.calvin.reorderable 3.1.0, Haze 2.0.0). Dimensions in `dp` map to iOS points one to one; `sp` maps to points before Dynamic Type.
 
 ## 1. Opening, closing and the shared artwork
 
@@ -52,7 +52,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] Colours follow the artwork reference, not the song id, so an album plays through without the background flickering (app:player/PlayerViewModel.kt:115-123)
 - [x] Colours are worked out again when the artwork reference, the background settings or the Live background switch change; a newer request cancels an older one (app:player/PlayerViewModel.kt:120-135)
 - [x] Before colours are ready, and for music with no artwork: `Quiet` = mesh #2A3438, #1A1A1B, #3A4A50, #0A0B0F; base #0C0C0D; no dominant; words white; background fully shown (app:player/ArtworkPalette.kt:28-35, app:player/PlayerViewModel.kt:135)
-- [x] Colour picking: the artwork decoded at 128px; Android Palette with at most 16 colours (app:player/ArtworkPalette.kt:53-56) (iPhone: Octo's own palette picker with Palette's rules)
+- [x] Colour picking: the artwork decoded at 128px; Android Palette with at most 16 colours (app:player/ArtworkPalette.kt:53-56) (iPhone: SoulCold's own palette picker with Palette's rules)
 - [x] main = the dominant swatch, else the dark muted swatch, else give up and use `Quiet` (app:player/ArtworkPalette.kt:58)
 - [x] bright = the vibrant swatch, else the light vibrant swatch, else main with HSL lightness +0.16 (clamped 0..1) (app:player/ArtworkPalette.kt:59, 70-76)
 - [x] deep = the dark vibrant swatch, else the dark muted swatch, else main with HSL lightness -0.18 (app:player/ArtworkPalette.kt:60)
@@ -70,7 +70,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] Classic counts as live for this when Live background is on and the phone can draw the mesh (app:player/PlayerViewModel.kt:133)
 - [x] `show` animates over tween(500, easeInOutCubic) and is the background layer's alpha over `base` (app:player/immersive/PlayerBackground.kt:101-105)
 - [x] A colour counts as dark ink when its luminance is under 0.5 (app:player/immersive/PlayerInk.kt:23-24)
-- [x] mutedInk (times, album name, volume icons): the dark ink at 60% alpha over a light background; otherwise TextMuted = accent #97B1B9 at 80% (app:player/immersive/PlayerInk.kt:26-29, design:OctoColors.kt:19, 29)
+- [x] mutedInk (times, album name, volume icons): the dark ink at 60% alpha over a light background; otherwise TextMuted = accent #97B1B9 at 80% (app:player/immersive/PlayerInk.kt:26-29, design:SoulColdColors.kt:19, 29)
 - [x] accentInk (artist name, explicit mark): the dark ink at 75% alpha over a light background; otherwise Accent #97B1B9 (app:player/immersive/PlayerInk.kt:31-34)
 - [x] Status bar and navigation bar icons turn dark while the words are dark ink and light otherwise, for as long as the player is open; the previous appearance is put back when it closes (app:player/PlayerOverlay.kt:188, 1095-1117) (iPhone: the status bar style follows the words while the player shows; the home indicator adapts by itself)
 
@@ -111,14 +111,14 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] Sideways right half, normal: the top line then the controls, centred vertically (app:player/PlayerOverlay.kt:369-374)
 - [x] Sideways right half, lyrics mode: the top line, the lyrics pane filling the rest with 4dp vertical padding, then the lyrics bar with 8dp under it (app:player/PlayerOverlay.kt:362-368)
 - [x] Sideways on a short screen (not roomy): no volume line (the phone's buttons still set it) and the gaps in the controls shrink from 12dp to 4dp (app:player/PlayerOverlay.kt:338-341, 606, 626-629)
-- [x] Reduced motion for the player = Octo's Reduce motion setting OR the phone's animator duration scale at 0; the phone's setting is read again every time the app resumes (app:player/PlayerOverlay.kt:320, app:ui/common/ReduceMotion.kt:24-32) (iPhone: iOS Reduce Motion stands in for the animator scale, followed live)
+- [x] Reduced motion for the player = SoulCold's Reduce motion setting OR the phone's animator duration scale at 0; the phone's setting is read again every time the app resumes (app:player/PlayerOverlay.kt:320, app:ui/common/ReduceMotion.kt:24-32) (iPhone: iOS Reduce Motion stands in for the animator scale, followed live)
 
 ## 5. Top line
 
 - [x] A 56dp tall full-width box: close button at the start, album name centred, Cast then Sound at the end (app:player/PlayerOverlay.kt:458-501) (iPhone: a 40 pt line with the album name centered; close, AirPlay and Sound as below)
 - [x] Close button: 44dp circular glaze with a clear film (no dim), frosting the background (4 CSS px frost = 6.93dp blur, saturation 1.1) with the glaze rim and specular, a chevron-down icon 20dp in the content colour (app:player/PlayerOverlay.kt:990-1003, design:Glaze.kt:59-64, 77-83, 112-161, design:Blur.kt:14-15) (iPhone: no close button: pull down and the VoiceOver escape gesture close the player)
 - [x] Close button tap closes the player; no ripple or press motion; TalkBack "Close player", role Button (app:player/PlayerOverlay.kt:994-997) (iPhone: pull down and the VoiceOver escape gesture close the player)
-- [x] Album name: caption (12sp normal) in mutedInk, one line, ellipsized, centred, kept 104dp from each side, with 8dp vertical padding inside its tap area; no press look (app:player/PlayerOverlay.kt:478-495, design:OctoType.kt:15) (iPhone: the line holds no buttons, so the name keeps 24 pt from each side)
+- [x] Album name: caption (12sp normal) in mutedInk, one line, ellipsized, centred, kept 104dp from each side, with 8dp vertical padding inside its tap area; no press look (app:player/PlayerOverlay.kt:478-495, design:SoulColdType.kt:15) (iPhone: the line holds no buttons, so the name keeps 24 pt from each side)
 - [x] Album name shows only when: the album name is not blank (app:player/AlbumLabel.kt:9)
 - [x] and the album has more than 1 song in the library (app:player/AlbumLabel.kt:10, app:player/PlayerViewModel.kt:89)
 - [x] and the album name, trimmed and lowercased, does not end with "- single" (app:player/AlbumLabel.kt:11)
@@ -158,10 +158,10 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 
 - [x] Order under the artwork: [title block (fills) + heart or add button + More], rating, 12dp, progress line, gap, transport, (8dp + volume when roomy), gap, switch row, gap; gap = 12dp when roomy, else 4dp (app:player/PlayerOverlay.kt:606-667)
 - [x] The title block cross-fades when the song changes (keyed by track id): fade in tween(250) with fade out tween(150) (app:player/PlayerOverlay.kt:704-708)
-- [x] Title: 24sp Bold (the title style is 24sp Black; the player overrides it to Bold), content colour, one line, clipped (no ellipsis) (app:player/PlayerOverlay.kt:712-720, design:OctoType.kt:10)
+- [x] Title: 24sp Bold (the title style is 24sp Black; the player overrides it to Bold), content colour, one line, clipped (no ellipsis) (app:player/PlayerOverlay.kt:712-720, design:SoulColdType.kt:10)
 - [x] A title too long for its line scrolls as a marquee with the Compose defaults: 3 runs, 1.2 s pause before each, a gap of a third of the width, 30dp/s (app:player/PlayerOverlay.kt:718)
 - [x] An explicit song's "E" stays put after the title (it does not scroll), 6dp after it: a square tile 14sp on a side, corners 3/14 of its side, the letter "E" (9.5sp Bold) cut out so the background shows through, tile in accentInk; TalkBack "Explicit" (app:player/PlayerOverlay.kt:711-717, app:ui/common/SongTitle.kt:20-36, design:ExplicitMark.kt:34-62)
-- [x] Artist: body style (16sp Medium) in accentInk, one line, ellipsized (app:player/PlayerOverlay.kt:721-726, design:OctoType.kt:13)
+- [x] Artist: body style (16sp Medium) in accentInk, one line, ellipsized (app:player/PlayerOverlay.kt:721-726, design:SoulColdType.kt:13)
 - [x] Artist tap opens the artist page (closing the player) only when the song has a non-empty artist id; no press look; role Button; no click label (app:player/PlayerOverlay.kt:727-733)
 - [x] Library song: heart button, 44dp box, icon 24dp (app:player/PlayerOverlay.kt:765-791)
 - [x] Heart in Liked songs: filled heart, full content colour, glowing (app:player/PlayerOverlay.kt:783-788)
@@ -227,7 +227,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 
 - [x] A full-width row, buttons spread evenly, vertically centred: Previous, Play or Pause, Next (app:player/PlayerOverlay.kt:895-911)
 - [x] Each button is a 72dp touch box with no ripple (app:player/PlayerOverlay.kt:951-963)
-- [x] Icons in the content colour: previous (rewind glyph) 44dp, play or pause 56dp, next (fast-forward glyph) 44dp (app:player/PlayerOverlay.kt:902-909, design:OctoIcons.kt:9-12) (iPhone: SF Symbols at the same sizes)
+- [x] Icons in the content colour: previous (rewind glyph) 44dp, play or pause 56dp, next (fast-forward glyph) 44dp (app:player/PlayerOverlay.kt:902-909, design:SoulColdIcons.kt:9-12) (iPhone: SF Symbols at the same sizes)
 - [x] Press: the icon shrinks to 0.82 while held and springs back, spring(damping 0.45, stiffness 600) (app:player/PlayerOverlay.kt:946-948, 980-982)
 - [x] Previous nudges 8dp left and Next 8dp right on every tap: out over tween(90), back with spring(damping 0.5, stiffness 400); play and pause do not nudge (app:player/PlayerOverlay.kt:902, 909, 955-961, 983)
 - [x] Play and pause swap with a pop: the new icon fades in over tween(150) growing from 0.6, the old fades out over tween(100) shrinking to 0.6 (app:player/PlayerOverlay.kt:966-972)
@@ -253,7 +253,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] A full-width row, centred, 20dp between: Lyrics, Up next, Sleep timer, Shuffle, Repeat (app:player/PlayerOverlay.kt:631-666)
 - [x] Each: 44dp box, icon 22dp, no ripple, no press motion (app:player/PlayerOverlay.kt:1008-1033)
 - [x] On: full content colour with the glow; off: content colour at 45%, no glow (app:player/PlayerOverlay.kt:1026-1031)
-- [x] Glow (shared by every lit icon): two blurred copies under the sharp icon, 10dp blur at 60% x glow and 3dp blur at 70% x glow, unbounded edges; the glow fades in and out over tween(300, cubic-bezier(0.2, 0.8, 0.2, 1)), 150ms with reduced motion (design:GlowIcon.kt:17-53, design:OctoMotion.kt:48, 60, 103-149)
+- [x] Glow (shared by every lit icon): two blurred copies under the sharp icon, 10dp blur at 60% x glow and 3dp blur at 70% x glow, unbounded edges; the glow fades in and out over tween(300, cubic-bezier(0.2, 0.8, 0.2, 1)), 150ms with reduced motion (design:GlowIcon.kt:17-53, design:SoulColdMotion.kt:48, 60, 103-149)
 - [x] TalkBack for each: its name and a state; the state is "On"/"Off" unless given (app:player/PlayerOverlay.kt:1020-1023)
 - [x] Lyrics: lyrics icon; lit while lyrics mode is on; state "Showing"/"Hidden"; tap toggles lyrics mode (app:player/PlayerOverlay.kt:635-641, app:player/PlayerViewModel.kt:209-213)
 - [x] Up next: queue icon; never lit; tap opens the queue sheet; TalkBack "Up next", state "Off" (as built) (app:player/PlayerOverlay.kt:642-647)
@@ -274,13 +274,13 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] Every opening starts at the actions page (app:ui/menu/SongMenu.kt:87-95) (iPhone: a system Menu always opens at its first level)
 - [x] Card: 288dp wide, 6dp padding (app:ui/common/GlassMenu.kt:68-70, 161-172) (iPhone: system Menu)
 - [x] Header: 40dp artwork with 6dp corners, 12dp gap, title 14sp SemiBold white up to 2 lines, artist caption muted one line; padding 10dp sides, 6dp top, 8dp bottom; then a hairline (white 8%, 14dp in from the sides, 4dp above and below) (app:ui/menu/SongMenuPopup.kt:182-186, 317-321, app:ui/common/GlassMenu.kt:184-194, 252-275) (iPhone: system Menu; the song is the one on screen)
-- [x] Rows: at least 40dp, padding 14dp sides and 8dp top and bottom, white icon 20dp, 14dp gap, label 14sp; a quiet accent pill (corners 14dp) shows under the finger instead of a ripple; a row that leads to a page has a 18dp muted chevron (app:ui/common/GlassMenu.kt:196-250, design:OctoTokens.kt:90-94) (iPhone: system Menu rows with SF Symbols; pages are submenus)
+- [x] Rows: at least 40dp, padding 14dp sides and 8dp top and bottom, white icon 20dp, 14dp gap, label 14sp; a quiet accent pill (corners 14dp) shows under the finger instead of a ripple; a row that leads to a page has a 18dp muted chevron (app:ui/common/GlassMenu.kt:196-250, design:SoulColdTokens.kt:90-94) (iPhone: system Menu rows with SF Symbols; pages are submenus)
 - [x] Library song, group 1: Play next; Add to queue; Start radio (app:ui/menu/SongMenu.kt:168-171, 204-205) (iPhone: the first group is a ControlGroup row)
-- [x] Library song, group 2: "Add to last playlist: <name>" (only when a playlist was added to lately and still exists); "Add to playlist" (chevron); "Add to Liked songs" or "Remove from Liked songs"; "Rate" (chevron, detail "1 star"/"N stars" when rated); the download row (only for a song not on the phone or one kept downloaded); "Find higher quality" (only when an Octo server can find a FLAC for it) (app:ui/menu/SongMenu.kt:178-187, 206, app:ui/menu/SongMenuPopup.kt:224-280) (iPhone: Add to playlist and Rate are submenus; Rate shows the stars picked)
+- [x] Library song, group 2: "Add to last playlist: <name>" (only when a playlist was added to lately and still exists); "Add to playlist" (chevron); "Add to Liked songs" or "Remove from Liked songs"; "Rate" (chevron, detail "1 star"/"N stars" when rated); the download row (only for a song not on the phone or one kept downloaded); "Find higher quality" (only when an SoulCold server can find a FLAC for it) (app:ui/menu/SongMenu.kt:178-187, 206, app:ui/menu/SongMenuPopup.kt:224-280) (iPhone: Add to playlist and Rate are submenus; Rate shows the stars picked)
 - [x] Download row words and states: "Download" (tap downloads), "Waiting to download" and "Downloading" (disabled), "Remove download" (downloaded by hand, tap removes with "Download removed" and Undo), "Kept downloaded" (kept by a rule, disabled), "Download failed, try again" (tap retries) (app:ui/menu/SongMenu.kt:224-237, 265-267, app:ui/menu/SongMenuPopup.kt:245-259)
 - [x] Library song, group 3: Go to album; Go to artist (app:ui/menu/SongMenu.kt:188-189, 207)
 - [x] Library song, group 4: "Share link" (chevron, only when the server can share and has a copy); "Share file" (song file on the phone); "Set as ringtone" (on the phone); "Song info" (chevron); "Find songs" (when the server can run the song's search again) (app:ui/menu/SongMenu.kt:184-185, 190-198, 208, app:ui/menu/SongMenuPopup.kt:264-304) (iPhone: Share link is a submenu; Set as ringtone is left out, iOS lets no app set a ringtone)
-- [x] Library song, group 5 (soft red words, white icons): "Remove from my library" (managed family member); "Delete from phone" (on the phone); "Delete from disk" (chevron, when the server lets this user) (app:ui/menu/SongMenu.kt:190-195, 209, app:ui/menu/SongMenuPopup.kt:220-223, 289-299, design:OctoColors.kt:48-49) (iPhone: destructive menu rows)
+- [x] Library song, group 5 (soft red words, white icons): "Remove from my library" (managed family member); "Delete from phone" (on the phone); "Delete from disk" (chevron, when the server lets this user) (app:ui/menu/SongMenu.kt:190-195, 209, app:ui/menu/SongMenuPopup.kt:220-223, 289-299, design:SoulColdColors.kt:48-49) (iPhone: destructive menu rows)
 - [x] Song found online: Play next, Add to queue, Start radio / "Add to your library" ("Adding to your library" and "In your library" disabled with a check; or Save / "Remove from Saved" for a saving family member), "Request a copy" (family, chevron) / "Song info", "Find songs" (when supported) (app:ui/menu/SongMenu.kt:168-199, 216-222, app:ui/menu/SongMenuPopup.kt:202-219)
 - [x] Play next: the song goes right after the one on (under shuffle too), menu closes (app:ui/menu/SongMenuPopup.kt:190-193, app:playback/PlaybackConnection.kt:223-227)
 - [x] Add to queue: the song goes at the end (before songs Autoplay added), menu closes (app:ui/menu/SongMenuPopup.kt:194-197, app:playback/PlaybackConnection.kt:229, shared:playback/ShuffleQueue.kt:38-45)
@@ -306,7 +306,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] Reduced motion: fades only, over 80ms; phone animations off: appears at once (design:GlassPopup.kt:174-207) (iPhone: the system popover follows Reduce Motion)
 - [x] Closes on a tap outside the card (when the finger lifts) or on back (design:GlassPopup.kt:186-189, 230-239) (iPhone: a tap outside closes the popover; VoiceOver escape too)
 - [x] Back from the Speed page (opened from Sleep) goes back to Sleep instead of closing (app:player/PlayerOverlay.kt:289, design:PopupPages.kt:73-79) (iPhone: the back row, or the VoiceOver escape gesture, goes back to Sleep)
-- [x] Turning a page: the new page slides in from a third of its width on the side it goes (deeper comes from the right) with spring(damping 0.9, stiffness 500) and fades in over tween(180, delay 40, cubic-bezier(0.2, 0.8, 0.2, 1)); the old one slides a third the other way and fades out over tween(80); the card eases to the new size with the same spring, clipped (design:PopupPages.kt:89-117, design:OctoMotion.kt:26, 33-42) (iPhone: pages push from the side they go, on a spring)
+- [x] Turning a page: the new page slides in from a third of its width on the side it goes (deeper comes from the right) with spring(damping 0.9, stiffness 500) and fades in over tween(180, delay 40, cubic-bezier(0.2, 0.8, 0.2, 1)); the old one slides a third the other way and fades out over tween(80); the card eases to the new size with the same spring, clipped (design:PopupPages.kt:89-117, design:SoulColdMotion.kt:26, 33-42) (iPhone: pages push from the side they go, on a spring)
 - [x] Turning a page with reduced motion or animations off: fade in 80ms, fade out 40ms, the size snaps (design:PopupPages.kt:95-104) (iPhone: with Reduce motion pages cross-fade)
 - [x] A page whose own height changes eases to it with spring(damping 0.9, stiffness 500), snapping with reduced motion (design:PopupPages.kt:114-115) (iPhone: the popover eases to the page's size)
 
@@ -315,7 +315,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] Column 320dp wide that scrolls, padding 20dp sides, 18dp top, 10dp bottom (app:player/SleepSheet.kt:66-71)
 - [x] "Sleep timer" in body style (16sp Medium) white (app:player/SleepSheet.kt:72)
 - [x] With a timer set: 12dp, then a row (app:player/SleepSheet.kt:73-76)
-- [x] Counting: a large clock of the seconds left rounded up ((ms + 999) / 1000) as "m:ss" or "h:mm:ss", 32sp Black, -0.5sp tracking, tabular numbers, white, filling the row (app:player/SleepSheet.kt:77-83, design:OctoType.kt:9)
+- [x] Counting: a large clock of the seconds left rounded up ((ms + 999) / 1000) as "m:ss" or "h:mm:ss", 32sp Black, -0.5sp tracking, tabular numbers, white, filling the row (app:player/SleepSheet.kt:77-83, design:SoulColdType.kt:9)
 - [x] Song-based timer: its summary in body style white, at most 2 lines, ellipsized: "At the end of this song", "After 2 songs", "After <title>" (app:player/SleepSheet.kt:84-92, shared:playback/SleepPlan.kt:51-57)
 - [x] Then a "Cancel" glaze button: turns the timer off and closes the card (app:player/SleepSheet.kt:94-97)
 - [x] Counting: 12dp, then "+5 min" and "+10 min" glaze buttons 10dp apart; each adds that much and the card stays open (app:player/SleepSheet.kt:99-107, shared:playback/SleepPlan.kt:24-25)
@@ -323,7 +323,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] 20dp, then a wrapping row (10dp gaps across and down) of glaze buttons: "5 min", "15 min", "30 min", "45 min", "1 hour", "Custom" (app:player/SleepSheet.kt:109-121, shared:playback/SleepPlan.kt:21-22)
 - [x] A length starts a countdown of that many minutes (replacing any timer) and closes the card (app:player/SleepSheet.kt:115-118)
 - [x] "Custom" shows the custom minutes field below (app:player/SleepSheet.kt:120, 136-142)
-- [x] 16dp, "Stop after" in label style (13.5sp SemiBold) in the accent, 10dp, then a wrapping row (10dp gaps) of "This song", "2 songs", "3 songs", "5 songs"; each starts that timer and closes the card (app:player/SleepSheet.kt:122-135, shared:playback/SleepPlan.kt:27-28, design:OctoType.kt:16)
+- [x] 16dp, "Stop after" in label style (13.5sp SemiBold) in the accent, 10dp, then a wrapping row (10dp gaps) of "This song", "2 songs", "3 songs", "5 songs"; each starts that timer and closes the card (app:player/SleepSheet.kt:122-135, shared:playback/SleepPlan.kt:27-28, design:SoulColdType.kt:16)
 - [x] Custom field: 16dp, then a row: a sunken text field (digits only, at most 3 characters typed, placeholder "Minutes, 1 to 720", number keyboard with a Done key) that takes focus and opens the keyboard as it appears; 10dp; an accent "Start" button enabled only for 1 to 720 (app:player/SleepSheet.kt:173-194, shared:playback/SleepPlan.kt:30-31) (iPhone: numbers keyboard with a Done key)
 - [x] Done on the keyboard, or Start, starts the countdown and closes the card; an invalid value does nothing (app:player/SleepSheet.kt:138-141, 188, 192)
 - [x] The custom field is hidden again whenever the Sleep page is shown afresh (a new opening, or coming back from Speed) (app:player/SleepSheet.kt:64, design:PopupPages.kt:98-116)
@@ -360,11 +360,11 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] Under the slider, the common speeds "0.75x", "1x", "1.25x", "1.5x", each centred under its spot on the line (kept inside the width), caption tabular, white for the current speed and muted otherwise, padded 6dp across and 4dp down, no press look; a tap jumps straight to it (app:player/SpeedSheet.kt:163-191)
 - [x] Speed label format: "1x", "2x", "0.75x", "1.25x", "1.1x" (whole number alone; one decimal when the hundredths are 0; two otherwise) then "x" (shared:playback/Pace.kt:60-71)
 - [x] 16dp, then a row padded 4dp top and bottom: "Keep pitch" 14sp white with a caption under it (muted): "Voices sound as usual at any speed." when on, "Pitch rises and falls with the speed, like a record." when off; 12dp before the switch (app:player/SpeedSheet.kt:126-137)
-- [x] The switch: 36 by 22dp track, 18dp white thumb, accent track glowing faintly when on, white 18% recessed track when off, slides over 200ms, the thumb stretches to 1.18x toward where it goes while held (design:OctoSwitch.kt:34-38, 41-58, 68-151) (iPhone: Octo's switch)
+- [x] The switch: 36 by 22dp track, 18dp white thumb, accent track glowing faintly when on, white 18% recessed track when off, slides over 200ms, the thumb stretches to 1.18x toward where it goes while held (design:SoulColdSwitch.kt:34-38, 41-58, 68-151) (iPhone: SoulCold's switch)
 - [x] 12dp, then a row: "Pitch" 14sp white (fills) and the pitch label 14sp tabular ("+2 st", "0 st", "-3 st"), muted at 0 and white otherwise (app:player/SpeedSheet.kt:139-147, shared:playback/Pace.kt:73-74)
 - [x] Pitch slider: live, from -6 semitones at the left to +6 at the right in whole steps (round(fraction x 12) - 6); saved only when different; TalkBack "Pitch", state the label (app:player/SpeedSheet.kt:148-159, shared:playback/Pace.kt:20-21, 41-46)
 - [x] What the player is told: speed = the snapped speed; pitch = (1 with Keep pitch on, else the speed) x 2^(semitones / 12) (shared:playback/Pace.kt:48-58)
-- [x] Every change is heard at once and kept for every song and after restarts; defaults 1x, Keep pitch on, 0 semitones (app:player/PlayerSettings.kt:56-60, 265-275, app:playback/OctoPlaybackService.kt:229)
+- [x] Every change is heard at once and kept for every song and after restarts; defaults 1x, Keep pitch on, 0 semitones (app:player/PlayerSettings.kt:56-60, 265-275, app:playback/SoulColdPlaybackService.kt:229)
 - [x] Stored speed is snapped again when read, stored pitch is held to -6..+6 (app:player/PlayerSettings.kt:201-204)
 - [~] While casting the speed and pitch do not apply (the device player has no speed command) (app:output/RemotePlayer.kt:44-50, 558-585) (not on iPhone: Chromecast dropped; on AirPlay speed and pitch apply as on the phone)
 - [x] The same page also opens on its own as a card titled "Speed" from the playback settings, with no back row (app:player/SpeedSheet.kt:88-101) (iPhone: a popover from the Speed row in Playback settings, with no back row)
@@ -374,7 +374,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] The "Up next" button opens a panel rising from the bottom over a dimmed screen, inside the player (outside the pulled layer) (app:player/PlayerOverlay.kt:275, app:player/QueueSheet.kt:95) (iPhone: a system sheet with detents)
 - [x] Dim: black 45% over the whole screen, fading in and out over tween(200, cubic-bezier(0.2, 0.8, 0.2, 1)) (100ms with reduced motion); a tap on it closes the sheet (design:GlassSheet.kt:74-82) (iPhone: the system sheet's dim; a tap on it closes)
 - [x] Panel in: slides up from its full height with spring(damping 0.85, stiffness 400) (the spring is not reduced by Reduce motion) (design:GlassSheet.kt:83-86) (iPhone: the system sheet's own motion)
-- [x] Panel out: slides down by its full height over tween(200, cubic-bezier(0.4, 0, 1, 1)) (100ms with reduced motion) (design:GlassSheet.kt:86, design:OctoMotion.kt:75) (iPhone: the system sheet's own motion)
+- [x] Panel out: slides down by its full height over tween(200, cubic-bezier(0.4, 0, 1, 1)) (100ms with reduced motion) (design:GlassSheet.kt:86, design:SoulColdMotion.kt:75) (iPhone: the system sheet's own motion)
 - [x] Panel: full width, at most 70% of the screen's height, top corners 28dp, fill = page colour #0C0C0D mixed 5% toward the accent at 97% alpha (no blur), a shadow (blur 27.7dp, black 40%), a 1dp white 10% light line along the top inside edge, clear of the navigation bar (design:GlassSheet.kt:50-53, 94-105) (iPhone: a system sheet)
 - [x] Taps on the panel never reach the dim area (design:GlassSheet.kt:103-104)
 - [x] Handle: a 36 by 4dp pill in the muted colour, centred, in a full-width strip padded 12dp top and bottom (app:player/QueueSheet.kt:95, design:GlassSheet.kt:107-128) (iPhone: the sheet's drag indicator)
@@ -384,7 +384,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 
 ## 17. Queue sheet: heading, summary and tools
 
-- [x] "Up next" in section style (18sp Bold) white, padded 20dp each side (app:player/QueueSheet.kt:186-187, design:OctoType.kt:12)
+- [x] "Up next" in section style (18sp Bold) white, padded 20dp each side (app:player/QueueSheet.kt:186-187, design:SoulColdType.kt:12)
 - [x] Under it, a caption in the muted colour: "<songs> · <length>" of the listener's own songs still to come (after the song on now), plus " · N from Autoplay" when Autoplay added songs (app:player/QueueSheet.kt:188, 310-316)
 - [x] Song count words: "1 song", "N songs"; length: total seconds rounded to the nearest minute, "N min", or "H hr M min" from 60 minutes (app:ui/common/Layout.kt:76-82)
 - [x] The summary counts the rows as drawn, so it changes at once while a row is dragged or swiped away (app:player/QueueSheet.kt:169, 188)
@@ -485,7 +485,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - [x] A device row is chosen only while casting to it (not while connecting); tapping a device connects to it and closes the card (app:ui/output/OutputSheet.kt:176-192) (iPhone: the system AirPlay picker ticks the device in use; a tap moves the music there)
 - [~] Nothing found: "Looking for devices" while looking; then "No devices found. TVs and speakers show up here when they are on the same Wi-Fi as this phone." (or "Cast devices" in place of "TVs and speakers" when renderers are off) (app:ui/output/OutputSheet.kt:158-166) (not on iPhone: Chromecast and DLNA dropped, AirPlay instead; the system picker says when it finds nothing)
 - [~] Devices found and still looking: "Looking for more devices" (app:ui/output/OutputSheet.kt:167-169) (not on iPhone: Chromecast and DLNA dropped, AirPlay instead)
-- [~] Not on the phone: "Sound settings apply on this phone only" (app:ui/output/OutputSheet.kt:170) (not on iPhone: Chromecast dropped; on AirPlay the phone sends the sound, so Octo's sound settings still apply)
+- [~] Not on the phone: "Sound settings apply on this phone only" (app:ui/output/OutputSheet.kt:170) (not on iPhone: Chromecast dropped; on AirPlay the phone sends the sound, so SoulCold's sound settings still apply)
 - [~] Quiet lines: caption muted, padded 14dp across and 10dp down (app:ui/output/OutputSheet.kt:206-214) (not on iPhone: Chromecast and DLNA dropped, AirPlay instead)
 - [x] Device row: at least 52dp tall, corners 14dp, a ripple, TalkBack radio button; padding 14dp across, 10dp down, 12dp gaps; icon 20dp (white when chosen, accent otherwise); name 14sp white; detail caption muted; a white check 18dp when chosen (the same room kept empty otherwise); the chosen row in the darker pill (black 72%) (app:ui/output/OutputSheet.kt:216-251, design:Glaze.kt:66-68, 233-238) (iPhone: the system AirPlay picker)
 - [x] Choosing the device already casting or connecting does nothing (app:output/Outputs.kt:147-153) (iPhone: the system AirPlay picker)
@@ -502,7 +502,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 
 - [x] Four modes: Immersive (`Default`, the drifting wash), Artwork (the cover blurred and still), Colour (a flat fill of the cover's main colour), Classic (the four-colour moving mesh); default Immersive (app:player/immersive/BackgroundPrefs.kt:8-22, 26-28)
 - [x] Android draws Immersive only on Android 13+, showing Artwork in its place before that; Classic's live mesh also needs Android 13. Every iPhone can draw both, so the iPhone always draws the chosen mode (app:player/immersive/PlayerBackground.kt:86-89, app:player/MeshBackground.kt:115-116)
-- [x] Immersive moves only when Live background is on AND Octo's Reduce motion is off AND the phone's animations are on; otherwise it is the same wash held still (covers still fade into each other) (app:player/immersive/PlayerBackground.kt:112-117)
+- [x] Immersive moves only when Live background is on AND SoulCold's Reduce motion is off AND the phone's animations are on; otherwise it is the same wash held still (covers still fade into each other) (app:player/immersive/PlayerBackground.kt:112-117)
 - [x] Classic moves when Live background is on (Reduce motion is not checked for Classic, as built); when off it shows the blurred cover at 60% (app:player/immersive/PlayerBackground.kt:123-129)
 - [x] The tempo and the prepared cover are only worked out while a background that uses them shows (app:player/immersive/PlayerBackground.kt:55-84)
 - [x] Tempo: the song's beats a minute from its files' tags or its server, when any copy has one (app:player/immersive/PlayerBackground.kt:67-73)
@@ -612,7 +612,7 @@ Values marked "Compose default", "Material3 default", "Media3 default" or "reord
 - `app:ui/common/Swipes.kt`: drag axis, swipe skip, swipe up. Tests: `appTest:ui/common/SwipesTest.kt`
 - `app:ui/common/PressSpot.kt` (`menuAnchor`, the 2 s press window) and `design:GlassPopup.kt` (`placePopup`): where cards open. Tests: `appTest:ui/common/PopupPagesTest.kt`, `appTest:ui/common/GlassPopupTest.kt`
 - `design:PopupPages.kt` (`PageTrail`): page trail, back, restart. Tests: `appTest:ui/common/PopupPagesTest.kt`
-- `design:IconAccents.kt` (`accentStrength`, `accentPose`): the like pulse. No phone test; desktop tests in `desktop-design/src/test/kotlin/app/winters/octo/design/TokensTest.kt`
+- `design:IconAccents.kt` (`accentStrength`, `accentPose`): the like pulse. No phone test; desktop tests in `desktop-design/src/test/kotlin/app/soulcold/design/TokensTest.kt`
 - `app:ui/common/Layout.kt` (`asClock`, `asLength`, `songs`): time and length words. No test of its own.
 - `app:output/RemoteQueue.kt` (`playsOnReturn`): whether music plays on coming back to the phone. Tests: `appTest:output/RemoteQueueTest.kt`
 - `app:ui/menu/SongMenu.kt` (`songActions`, `songMenuGroups`, `menuPlace`, `nextRating`, `keepOfflineLabel`, `keepOfflineEnabled`, `downloadLabel`): the song menu's rows. Tests: `appTest:ui/menu/SongActionsTest.kt`, `appTest:ui/menu/MenuGroupsTest.kt`, `appTest:ui/menu/MenuPlaceTest.kt`

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A list shared to Octo from another app, as the share extension leaves it for the app: the
+/// A list shared to SoulCold from another app, as the share extension leaves it for the app: the
 /// text itself (a list, or a link to one), or a file with its name and type.
 public struct ShareDrop: Codable, Sendable, Equatable {
     public enum Kind: String, Codable, Sendable {
@@ -91,9 +91,9 @@ public struct ShareInbox: Sendable {
 }
 
 /// The App Group the app and its share extension share, for the share inbox.
-public enum OctoAppGroup {
+public enum SoulColdAppGroup {
     /// The group as the app asks for it.
-    public static let name = "group.app.winters.octo"
+    public static let name = "group.app.soulcold"
     /// The prefix xtool's signing gives every identifier: "XTL-" and part of the signing
     /// identity, then the identifier asked for.
     static let signedPrefix = "XTL-"
@@ -116,8 +116,8 @@ public enum OctoAppGroup {
         return groups.first { $0.hasSuffix(String(name.dropFirst("group.".count))) } ?? groups.first
     }
 
-    /// The group a signed bundle id implies: "XTL-1A2B3C4D.app.winters.octo" (or its share
-    /// extension, one part longer) means "group.XTL-1A2B3C4D.app.winters.octo".
+    /// The group a signed bundle id implies: "XTL-1A2B3C4D.app.soulcold" (or its share
+    /// extension, one part longer) means "group.XTL-1A2B3C4D.app.soulcold".
     static func fromBundleID(_ bundleID: String?) -> String {
         guard let bundleID, bundleID.hasPrefix(signedPrefix), let prefix = bundleID.split(separator: ".").first else { return name }
         return "group.\(prefix).\(name.dropFirst("group.".count))"

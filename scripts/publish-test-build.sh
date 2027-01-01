@@ -7,7 +7,7 @@
 # Usage: scripts/publish-test-build.sh "What changed, in a line or two"
 set -euo pipefail
 
-REPO="winters27/octo-android-builds"
+REPO="yangxiaobai118/soulcold-android-builds"
 cd "$(dirname "$0")/.."
 
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
@@ -20,15 +20,15 @@ version="0.2.0.${build}-debug"
 commit=$(git rev-parse --short HEAD)
 notes="${1:-Test build from ${commit}.}"
 
-./gradlew :app:assembleDebug -PoctoBuild="$build" -q
+./gradlew :app:assembleDebug -PsoulcoldBuild="$build" -q
 
 apk="app/build/outputs/apk/debug/app-debug.apk"
-named="app/build/outputs/apk/debug/octo-${version}.apk"
+named="app/build/outputs/apk/debug/soulcold-${version}.apk"
 cp "$apk" "$named"
 
 gh release create "$version" "$named" \
   --repo "$REPO" \
-  --title "Octo ${version}" \
+  --title "SoulCold ${version}" \
   --notes "${notes}
 
 Built from ${commit}."

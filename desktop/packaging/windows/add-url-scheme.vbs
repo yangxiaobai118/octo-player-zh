@@ -1,6 +1,6 @@
-' Adds the octo:// URL scheme to an Octo MSI, for the user who installs it,
-' so a family link's "Open in Octo" opens the app from the first moment, and
-' the keys go with it when Octo is removed. Octo writes the same keys itself
+' Adds the soulcold:// URL scheme to an SoulCold MSI, for the user who installs it,
+' so a family link's "Open in SoulCold" opens the app from the first moment, and
+' the keys go with it when SoulCold is removed. SoulCold writes the same keys itself
 ' when it runs from somewhere new (system/LinkRegistration.kt).
 '
 ' cscript //nologo add-url-scheme.vbs <path to the .msi>
@@ -29,16 +29,16 @@ Sub Run(sql)
   view.Close
 End Sub
 
-If Not Has("SELECT `Component` FROM `Component` WHERE `Component` = 'OctoUrlScheme'") Then
+If Not Has("SELECT `Component` FROM `Component` WHERE `Component` = 'SoulColdUrlScheme'") Then
   ' Attributes 4: the key path is a registry value.
-  Run "INSERT INTO `Component` (`Component`, `ComponentId`, `Directory_`, `Attributes`, `KeyPath`) VALUES ('OctoUrlScheme', '{4671120F-1428-548A-A515-2ECBC7C90F74}', 'INSTALLDIR', 4, 'OctoUrlKey')"
+  Run "INSERT INTO `Component` (`Component`, `ComponentId`, `Directory_`, `Attributes`, `KeyPath`) VALUES ('SoulColdUrlScheme', '{4671120F-1428-548A-A515-2ECBC7C90F74}', 'INSTALLDIR', 4, 'SoulColdUrlKey')"
   ' Root 1 is HKEY_CURRENT_USER. "#%" with nothing after it is an empty
   ' string, which is all "URL Protocol" needs to be.
-  Run "INSERT INTO `Registry` (`Registry`, `Root`, `Key`, `Name`, `Value`, `Component_`) VALUES ('OctoUrlKey', 1, 'Software\Classes\octo', '', 'URL:Octo', 'OctoUrlScheme')"
-  Run "INSERT INTO `Registry` (`Registry`, `Root`, `Key`, `Name`, `Value`, `Component_`) VALUES ('OctoUrlProtocol', 1, 'Software\Classes\octo', 'URL Protocol', '#%', 'OctoUrlScheme')"
-  Run "INSERT INTO `Registry` (`Registry`, `Root`, `Key`, `Name`, `Value`, `Component_`) VALUES ('OctoUrlIcon', 1, 'Software\Classes\octo\DefaultIcon', '', '""[INSTALLDIR]Octo.exe"",0', 'OctoUrlScheme')"
-  Run "INSERT INTO `Registry` (`Registry`, `Root`, `Key`, `Name`, `Value`, `Component_`) VALUES ('OctoUrlOpen', 1, 'Software\Classes\octo\shell\open\command', '', '""[INSTALLDIR]Octo.exe"" ""%1""', 'OctoUrlScheme')"
-  Run "INSERT INTO `FeatureComponents` (`Feature_`, `Component_`) VALUES ('DefaultFeature', 'OctoUrlScheme')"
+  Run "INSERT INTO `Registry` (`Registry`, `Root`, `Key`, `Name`, `Value`, `Component_`) VALUES ('SoulColdUrlKey', 1, 'Software\Classes\soulcold', '', 'URL:SoulCold', 'SoulColdUrlScheme')"
+  Run "INSERT INTO `Registry` (`Registry`, `Root`, `Key`, `Name`, `Value`, `Component_`) VALUES ('SoulColdUrlProtocol', 1, 'Software\Classes\soulcold', 'URL Protocol', '#%', 'SoulColdUrlScheme')"
+  Run "INSERT INTO `Registry` (`Registry`, `Root`, `Key`, `Name`, `Value`, `Component_`) VALUES ('SoulColdUrlIcon', 1, 'Software\Classes\soulcold\DefaultIcon', '', '""[INSTALLDIR]SoulCold.exe"",0', 'SoulColdUrlScheme')"
+  Run "INSERT INTO `Registry` (`Registry`, `Root`, `Key`, `Name`, `Value`, `Component_`) VALUES ('SoulColdUrlOpen', 1, 'Software\Classes\soulcold\shell\open\command', '', '""[INSTALLDIR]SoulCold.exe"" ""%1""', 'SoulColdUrlScheme')"
+  Run "INSERT INTO `FeatureComponents` (`Feature_`, `Component_`) VALUES ('DefaultFeature', 'SoulColdUrlScheme')"
   db.Commit
 End If
-WScript.Echo "octo:// is registered by " & msi
+WScript.Echo "soulcold:// is registered by " & msi

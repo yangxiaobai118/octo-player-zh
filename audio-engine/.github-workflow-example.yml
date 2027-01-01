@@ -16,11 +16,11 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            library: octo_audio.dll
+            library: soulcold_audio.dll
           - os: macos-latest
-            library: libocto_audio.dylib
+            library: libsoulcold_audio.dylib
           - os: ubuntu-latest
-            library: libocto_audio.so
+            library: libsoulcold_audio.so
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -62,5 +62,5 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: octo-audio-${{ runner.os }}
+          name: soulcold-audio-${{ runner.os }}
           path: audio-engine/target/release/${{ matrix.library }}

@@ -1,36 +1,36 @@
 # Parity contract: shell and design system
 
-Read from octo-player `origin/main` 0f11df0f (2026-10-11). Every item below is what the Android app does today, with the file and line it comes from.
+Read from soulcold-player `origin/main` 0f11df0f (2026-10-11). Every item below is what the Android app does today, with the file and line it comes from.
 
 ## How to read this
 
 Path roots used in the references:
 
-- `ui/...`, `ambient/...`, `player/...`, `playback/...`, `family/...`, `data/...`, `MainActivity.kt` are under `app/src/main/java/app/winters/octo/`.
-- `design/...` is under `design/src/main/java/app/winters/octo/design/`.
-- `shared/...` is under `shared/core/src/commonMain/kotlin/app/winters/octo/`.
-- `subsonic/...` is under `subsonic/src/main/kotlin/app/winters/octo/subsonic/`.
+- `ui/...`, `ambient/...`, `player/...`, `playback/...`, `family/...`, `data/...`, `MainActivity.kt` are under `app/src/main/java/app/soulcold/`.
+- `design/...` is under `design/src/main/java/app/soulcold/design/`.
+- `shared/...` is under `shared/core/src/commonMain/kotlin/app/soulcold/`.
+- `subsonic/...` is under `subsonic/src/main/kotlin/app/soulcold/subsonic/`.
 - `res/...` is `app/src/main/res/...`; `icons.json` is `tools/icons/icons.json`.
 
 Units: `dp` maps to iOS points one to one; `sp` maps to points that scale with Dynamic Type. Blur values are given as the CSS value the code names, then what Android draws (`shadowBlur(B)` = B x 0.866 dp, a Gaussian of sigma B/2; `backdropBlur(B)` = B x 1.732 dp, a Gaussian of sigma B). A spring written `spring(d, s)` is damping ratio d, stiffness s. A tween with no easing named uses Compose's default FastOutSlowIn, cubic (0.4, 0, 0.2, 1).
 
-Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every glaze on iPhone is Apple's native glass. The glass recipes below still fix each surface's shape, size, film darkness, shadow and placement, and which surfaces are glass at all.
+Glass on iPhone: the 2026-10-07 decision (soulcold-ios-native-glass) is that every glaze on iPhone is Apple's native glass. The glass recipes below still fix each surface's shape, size, film darkness, shadow and placement, and which surfaces are glass at all.
 
 ## 1. App frame and launch
 
-- [x] The window background before the first frame is `#0C0C0D` (`octo_background`), so launch never flashes (res/values/themes.xml:3, res/values/colors.xml:2) (iPhone: the launch screen's background color LaunchBackground, #0C0C0D)
-- [x] The launch screen (Android 12 and up) shows the logo's octopus alone (`splash_octopus`) over `#0C0C0D`, not the icon's lavender tile (res/values-v31/themes.xml:5) (iPhone: the launch screen shows the LaunchOctopus image alone on #0C0C0D)
+- [x] The window background before the first frame is `#0C0C0D` (`soulcold_background`), so launch never flashes (res/values/themes.xml:3, res/values/colors.xml:2) (iPhone: the launch screen's background color LaunchBackground, #0C0C0D)
+- [x] The launch screen (Android 12 and up) shows the logo's snowflake alone (`splash_snowflake`) over `#0C0C0D`, not the icon's lavender tile (res/values-v31/themes.xml:5) (iPhone: the launch screen shows the LaunchSnowflake image alone on #0C0C0D)
 - [x] The app draws edge to edge: content runs under the status bar and navigation bar, each piece padding itself (MainActivity.kt:56) (iPhone: backgrounds ignore the safe areas; each piece pads itself)
 - [x] The app opens straight on the library; there is no sign-in gate, servers are an optional add-on (MainActivity.kt:57)
-- [x] The content tree is `OctoTheme { ProvideOfflineMarks { ProvideAdoptedFinds { ProvideLearnedLengths { MainShell(...) } } } }`; `ProvideAdoptedFinds` is where Reduce motion is provided to everything (MainActivity.kt:58, ui/common/NotInLibrary.kt:102) (iPhone: the motion setting reaches every view through the environment (motionScaled))
-- [x] The whole shell sits on a full-screen box filled with `OctoColors.Background` `#0C0C0D` (ui/nav/MainShell.kt:264)
-- [x] The theme is dark only: Material dark scheme with primary = Accent `#97B1B9`, background `#0C0C0D`, surface `#1A1A1B`, onBackground and onSurface white, error `#EF4444`; every other scheme slot keeps Material's dark baseline (design/OctoTheme.kt:9) (iPhone: dark only (UIUserInterfaceStyle Dark, preferredColorScheme dark), tinted with the accent)
-- [x] The theme sets no typography or font family: all app text is the platform's default sans font (Roboto on Android, so SF on iPhone); only playlist covers use Inter Display and codes use JetBrains Mono (design/OctoTheme.kt:9, design/CoverFonts.kt:10, design/MonoFont.kt:10) (iPhone: SF everywhere; Inter Display for playlist covers; SF Mono stands in for JetBrains Mono)
+- [x] The content tree is `SoulColdTheme { ProvideOfflineMarks { ProvideAdoptedFinds { ProvideLearnedLengths { MainShell(...) } } } }`; `ProvideAdoptedFinds` is where Reduce motion is provided to everything (MainActivity.kt:58, ui/common/NotInLibrary.kt:102) (iPhone: the motion setting reaches every view through the environment (motionScaled))
+- [x] The whole shell sits on a full-screen box filled with `SoulColdColors.Background` `#0C0C0D` (ui/nav/MainShell.kt:264)
+- [x] The theme is dark only: Material dark scheme with primary = Accent `#97B1B9`, background `#0C0C0D`, surface `#1A1A1B`, onBackground and onSurface white, error `#EF4444`; every other scheme slot keeps Material's dark baseline (design/SoulColdTheme.kt:9) (iPhone: dark only (UIUserInterfaceStyle Dark, preferredColorScheme dark), tinted with the accent)
+- [x] The theme sets no typography or font family: all app text is the platform's default sans font (Roboto on Android, so SF on iPhone); only playlist covers use Inter Display and codes use JetBrains Mono (design/SoulColdTheme.kt:9, design/CoverFonts.kt:10, design/MonoFont.kt:10) (iPhone: SF everywhere; Inter Display for playlist covers; SF Mono stands in for JetBrains Mono)
 - [x] Each time the app returns to the foreground the shell re-reads the phone library's access, since it can change in system settings while away (`library.refresh()` on resume) (ui/nav/MainShell.kt:226)
 - [x] The shell provides to every page: the frosting source (`LocalHaze`), the press spot, the song menu, playlist sheets, disconnect prompt, choice sheet, share sheet, feedback, page artworks, `open(page)` for the current tab, and `NowMark(trackId, isPlaying)` for marking the playing row (ui/nav/MainShell.kt:249) (iPhone: environment objects and values (router, library actions, page artworks, now mark); menus and sheets are the system's)
 - [x] `NowMark` defaults to no song and not playing; any list reads it to mark the row of the song on now without watching the player (ui/common/NowPlayingMark.kt:9)
 - [x] The app becoming visible connects to the playback service and checks the server for a queue left on another device; going to the background releases it (MainActivity.kt:133) (iPhone: becoming active checks the server for a queue left on another device; the player lives in the app)
-- [~] On leaving the app (not a rotation), a ready app update set to "When I leave Octo" installs unless music is playing (MainActivity.kt:144) (not on iPhone: an iPhone app cannot install its own update; a found update says where to get it)
+- [~] On leaving the app (not a rotation), a ready app update set to "When I leave SoulCold" installs unless music is playing (MainActivity.kt:144) (not on iPhone: an iPhone app cannot install its own update; a found update says where to get it)
 - [x] While casting, the hardware volume buttons step the cast device's volume instead of the phone's (MainActivity.kt:121) (iPhone: with AirPlay the side buttons set the speaker's volume, as iOS does)
 
 ## 2. Tabs, back stacks and routes
@@ -66,7 +66,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] `LiveListEditRoute(id, start)` edits a live list, or makes a new one (id null) begun from a page's filters (`start`); once a new one is saved the editor is popped and the new live list's page is pushed in its place; saving an existing one just pops (ui/nav/Routes.kt:54, ui/nav/MainShell.kt:393) (iPhone: once a new one is saved the editor closes and the new live list's page opens)
 - [x] A live list's options sheet can open its editor; that goes through the menu path, closing the player first (ui/nav/MainShell.kt:247)
 - [x] `SignInRoute` shows the sign-in form; `EditConnectionRoute` the same form editing the saved connection; `ServerFormRoute(form, id, note)` the form for a kept server with `form` one of Add, Edit, SignIn and an optional note shown first (ui/nav/Routes.kt:55, ui/nav/MainShell.kt:399) (iPhone: the sign-in form as a full screen cover, in each of its modes with the note first)
-- [x] `OctoAdminRoute` shows Octo admin; `ImportRoute` shows Import (ui/nav/MainShell.kt:402)
+- [x] `SoulColdAdminRoute` shows SoulCold admin; `ImportRoute` shows Import (ui/nav/MainShell.kt:402)
 - [x] `FamilyRoute` shows Family; its Import action pushes `ImportRoute` (ui/nav/MainShell.kt:404)
 - [x] `FamilyJoinRoute(link)` shows the sign-in form filled in from the parsed family link (ui/nav/MainShell.kt:405) (iPhone: the join form opens as a full screen cover filled in from the link)
 - [x] `ChartsRoute`, `SoundRoute`, `SharesRoute`, `RadioStationsRoute` show Charts, Sound, Shares, Radio stations (ui/nav/MainShell.kt:406)
@@ -77,19 +77,19 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 ## 3. Arrivals from outside (family links, shares, widget, shortcuts)
 
 - [x] A family notice tapped (action `OPEN_FAMILY`) opens Family: the shell switches to the Settings tab and pushes `FamilyRoute` on top of whatever that tab shows (MainActivity.kt:100, ui/nav/MainShell.kt:171) (iPhone: a tapped notice switches to Settings and pushes Family)
-- [x] A family link opened (`octo://join`, `octo://signin`, `octo://handover`) switches to the Settings tab and pushes `FamilyJoinRoute` with the link in the app's own `octo://` form; the sign-in form opens filled in (MainActivity.kt:101, ui/nav/MainShell.kt:178) (iPhone: the link opens the join form as a full screen cover from its octo:// form)
+- [x] A family link opened (`soulcold://join`, `soulcold://signin`, `soulcold://handover`) switches to the Settings tab and pushes `FamilyJoinRoute` with the link in the app's own `soulcold://` form; the sign-in form opens filled in (MainActivity.kt:101, ui/nav/MainShell.kt:178) (iPhone: the link opens the join form as a full screen cover from its soulcold:// form)
 - [x] The pending family open is consumed once (`opened()`) before navigating, so it never repeats (ui/nav/MainShell.kt:173) (iPhone: the open is taken once and cleared)
 - [x] The Settings stack is pushed onto, not reset, so arriving twice pushes two pages (ui/nav/MainShell.kt:175)
 - [x] An intent replayed from recents (launched from history) is ignored for family links, the widget's open-player, shares and shortcuts (MainActivity.kt:98, MainActivity.kt:110, ui/imports/ImportShare.kt:87) (iPhone: iOS never replays a link, a share, a widget tap or a quick action)
 - [x] The intent the app was started with is not handled again after a rotation (only when there is no saved state) (MainActivity.kt:61) (iPhone: iOS hands each opening once)
 - [x] When the app comes to the front, a family link on the clipboard is offered once per distinct clipboard text: a feedback line "A family invite is on the clipboard" (invite) or "A family sign-in link is on the clipboard" (other kinds) with the action "Use it", which opens the join form (MainActivity.kt:87, family/FamilyHub.kt:94) (iPhone: checked when the scene becomes active, after iOS's own pattern check)
 - [x] Clipboard text is trimmed; blank or non-family text is ignored silently (family/FamilyHub.kt:95)
-- [x] A list shared to Octo (`text/plain`, `text/csv`, `text/comma-separated-values`, as a file or as text) switches to the Settings tab and pushes `ImportRoute` unless Import is already on top; Import itself takes the share (ui/nav/MainShell.kt:185, ui/imports/ImportShare.kt:28)
+- [x] A list shared to SoulCold (`text/plain`, `text/csv`, `text/comma-separated-values`, as a file or as text) switches to the Settings tab and pushes `ImportRoute` unless Import is already on top; Import itself takes the share (ui/nav/MainShell.kt:185, ui/imports/ImportShare.kt:28)
 - [x] A shared file wins over shared text, since apps often add a line of text to a file (ui/imports/ImportShare.kt:36)
 - [x] A home screen widget's artwork or title asks for the full player; the request is a counter, so each tap counts even if the value was already set (MainActivity.kt:52, MainActivity.kt:108)
 - [x] A request for the player sets the player open; it shows as soon as a song is loaded, and if nothing is loaded it stays pending and the player opens whenever a song next loads (ui/nav/MainShell.kt:203, ui/nav/MainShell.kt:319)
-- [x] Launcher shortcuts (Shuffle all, Liked, Recently added, Resume) and "Open with Octo" play once the screen is resumed, then open the player when playback started; an empty source shows "No songs in your library yet", "No liked songs yet", or "Octo cannot open that file" instead (MainActivity.kt:66)
-- [x] A voice request ("Play X on Octo") hands the words to the playback service; saying nothing in particular shuffles everything (MainActivity.kt:115) (iPhone: Siri and App Intents hand the words to the voice rules; no words shuffle everything)
+- [x] Launcher shortcuts (Shuffle all, Liked, Recently added, Resume) and "Open with SoulCold" play once the screen is resumed, then open the player when playback started; an empty source shows "No songs in your library yet", "No liked songs yet", or "SoulCold cannot open that file" instead (MainActivity.kt:66)
+- [x] A voice request ("Play X on SoulCold") hands the words to the playback service; saying nothing in particular shuffles everything (MainActivity.kt:115) (iPhone: Siri and App Intents hand the words to the voice rules; no words shuffle everything)
 
 ## 4. Page motion
 
@@ -101,7 +101,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Changing tab: the new tab fades in over 220 ms after a 40 ms delay (default easing) while scaling from 0.97 to 1 over 260 ms on cubic (0.2, 0.8, 0.2, 1); the old tab fades out over 100 ms (default easing); nothing slides (ui/nav/PageMotion.kt:43)
 - [x] A change counts as a tab change only on the frame the selected tab differs from the last one drawn; a family link or share that switches tab and pushes a page together uses the tab motion (ui/nav/MainShell.kt:147, ui/nav/MainShell.kt:275)
 - [x] Reduce motion: opening and going back only cross-fade, nothing travels: fade in 90 ms, fade out 70 ms (180 and 140 halved), default easing (ui/nav/PageMotion.kt:49)
-- [x] Reduce motion: changing tab has no scale (0.97 becomes 1.0) and its times halve: fade in 110 ms after 20 ms, fade out 50 ms (ui/nav/PageMotion.kt:44, design/OctoMotion.kt:105)
+- [x] Reduce motion: changing tab has no scale (0.97 becomes 1.0) and its times halve: fade in 110 ms after 20 ms, fade out 50 ms (ui/nav/PageMotion.kt:44, design/SoulColdMotion.kt:105)
 - [~] Turned sideways, pages are padded horizontally clear of the camera cutout and a side navigation bar; the ambient glow behind them still fills the whole screen (ui/nav/MainShell.kt:274, ui/nav/MainShell.kt:357) (not on iPhone: the iPhone app is held upright (portrait only in Info.plist), so there is no sideways layout; Brandon to confirm)
 
 ## 5. Shell layers, in drawing order
@@ -137,7 +137,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 
 - [x] The tray's tabs are laid out in a row of the full tray width with 6 dp side padding, four equal columns; column width = (full tray width - 12) / 4 (ui/nav/BottomBar.kt:211, ui/nav/BottomBar.kt:242)
 - [x] Each tab is an icon only, 23 dp, centered in its column, the whole column height (56 dp) tappable, with no press ripple or highlight (ui/nav/BottomBar.kt:94, ui/nav/BottomBar.kt:292)
-- [x] Tab icons, Phosphor: Home `house` (selected `house` fill), Search `magnifying-glass` (selected fill), Library `cards` (selected fill), Settings `gear` (selected fill) (ui/nav/BottomBar.kt:83, design/OctoIcons.kt:117, icons.json) (iPhone: SF Symbols house, magnifyingglass, square.stack and gearshape, filled for the selected tab)
+- [x] Tab icons, Phosphor: Home `house` (selected `house` fill), Search `magnifying-glass` (selected fill), Library `cards` (selected fill), Settings `gear` (selected fill) (ui/nav/BottomBar.kt:83, design/SoulColdIcons.kt:117, icons.json) (iPhone: SF Symbols house, magnifyingglass, square.stack and gearshape, filled for the selected tab)
 - [x] Unselected tabs are white; the selected tab shows its filled icon in the accent `#97B1B9`; the color change animates with Compose's default color spring (damping 1, stiffness 1500) (ui/nav/BottomBar.kt:286)
 - [x] The selected tab sits in a darker pill: 62 dp wide, 44 dp tall, black at 72%, fully rounded, unlit (no glass lighting) (ui/nav/BottomBar.kt:212, ui/nav/BottomBar.kt:230, design/Glaze.kt:68)
 - [x] The pill's x = 6 + column x index + (column - 62) / 2, centered on its tab, vertically centered (ui/nav/BottomBar.kt:214)
@@ -226,7 +226,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 
 ## 13. Downloads pill
 
-- [x] The pill shows only while one or more songs are on their way into the library and the signed-in server keeps a downloads list (an Octo server listing `octoAcquisitions` at version 2); never on plain Subsonic, never signed out (ui/downloads/DownloadsPill.kt:123, data/ServerDownloads.kt:56)
+- [x] The pill shows only while one or more songs are on their way into the library and the signed-in server keeps a downloads list (an SoulCold server listing `octoAcquisitions` at version 2); never on plain Subsonic, never signed out (ui/downloads/DownloadsPill.kt:123, data/ServerDownloads.kt:56)
 - [x] It sits at the bottom right, 20 dp from the right edge and 80 dp above the bottom inset (14 gap + 56 bar + 10), just above the bar (ui/nav/MainShell.kt:316)
 - [x] It is hidden with the bar while the player is open (fade out 300 ms, fade in 300 ms) (ui/nav/MainShell.kt:310)
 - [x] It is 36 dp tall, at most 280 dp wide, a capsule of the floating glaze (bar glass), clipped to the capsule so its outer shadows do not show (ui/downloads/DownloadsPill.kt:128) (iPhone: a Liquid Glass capsule, 36 tall, at most 280 wide)
@@ -249,7 +249,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Accessibility: one merged element, role Button, click label "Show server downloads", read as "<spoken>. Show server downloads" (ui/downloads/DownloadsPill.kt:134)
 - [x] Spoken text with a lead: "<step words>, <title>" plus ". N more on the way" when the server's running rows number more than one (unlisted asks are not counted here, unlike the "+N" chip) (shared/ui/downloads/Downloads.kt:340)
 - [x] Spoken text with no lead: "N downloading" (ui/downloads/DownloadsPill.kt:126)
-- [x] The ring stays still (no turn, pulse, fill easing or check morph) when Octo's Reduce motion is on or the phone's animations are off (ui/downloads/DownloadsPill.kt:122)
+- [x] The ring stays still (no turn, pulse, fill easing or check morph) when SoulCold's Reduce motion is on or the phone's animations are off (ui/downloads/DownloadsPill.kt:122)
 - [x] The feedback toast sits at the same height and draws over the pill when both show (ui/common/Feedback.kt:129, ui/nav/MainShell.kt:350) (iPhone: the message floats in its own window above the pill)
 
 ## 14. Feedback toasts
@@ -269,7 +269,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Tapping a message with no action dismisses it (no ripple); a message with an action is only dismissed by its action or its timer (ui/common/Feedback.kt:149)
 - [x] Entrance: alpha 0 to 1, scale 0.92 to 1 and a rise from 10 dp lower, from the bottom center, on `spring(0.85, 500)` (ui/common/Feedback.kt:120, ui/common/Feedback.kt:134)
 - [x] Exit: back to 0 over 160 ms on FastOutLinearIn, cubic (0.4, 0, 1, 1), then removed (ui/common/Feedback.kt:124)
-- [x] With the phone's animations off (only that, not Octo's Reduce motion) it only fades: in and out over 120 ms, no scale or rise (ui/common/Feedback.kt:112, ui/common/Feedback.kt:137) (iPhone: the phone's Reduce Motion stands in for animations off)
+- [x] With the phone's animations off (only that, not SoulCold's Reduce motion) it only fades: in and out over 120 ms, no scale or rise (ui/common/Feedback.kt:112, ui/common/Feedback.kt:137) (iPhone: the phone's Reduce Motion stands in for animations off)
 - [x] Accessibility: a polite live region, so the line is read out when it appears (ui/common/Feedback.kt:147) (iPhone: a VoiceOver announcement as it appears)
 
 ## 15. Selection mode and the selection bar
@@ -311,11 +311,11 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] The answers list is 220 to 320 dp wide (as wide as its widest line within that), padded 6 dp, with the title on top (13.5 sp SemiBold, accent colour, padding 14 dp sides, 10 top, 6 bottom) (ui/common/ChoiceSheet.kt:164, ui/common/GlassMenu.kt:89) (iPhone: the system menu with the title over its answers)
 - [x] Answers scroll when taller than the popup may be (ui/common/ChoiceSheet.kt:174) (iPhone: the system menu scrolls when long)
 - [x] Picking an answer runs it, then closes the list (ui/common/ChoiceSheet.kt:170)
-- [x] Each answer row: at least 40 dp tall, 14 dp corners, padding 14 by 10 dp, label 14 sp white, optional detail line 12 sp TextMuted (ui/common/GlassMenu.kt:119, design/OctoTokens.kt:93) (iPhone: system menu items, with the detail as each item's subtitle)
+- [x] Each answer row: at least 40 dp tall, 14 dp corners, padding 14 by 10 dp, label 14 sp white, optional detail line 12 sp TextMuted (ui/common/GlassMenu.kt:119, design/SoulColdTokens.kt:93) (iPhone: system menu items, with the detail as each item's subtitle)
 - [x] The chosen answer sits in the darker pill (black 72%, 14 dp corners) with an 18 dp white check at its end; every pickable row keeps the check's 18 dp room so the width never depends on the choice (ui/common/GlassMenu.kt:138, ui/common/GlassMenu.kt:150) (iPhone: the system checkmark on the chosen answer)
 - [x] A disabled answer is TextMuted, with its detail saying why, and cannot be picked (ui/common/ChoiceSheet.kt:38, ui/common/GlassMenu.kt:145) (iPhone: a disabled system menu item, its subtitle saying why)
 - [x] Hairlines 1 dp, white at 8%, inset 14 dp each side, between rows; no hairline touches the chosen row; the 1 dp is kept even when not drawn so rows never shift (ui/common/GlassMenu.kt:56, ui/common/GlassMenu.kt:99) (iPhone: the system menu's own separators)
-- [x] A row under the finger shows the press pill at once (accent selected tint at 55%), not on the chosen row; no ripple (ui/common/GlassMenu.kt:112, ui/common/GlassMenu.kt:126, design/OctoColors.kt:46) (iPhone: the system menu's own press highlight)
+- [x] A row under the finger shows the press pill at once (accent selected tint at 55%), not on the chosen row; no ripple (ui/common/GlassMenu.kt:112, ui/common/GlassMenu.kt:126, design/SoulColdColors.kt:46) (iPhone: the system menu's own press highlight)
 - [x] With a chosen answer the rows are radio buttons in a group; with none chosen (selected below 0) they are plain buttons (ui/common/GlassMenu.kt:78, ui/common/GlassMenu.kt:130) (iPhone: picker items with a checkmark when one is chosen, plain buttons when none is)
 - [x] Menu kit, width: a glass menu page is 288 dp wide, padded 6 dp, with a fixed header and a scrolling body (ui/common/GlassMenu.kt:70, ui/common/GlassMenu.kt:162) (iPhone: system menus and their submenus)
 - [x] Menu kit, action row: at least 40 dp tall, padding 14 by 8 dp, 14 dp gaps, 20 dp white icon (TextMuted when disabled), label 14 sp white (soft red `#FF3B30` at 85% when destructive, TextMuted when disabled, icon stays white), optional 12 sp TextMuted detail, an 18 dp TextMuted chevron (`caret-right`) when it opens a page; press pill as above (ui/common/GlassMenu.kt:202) (iPhone: system menu actions with SF Symbols; destructive ones in red)
@@ -337,8 +337,8 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 ## 18. Page frame pieces
 
 - [x] Screen padding: top = status bar + 8 dp (+ any extra), bottom = navigation bar + 120 dp so content ends above the floating bar (ui/common/Layout.kt:25)
-- [x] Screen title: 32 sp Black weight, letter spacing -0.5 sp, white, padding 20 dp sides, 8 dp top, 16 dp bottom (ui/common/Layout.kt:32, design/OctoType.kt:9)
-- [x] Section title: 18 sp Bold white, padding 20 dp sides, 10 dp top and bottom (ui/common/Layout.kt:42, design/OctoType.kt:12)
+- [x] Screen title: 32 sp Black weight, letter spacing -0.5 sp, white, padding 20 dp sides, 8 dp top, 16 dp bottom (ui/common/Layout.kt:32, design/SoulColdType.kt:9)
+- [x] Section title: 18 sp Bold white, padding 20 dp sides, 10 dp top and bottom (ui/common/Layout.kt:42, design/SoulColdType.kt:12)
 - [x] Back button on detail pages: a 40 dp floating glaze circle frosting the page layer, Phosphor `arrow-left` 20 dp white, label "Back", placed below the status bar with 16 dp start and 8 dp top padding (ui/common/Layout.kt:56) (iPhone: a 40 point Liquid Glass circle with the SF Symbol chevron.left, labeled Back)
 - [x] The back button presses like a chrome button: the glass pops to 1.05 and the icon dips to 0.96 over 80 ms, no ripple (design/GlazedIconButton.kt:37) (iPhone: the system bar's back button; Liquid Glass answers the press itself)
 - [x] Detail pages start 56 dp lower to clear the back button (`DetailTopGap`) (ui/common/Layout.kt:52)
@@ -367,7 +367,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Each page belongs to an area: Home area = Home, Charts (ambient/AmbientSource.kt:52)
 - [x] Search area = Search (ambient/AmbientSource.kt:53)
 - [x] Library area = Library, Albums, Artists, Songs, Genres, Folders, Playlists, Liked, Downloads, Favourites, Album, Artist, Online album, Online artist, Genre, Playlist, wherever they were opened from (ambient/AmbientSource.kt:54)
-- [x] Settings area = Settings, Sound, Sign in, Edit connection, Server form, Octo admin, Import, Family, Family join, Shares, Radio stations, any Settings page (ambient/AmbientSource.kt:59)
+- [x] Settings area = Settings, Sound, Sign in, Edit connection, Server form, SoulCold admin, Import, Family, Family join, Shares, Radio stations, any Settings page (ambient/AmbientSource.kt:59)
 - [x] Pages with no area get no glow: live list, live list editor, history, library health, health check, recently removed (ambient/AmbientSource.kt:62)
 - [x] Source rules in order: settings not read yet means no glow (so a glow turned off never flashes at launch); no area means none; area switched off or strength Off means none (ambient/AmbientSource.kt:78)
 - [x] Album, artist, online album and online artist pages glow with their own cover when "use their own artwork" is on and the page has registered its cover, even with nothing playing (ambient/AmbientSource.kt:81)
@@ -378,7 +378,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] The quiet set: `#2A3438`, `#1A1A1B`, `#3A4A50`, `#0A0B0F` (player/ArtworkPalette.kt:31)
 - [x] The colour cache keeps the last 32 artworks (player/ArtworkPalette.kt:42)
 - [x] Each colour is clamped before it glows: same hue, saturation at most 0.55, lightness at most 0.5 (white becomes `#808080`, pure red `#C63939`) (ambient/AmbientPrefs.kt:57, ambient/AmbientPrefs.kt:65)
-- [x] The field shows at 14% (Subtle) or 24% (Rich) over the page background; at Rich, white and accent text keep 4.5:1 contrast over every colour (ambient/AmbientPrefs.kt:41, app/src/test/java/app/winters/octo/ambient/AmbienceTest.kt)
+- [x] The field shows at 14% (Subtle) or 24% (Rich) over the page background; at Rich, white and accent text keep 4.5:1 contrast over every colour (ambient/AmbientPrefs.kt:41, app/src/test/java/app/soulcold/ambient/AmbienceTest.kt)
 - [x] Toward the bottom it fades: a gradient from clear at 35% of the height to the page background at 40% at the bottom, drawn only while the glow shows (ambient/AmbientLayer.kt:85, ambient/AmbientLayer.kt:270)
 - [x] Changes of colour and of strength cross over 800 ms (default easing); turning to none keeps the old colours while their strength fades to 0 (ambient/AmbientLayer.kt:75, ambient/AmbientLayer.kt:169, ambient/AmbientLayer.kt:242)
 - [x] Below a strength of 0.002 nothing is drawn (ambient/AmbientLayer.kt:268)
@@ -388,7 +388,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Drift time is kept, so the pools carry on from where they stopped (ambient/AmbientLayer.kt:245)
 - [x] The glow redraws only its own layer; pages over it are never redrawn for it (ambient/AmbientLayer.kt:232) (iPhone: the glow draws only its own view; pages over it are not redrawn)
 - [x] Defaults: strength Subtle, every area on, bar tint on, album and artist pages use their own artwork (ambient/AmbientPrefs.kt:19)
-- [x] An unknown strength in a backup reads as the default, Subtle (app/src/test/java/app/winters/octo/ambient/AmbienceTest.kt)
+- [x] An unknown strength in a backup reads as the default, Subtle (app/src/test/java/app/soulcold/ambient/AmbienceTest.kt)
 - [x] Settings, Appearance page: a 72 dp preview strip (14 dp corners, page background) showing the glow still at the chosen strength, with the song on now's title (14 sp white) and artist (12 sp accent), or "Nothing playing" and "The glow takes its colours from the song on now."; 16 dp text padding (ambient/AmbientLayer.kt:202, ui/settings/AppearancePage.kt:80)
 - [x] Setting "Ambient colour from the artwork" with choices "Off" (The plain dark background everywhere.), "Subtle" (A faint glow of the artwork's colours behind the pages.), "Rich" (A fuller glow, still kept dark enough for text.) (ui/settings/AppearancePage.kt:38, ui/settings/SettingsIndex.kt:149)
 - [x] When not Off, a group "Where it shows" with switches "Home", "Library", "Search", "Settings", "Mini player and bar" (helper "A trace of the song's colour in its glass."), "Album and artist pages use their own artwork" (helper "The glow follows the page's album or artist, not the song.") (ui/settings/AppearancePage.kt:91)
@@ -396,72 +396,72 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 
 ## 20. Reduce motion
 
-- [x] Reduce motion is on when Octo's own "Reduce motion" setting is on or the phone's animator duration scale is 0; the phone setting is re-read each time the app returns (ui/common/NotInLibrary.kt:102, ui/common/ReduceMotion.kt:24) (iPhone: Octo's own Reduce motion or the phone's Reduce Motion, read live)
-- [x] Octo's setting defaults to off; it lives under Appearance, group "Motion", switch "Reduce motion", helper "Backgrounds and lyrics hold still. On by itself when the phone's animations are off." (player/PlayerSettings.kt:80, ui/settings/AppearancePage.kt:123)
-- [x] Reduced, the motion scale makes travel, lift and growth zero and halves every token duration (fades and colour changes still happen, twice as fast) (design/OctoMotion.kt:121)
-- [x] A token duration after the scale is rounded to the nearest millisecond (design/OctoMotion.kt:105)
-- [x] A scale factor after the scale is 1 + (base - 1) x distance, so 1.05 becomes 1.0 when reduced (design/OctoMotion.kt:111)
-- [x] The phone's own animation speed is not applied twice: only its "off" counts, as reduced (design/OctoMotion.kt:129) (iPhone: iOS gives no animation speed; only its Reduce Motion counts)
+- [x] Reduce motion is on when SoulCold's own "Reduce motion" setting is on or the phone's animator duration scale is 0; the phone setting is re-read each time the app returns (ui/common/NotInLibrary.kt:102, ui/common/ReduceMotion.kt:24) (iPhone: SoulCold's own Reduce motion or the phone's Reduce Motion, read live)
+- [x] SoulCold's setting defaults to off; it lives under Appearance, group "Motion", switch "Reduce motion", helper "Backgrounds and lyrics hold still. On by itself when the phone's animations are off." (player/PlayerSettings.kt:80, ui/settings/AppearancePage.kt:123)
+- [x] Reduced, the motion scale makes travel, lift and growth zero and halves every token duration (fades and colour changes still happen, twice as fast) (design/SoulColdMotion.kt:121)
+- [x] A token duration after the scale is rounded to the nearest millisecond (design/SoulColdMotion.kt:105)
+- [x] A scale factor after the scale is 1 + (base - 1) x distance, so 1.05 becomes 1.0 when reduced (design/SoulColdMotion.kt:111)
+- [x] The phone's own animation speed is not applied twice: only its "off" counts, as reduced (design/SoulColdMotion.kt:129) (iPhone: iOS gives no animation speed; only its Reduce Motion counts)
 - [x] Not shortened by Reduce motion (kept as they are): the bar's shape spring, the tab pill spring, the bar swipe lean and settle, the bar and pill fades (300 ms), the player fade (400/300 ms), the sheet's rise spring, the selection bar's enter and exit (ui/nav/BottomBar.kt:125, ui/nav/MainShell.kt:287, design/GlassSheet.kt:85, ui/common/SelectionBar.kt:102)
-- [x] The feedback toast only calms for the phone's animations-off, not Octo's setting (ui/common/Feedback.kt:112)
+- [x] The feedback toast only calms for the phone's animations-off, not SoulCold's setting (ui/common/Feedback.kt:112)
 
 ## 21. Colours
 
-- [x] Background `#0C0C0D` (design/OctoColors.kt:14)
-- [x] Background secondary: white at 3%, a wash that tints glass panels (design/OctoColors.kt:16)
-- [x] Background tertiary `#1A1A1B`: the solid surface under cards and glazed controls, and the artwork placeholder tile (design/OctoColors.kt:18)
-- [x] Accent `#97B1B9` (design/OctoColors.kt:19)
-- [x] Surface raised: `#1A1A1B` mixed 6% toward the accent, `#222324` (design/OctoColors.kt:22)
-- [x] Accent hover `#ADC4CC` (design/OctoColors.kt:23)
-- [x] Text primary white; text secondary = accent; text muted = accent at 80% (5.8:1 on the page) (design/OctoColors.kt:24)
-- [x] Error `#EF4444` (design/OctoColors.kt:30)
-- [x] Accent tonal: `#1E1E1E` mixed 10% toward the accent, `#2A2D2E`, a standard button's resting fill (design/OctoColors.kt:35)
-- [x] Accent selected: black mixed 40% toward the accent, `#3C474A`, a selected list row (design/OctoColors.kt:39)
-- [x] Focus ring colour: accent at 70% (design/OctoColors.kt:42)
-- [x] Menu press: accent selected at 55% (design/OctoColors.kt:46)
-- [x] Destructive words: `#FF3B30` at 85% (design/OctoColors.kt:49)
-- [x] Signal colours: red `#FF3B30`, orange `#FF9500`, yellow `#FFCC00`, green `#28CD41`, blue `#007AFF` (design/OctoColors.kt:52)
-- [x] Mixing is channel by channel in sRGB, like a stylesheet's mix (design/OctoColors.kt:6)
+- [x] Background `#0C0C0D` (design/SoulColdColors.kt:14)
+- [x] Background secondary: white at 3%, a wash that tints glass panels (design/SoulColdColors.kt:16)
+- [x] Background tertiary `#1A1A1B`: the solid surface under cards and glazed controls, and the artwork placeholder tile (design/SoulColdColors.kt:18)
+- [x] Accent `#97B1B9` (design/SoulColdColors.kt:19)
+- [x] Surface raised: `#1A1A1B` mixed 6% toward the accent, `#222324` (design/SoulColdColors.kt:22)
+- [x] Accent hover `#ADC4CC` (design/SoulColdColors.kt:23)
+- [x] Text primary white; text secondary = accent; text muted = accent at 80% (5.8:1 on the page) (design/SoulColdColors.kt:24)
+- [x] Error `#EF4444` (design/SoulColdColors.kt:30)
+- [x] Accent tonal: `#1E1E1E` mixed 10% toward the accent, `#2A2D2E`, a standard button's resting fill (design/SoulColdColors.kt:35)
+- [x] Accent selected: black mixed 40% toward the accent, `#3C474A`, a selected list row (design/SoulColdColors.kt:39)
+- [x] Focus ring colour: accent at 70% (design/SoulColdColors.kt:42)
+- [x] Menu press: accent selected at 55% (design/SoulColdColors.kt:46)
+- [x] Destructive words: `#FF3B30` at 85% (design/SoulColdColors.kt:49)
+- [x] Signal colours: red `#FF3B30`, orange `#FF9500`, yellow `#FFCC00`, green `#28CD41`, blue `#007AFF` (design/SoulColdColors.kt:52)
+- [x] Mixing is channel by channel in sRGB, like a stylesheet's mix (design/SoulColdColors.kt:6)
 - [x] Accent fill (the filled button): accent mixed 45% toward black, `#536166` (design/AccentButton.kt:19)
-- [x] Sheet fill: background mixed 5% toward the accent, `#131416`, at 97% (design/GlassSheet.kt:53) (iPhone: system sheets wear iOS's own sheet material; the token stays for Octo's own panels)
-- [x] Ink: white at 85% (primary), 55% (secondary), 25% (tertiary, disabled words and placeholders), 10% (quaternary, hover fills and hairlines), 5% (quinary, resting fills) (design/OctoTokens.kt:26)
-- [x] A control that cannot be used right now is drawn at 50% opacity (design/OctoTokens.kt:49)
-- [x] Perceived lightness is CIE L* from relative luminance, 0 to 1; words on a fill turn black above 0.58, white at or below (design/OctoTokens.kt:118, design/OctoTokens.kt:125)
+- [x] Sheet fill: background mixed 5% toward the accent, `#131416`, at 97% (design/GlassSheet.kt:53) (iPhone: system sheets wear iOS's own sheet material; the token stays for SoulCold's own panels)
+- [x] Ink: white at 85% (primary), 55% (secondary), 25% (tertiary, disabled words and placeholders), 10% (quaternary, hover fills and hairlines), 5% (quinary, resting fills) (design/SoulColdTokens.kt:26)
+- [x] A control that cannot be used right now is drawn at 50% opacity (design/SoulColdTokens.kt:49)
+- [x] Perceived lightness is CIE L* from relative luminance, 0 to 1; words on a fill turn black above 0.58, white at or below (design/SoulColdTokens.kt:118, design/SoulColdTokens.kt:125)
 
 ## 22. Shapes, type and shadows
 
-- [x] Radii: chrome 10, chrome small 6, list row 12, artwork 3 / 6 / 8 / 12 (XS / S / M / L), dialog 12, misc 2 / 4 / 6 / 8 dp; pill = fully round (design/OctoTokens.kt:53)
+- [x] Radii: chrome 10, chrome small 6, list row 12, artwork 3 / 6 / 8 / 12 (XS / S / M / L), dialog 12, misc 2 / 4 / 6 / 8 dp; pill = fully round (design/SoulColdTokens.kt:53)
 - [x] Artwork default corner 6 dp (design/Artwork.kt:11)
-- [x] Menu row height: 30 dp for a pointer, 40 dp for touch (the phone uses 40) (design/OctoTokens.kt:91)
-- [x] Type: display 32 sp Black, letter spacing -0.5 sp (design/OctoType.kt:9)
-- [x] Type: title 24 sp Black (design/OctoType.kt:10)
-- [x] Type: headline 20 sp Bold (design/OctoType.kt:11)
-- [x] Type: section 18 sp Bold (design/OctoType.kt:12)
-- [x] Type: body 16 sp Medium (design/OctoType.kt:13)
-- [x] Type: body small 14 sp Normal (design/OctoType.kt:14)
-- [x] Type: caption 12 sp Normal (design/OctoType.kt:15)
-- [x] Type: label 13.5 sp SemiBold (design/OctoType.kt:16)
-- [x] Type colours are set where text is used, never in the scale (design/OctoType.kt:7)
-- [x] Raised shadow (hero cover): blur 40 CSS, black 55%, 8 dp down (design/OctoTokens.kt:104)
-- [x] Lift shadow (grid artwork): blur 14 CSS, black 10%, 4 dp down (design/OctoTokens.kt:108)
-- [x] Chrome shadow: blur 12 CSS black 10% 4 dp down, plus blur 2 CSS black 2% 1 dp down (design/OctoTokens.kt:112)
+- [x] Menu row height: 30 dp for a pointer, 40 dp for touch (the phone uses 40) (design/SoulColdTokens.kt:91)
+- [x] Type: display 32 sp Black, letter spacing -0.5 sp (design/SoulColdType.kt:9)
+- [x] Type: title 24 sp Black (design/SoulColdType.kt:10)
+- [x] Type: headline 20 sp Bold (design/SoulColdType.kt:11)
+- [x] Type: section 18 sp Bold (design/SoulColdType.kt:12)
+- [x] Type: body 16 sp Medium (design/SoulColdType.kt:13)
+- [x] Type: body small 14 sp Normal (design/SoulColdType.kt:14)
+- [x] Type: caption 12 sp Normal (design/SoulColdType.kt:15)
+- [x] Type: label 13.5 sp SemiBold (design/SoulColdType.kt:16)
+- [x] Type colours are set where text is used, never in the scale (design/SoulColdType.kt:7)
+- [x] Raised shadow (hero cover): blur 40 CSS, black 55%, 8 dp down (design/SoulColdTokens.kt:104)
+- [x] Lift shadow (grid artwork): blur 14 CSS, black 10%, 4 dp down (design/SoulColdTokens.kt:108)
+- [x] Chrome shadow: blur 12 CSS black 10% 4 dp down, plus blur 2 CSS black 2% 1 dp down (design/SoulColdTokens.kt:112)
 - [x] Elevation 1: blur 2 CSS black 20% 1 dp down, plus blur 6 CSS black 12% 2 dp down (design/GlassPanel.kt:39)
 - [x] Elevation 3: blur 4 CSS black 25% 2 dp down, blur 16 CSS black 20% 8 dp down, blur 32 CSS black 15% 16 dp down (design/GlassPanel.kt:44)
-- [x] Focus ring: a 2 dp line just outside the edge in accent 70%, faded in by strength over 300 ms (design/OctoTokens.kt:134, design/Buttons.kt:94) (iPhone: the ring shows for keyboard focus, which an iPhone rarely has)
+- [x] Focus ring: a 2 dp line just outside the edge in accent 70%, faded in by strength over 300 ms (design/SoulColdTokens.kt:134, design/Buttons.kt:94) (iPhone: the ring shows for keyboard focus, which an iPhone rarely has)
 - [x] Artwork rim: a 1 dp inner line of `#C8C8C8` at 16% on the picture itself, only on covers 96 dp and larger (design/Artwork.kt:15, ui/common/Artwork.kt:28)
 
 ## 23. Motion tokens
 
-- [x] Springs: soft (0.75, 400), snappy (0.65, 600), bouncy (0.5, 400), jelly (0.55, 300), smooth (0.75, 1500), calm (0.9, 500) (design/OctoMotion.kt:17)
-- [x] Durations (ms, before the scale): press 80, hover 140, swap 160, fill 180, card 200, neutral 300, squeeze 340, scrub 400 (design/OctoMotion.kt:31)
-- [x] Easings: Spring cubic (0.2, 0.8, 0.2, 1), the default for every token tween (design/OctoMotion.kt:60, design/OctoMotion.kt:148)
-- [x] Easings: Overshoot (0.34, 1.56, 0.64, 1); Bounce (0.45, -0.05, 0.15, 1.05); Smooth (0.65, 0.05, 0.36, 1); Snappy (0, 0, 0, 1); EaseIn (0.4, 0, 1, 1); Sweep (0.5, 0, 0.75, 0) (design/OctoMotion.kt:63)
-- [x] Press: a control pressed scales to 0.96; a large surface (row, card) to 0.985; a chrome button's glass pops to 1.05; small lift 1 dp, medium lift 2 dp (design/OctoMotion.kt:82)
+- [x] Springs: soft (0.75, 400), snappy (0.65, 600), bouncy (0.5, 400), jelly (0.55, 300), smooth (0.75, 1500), calm (0.9, 500) (design/SoulColdMotion.kt:17)
+- [x] Durations (ms, before the scale): press 80, hover 140, swap 160, fill 180, card 200, neutral 300, squeeze 340, scrub 400 (design/SoulColdMotion.kt:31)
+- [x] Easings: Spring cubic (0.2, 0.8, 0.2, 1), the default for every token tween (design/SoulColdMotion.kt:60, design/SoulColdMotion.kt:148)
+- [x] Easings: Overshoot (0.34, 1.56, 0.64, 1); Bounce (0.45, -0.05, 0.15, 1.05); Smooth (0.65, 0.05, 0.36, 1); Snappy (0, 0, 0, 1); EaseIn (0.4, 0, 1, 1); Sweep (0.5, 0, 0.75, 0) (design/SoulColdMotion.kt:63)
+- [x] Press: a control pressed scales to 0.96; a large surface (row, card) to 0.985; a chrome button's glass pops to 1.05; small lift 1 dp, medium lift 2 dp (design/SoulColdMotion.kt:82)
 - [x] Squeeze: a large surface held goes to 0.985 over 170 ms (half the squeeze) and back (design/Buttons.kt:101)
 
 ## 24. Glass: the glaze
 
-- [x] One material, lit two ways: Rest (ring 0.10, inner 0.07, spec 0.34, soft spec 0.14, lift 0) and Lifted under the finger (ring 0.17, inner 0.10, spec 0.46, soft spec 0.19, lift 0.07); every value is an accent alpha (design/Glaze.kt:39) (iPhone: Apple's Liquid Glass lights itself; Octo's rest and lifted recipe is not drawn)
+- [x] One material, lit two ways: Rest (ring 0.10, inner 0.07, spec 0.34, soft spec 0.14, lift 0) and Lifted under the finger (ring 0.17, inner 0.10, spec 0.46, soft spec 0.19, lift 0.07); every value is an accent alpha (design/Glaze.kt:39) (iPhone: Apple's Liquid Glass lights itself; SoulCold's rest and lifted recipe is not drawn)
 - [x] Default film: black at 16%; clear film (fully transparent) for glass over one smooth field such as the player background (design/Glaze.kt:59, design/Glaze.kt:64) (iPhone: the film tints the Liquid Glass; clear glass where a smooth field lies under it)
 - [x] Default frost: backdrop blur 4 CSS (sigma 4), saturation 1.1, no noise; where blur is unavailable the fill falls back to a `#1A1A1B` tint (design/Glaze.kt:78, design/Glaze.kt:90) (iPhone: Liquid Glass's own frost)
 - [x] Outside: a 0.5 dp black 38% contour, a black 5% contact line 1 dp down, a blur 3 CSS black 10% drop 1 dp down (design/Glaze.kt:134) (iPhone: Liquid Glass's own edge and contact shadow)
@@ -472,7 +472,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Content sits centered on the glass by default (design/Glaze.kt:139)
 - [x] Floating glaze (bar, toast, pill, selection bar, back button): the glaze plus a pooled shadow cast by the shape inset 12 dp on every side, blur 24 CSS, black 45%, 8 dp down, so it pools under the glass (design/Glaze.kt:198)
 - [x] Floating glaze places its content at the top start of its box unless the content aligns itself (unlike the plain glaze, which centers it) (design/Glaze.kt:210, design/Glaze.kt:229) (iPhone: SwiftUI places content as each view lays it out)
-- [x] Floating glaze with halo (menus): also an even dark halo all round (blur 20 CSS, black 50%) and a 1 dp white 6% hairline just inside the rim (design/Glaze.kt:211, design/Glaze.kt:226) (iPhone: system menus draw their own plate; floatingGlass keeps the dark halo for Octo's own)
+- [x] Floating glaze with halo (menus): also an even dark halo all round (blur 20 CSS, black 50%) and a 1 dp white 6% hairline just inside the rim (design/Glaze.kt:211, design/Glaze.kt:226) (iPhone: system menus draw their own plate; floatingGlass keeps the dark halo for SoulCold's own)
 - [x] Selected pill inside a glaze: black at 72%, unlit (design/Glaze.kt:68, design/Glaze.kt:236)
 - [x] Selected list row: accent selected `#3C474A`, 12 dp corners, a white 28% line 1 dp down and a white 12% line 2 dp down inside the top, a black 14% line 1 dp up inside the bottom (design/Glaze.kt:244)
 - [x] Dark glass (chrome over artwork or video): film `#282828` at 50%, frost 32 CSS, saturation 1.4, with the glaze's rim, specular and pooled shadow (design/Materials.kt:30) (iPhone: Liquid Glass with a #282828 film at 50% and the pooled shadow)
@@ -534,7 +534,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Every button state animates: pressed scale 0.96 over 80 ms; under the pointer a 1 dp rise over 140 ms; hover shade white 10% over 180 ms; press shade black 10% over 80 ms; focus ring over 300 ms; all on cubic (0.2, 0.8, 0.2, 1) and the motion scale (design/Buttons.kt:73) (iPhone: pressed scale 0.96 over 80 ms; an iPhone has no pointer to hover, and focus rings show for keyboard focus)
 - [x] Button label: optional icon 8 dp before the words; words one line, ellipsized, 13.5 sp SemiBold at the size's font size; while loading the words keep their room (hidden) and a spinner of the icon size turns in their place (design/Buttons.kt:140)
 - [x] Accent button: a capsule glaze inset filled `#536166`, large by default (50 dp, dense 40); words black or white by the fill's lightness (white on `#536166`); disabled at 50% and not tappable; not tappable while loading; no ripple (design/AccentButton.kt:26) (iPhone: a Liquid Glass capsule with the #536166 film, words by its lightness, disabled at 50%)
-- [x] Accent button tonal variant: fill `#2A2D2E` (design/AccentButton.kt:22, design/OctoColors.kt:35)
+- [x] Accent button tonal variant: fill `#2A2D2E` (design/AccentButton.kt:22, design/SoulColdColors.kt:35)
 - [x] Glaze button (the quieter one): the lit glaze capsule, Lifted while pressed, white words; an optional tint lays 20% of a colour into the film over the black 16% (design/GlazeButton.kt:24) (iPhone: lit Liquid Glass with white words; a tint lays a fifth of a color into its film)
 - [x] Chrome button: 38 by 38 dp alone, 38 by 30 inside a group; an 18 dp white icon (design/ChromeButtons.kt:35, design/ChromeButtons.kt:67)
 - [x] Chrome button pressed: the glass pops to 1.05 while the icon dips to 0.96, over 80 ms; under the pointer the icon grows to 1.05 over 140 ms (design/GlazedIconButton.kt:37)
@@ -554,13 +554,13 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Text input sunk in: a dark inner shadow from the top left (offset 4 dp, blur 7 CSS, black 50%) and a light one from the bottom right (offset -4 dp, blur 7 CSS, white 10%); focused they deepen to offset 5 dp, blur 9 CSS, black 60% and white 15% (design/GlassInput.kt:85)
 - [x] Text input focus: a 1.5 dp accent 60% ring fades in; the focus depth animates over 200 ms on Overshoot (so the shadows briefly pass their focused depth, while ring and fill are clamped) (design/GlassInput.kt:56, design/GlassInput.kt:80)
 - [x] Text input: optional leading and trailing pieces around the field (design/GlassInput.kt:101)
-- [x] Switch sizes (track width, height, thumb): small 30, 18, 14; default 36, 22, 18; large 44, 26, 22 dp; 2 dp between track edge and thumb (design/OctoSwitch.kt:34)
-- [x] Switch off: track white 18%, recessed by a black 22% shade 0.5 dp down inside the top (blur 1.5 CSS) (design/OctoSwitch.kt:62, design/OctoSwitch.kt:116)
-- [x] Switch on: accent track with an accent glow beneath (blur 5 CSS, 1 dp down, 30%) (design/OctoSwitch.kt:100)
-- [x] Switch: a faint white 5% drop 0.5 dp below, and a 0.5 dp white 6% inner rim (design/OctoSwitch.kt:107, design/OctoSwitch.kt:123)
-- [x] Switch thumb: white, with black 18% and black 12% shadows 0.5 and 1 dp down; it slides over 200 ms on cubic (0.2, 0.8, 0.2, 1) (design/OctoSwitch.kt:81, design/OctoSwitch.kt:139)
-- [x] Switch held: the thumb stretches up to 1.18 times wide toward where it is going, keeping the edge on the side it is leaving, over 80 ms; no stretch with Reduce motion (design/OctoSwitch.kt:44, design/OctoSwitch.kt:53, design/OctoSwitch.kt:82)
-- [x] Switch: role Switch, toggles on tap, no ripple; disabled at 50% (design/OctoSwitch.kt:126) (iPhone: a button with the toggle trait, no ripple; disabled at 50%)
+- [x] Switch sizes (track width, height, thumb): small 30, 18, 14; default 36, 22, 18; large 44, 26, 22 dp; 2 dp between track edge and thumb (design/SoulColdSwitch.kt:34)
+- [x] Switch off: track white 18%, recessed by a black 22% shade 0.5 dp down inside the top (blur 1.5 CSS) (design/SoulColdSwitch.kt:62, design/SoulColdSwitch.kt:116)
+- [x] Switch on: accent track with an accent glow beneath (blur 5 CSS, 1 dp down, 30%) (design/SoulColdSwitch.kt:100)
+- [x] Switch: a faint white 5% drop 0.5 dp below, and a 0.5 dp white 6% inner rim (design/SoulColdSwitch.kt:107, design/SoulColdSwitch.kt:123)
+- [x] Switch thumb: white, with black 18% and black 12% shadows 0.5 and 1 dp down; it slides over 200 ms on cubic (0.2, 0.8, 0.2, 1) (design/SoulColdSwitch.kt:81, design/SoulColdSwitch.kt:139)
+- [x] Switch held: the thumb stretches up to 1.18 times wide toward where it is going, keeping the edge on the side it is leaving, over 80 ms; no stretch with Reduce motion (design/SoulColdSwitch.kt:44, design/SoulColdSwitch.kt:53, design/SoulColdSwitch.kt:82)
+- [x] Switch: role Switch, toggles on tap, no ripple; disabled at 50% (design/SoulColdSwitch.kt:126) (iPhone: a button with the toggle trait, no ripple; disabled at 50%)
 
 ## 29. Sliders, bars and marks
 
@@ -607,7 +607,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 
 ## 32. Icons
 
-- [x] Icons are Phosphor Icons 2.1.1 (MIT), drawn on a 24 grid, filled paths, tinted in place (design/OctoIcons.kt:3, icons.json) (iPhone: SF Symbols in place of Phosphor, tinted in place)
+- [x] Icons are Phosphor Icons 2.1.1 (MIT), drawn on a 24 grid, filled paths, tinted in place (design/SoulColdIcons.kt:3, icons.json) (iPhone: SF Symbols in place of Phosphor, tinted in place)
 - [x] Transport glyphs are Fill weight drawn at 0.8 of the square: `skip-back` (previous), `skip-forward` (next), `play`, `pause` (icons.json) (iPhone: filled SF Symbols for previous, next, play and pause)
 - [x] Fill weight for things that are on: `heart` fill (liked), `star` fill, `push-pin` fill, `arrow-circle-down` fill (downloaded), `screencast` fill (casting), and the selected tabs `house`, `magnifying-glass`, `cards`, `gear` (icons.json) (iPhone: filled SF Symbols for liked, rated, pinned, downloaded, AirPlay and the selected tabs)
 - [x] Bold weight: `dots-three` (more); Light weight: `plus` (the not-in-library mark) (icons.json) (iPhone: SF Symbols ellipsis and plus)
@@ -617,7 +617,7 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 - [x] Regular weight, navigation: `caret-right`, `caret-left`, `caret-down`, `arrow-left` (back), `house`, `magnifying-glass`, `gear` (icons.json) (iPhone: SF Symbols chevron.right, chevron.left, chevron.down, house, magnifyingglass and gearshape)
 - [x] Regular weight, downloads: `cloud`, `check`, `download-simple`, `arrow-circle-down` (downloading), `plus` (add to library) (icons.json) (iPhone: SF Symbols cloud, checkmark and the arrow.down.circle family)
 - [x] Regular weight, settings and system: `sliders-horizontal` (sound), `star`, `microphone-stage` (lyrics), `play-circle` (playback), `palette` (appearance), `chart-line-up` (scrobbling), `archive` (backup), `screencast` (cast), `television-simple`, `speaker-hifi`, `devices` (speaker group), `headphones`, `globe-simple`, `lock-simple`, `lock-simple-open`, `key`, `sparkle`, `arrows-clockwise` (sync), `database` (storage), `hard-drives` (servers), `timer`, `users-three` (listeners), `layout`, `wifi-high`, `camera`, `qr-code`, `copy`, `link-simple`, `faders` (audio quality), `eye`, `eye-slash`, `gauge` (loudness), `scales` (balance), `intersect` (crossfade), `keyboard`, `desktop`, `minus`, `square` (icons.json) (iPhone: SF Symbols for each setting and system item)
-- [x] The ListenBrainz mark is drawn in its own colours, never tinted (design/OctoIcons.kt:151)
+- [x] The ListenBrainz mark is drawn in its own colours, never tinted (design/SoulColdIcons.kt:151)
 
 ## 33. Download ring (in the pill)
 
@@ -640,31 +640,31 @@ Glass on iPhone: the 2026-10-07 decision (octo-ios-native-glass) is that every g
 
 Platform-independent Kotlin this area relies on. Port each as written, with its tests.
 
-- `shared/core/src/commonMain/kotlin/app/winters/octo/ui/downloads/Downloads.kt`: the downloads rows and the pill's logic (`pillLead`, `stepWords`, `pillCount`, `pillRecheckMs`, `stillAsked`, `stillAskedForMs`, `pillSpoken`, `runningCount`, `rowOf`, `phaseOf`, `statusOf`). Tests: `shared/core/src/commonTest/kotlin/app/winters/octo/ui/downloads/DownloadsTest.kt`, `app/src/test/java/app/winters/octo/ui/downloads/DownloadsPillTest.kt`.
-- `app/src/main/java/app/winters/octo/ui/downloads/DownloadsPill.kt` (pure parts): `comingText`, `ringPhase`. Tests: `app/src/test/java/app/winters/octo/ui/downloads/DownloadsPillTest.kt`.
-- `app/src/main/java/app/winters/octo/ambient/AmbientPrefs.kt`: strengths, areas, defaults, `ambientAlpha`, `barTintAlpha`, `ambientColor` (HSL clamp), `composite`, `luminance`, `contrast`, HSL conversions. Tests: `app/src/test/java/app/winters/octo/ambient/AmbienceTest.kt`.
-- `app/src/main/java/app/winters/octo/ambient/AmbientSource.kt`: `areaOf`, `hasOwnArtwork`, `ambientSource`. Tests: `app/src/test/java/app/winters/octo/ambient/AmbienceTest.kt`.
-- `app/src/main/java/app/winters/octo/ambient/AmbientLayer.kt` (pure part): `barFilm`. Tests: none of its own.
-- `app/src/main/java/app/winters/octo/player/MeshBackground.kt` (`MESH` shader source, to Metal). Tests: none.
-- `app/src/main/java/app/winters/octo/player/ArtworkPalette.kt`: colour extraction rules and fallbacks; relies on AndroidX Palette's quantizer (dominant, vibrant, light vibrant, dark vibrant, dark muted swatches from 16 colours of a 128 px image), which iOS has no copy of and must reproduce. Tests: none.
-- `app/src/main/java/app/winters/octo/player/Position.kt`: `fractionAt`. Tests: none.
-- `app/src/main/java/app/winters/octo/ui/common/Swipes.kt`: `dragAxis`, `swipeSkip`, `swipeUp`, and the axis-locking drag. Tests: `app/src/test/java/app/winters/octo/ui/common/SwipesTest.kt`.
-- `app/src/main/java/app/winters/octo/ui/common/PressSpot.kt`: `menuAnchor`, the 2 s press window. Tests: `app/src/test/java/app/winters/octo/ui/common/PopupPagesTest.kt` (anchor cases).
-- `design/src/main/java/app/winters/octo/design/GlassPopup.kt`: `placePopup`, `PopupSpot.origin`. Tests: `app/src/test/java/app/winters/octo/ui/common/GlassPopupTest.kt`, `desktop-design/src/test/kotlin/app/winters/octo/design/PopupPlacementTest.kt`.
-- `design/src/main/java/app/winters/octo/design/PopupPages.kt`: `PageTrail`, `PopupPages`. Tests: `app/src/test/java/app/winters/octo/ui/common/PopupPagesTest.kt`.
-- `app/src/main/java/app/winters/octo/ui/common/GlassMenu.kt` (pure part): `menuRowLooks`. Tests: `app/src/test/java/app/winters/octo/ui/common/GlassMenuTest.kt`.
-- `app/src/main/java/app/winters/octo/ui/common/Selection.kt`: `Picks`, `SongSelection`, `SelectionTarget`, `SelectionBarState`. Tests: `app/src/test/java/app/winters/octo/ui/common/SelectionTest.kt`.
-- `app/src/main/java/app/winters/octo/ui/common/NotInLibrary.kt` (pure parts): `isOutsideLibrary`, `adoptedFinds`, `artworkDescription`, `notInLibraryMarkSize`, `notInLibraryMarkInset`. Tests: `app/src/test/java/app/winters/octo/ui/common/NotInLibraryTest.kt`.
-- `design/src/main/java/app/winters/octo/design/OctoMotion.kt`: `MotionScale` (`ms`, `travel`, `scale`, `still`, `of`), springs, durations, easings. Tests: `desktop-design/src/test/kotlin/app/winters/octo/design/TokensTest.kt`.
-- `design/src/main/java/app/winters/octo/design/OctoColors.kt` and `OctoTokens.kt`: `mix`, palette, ink, radii, `perceivedLightness`, `LightFillThreshold`, `contentColorFor`. Tests: `desktop-design/src/test/kotlin/app/winters/octo/design/TokensTest.kt`.
-- `design/src/main/java/app/winters/octo/design/OctoSwitch.kt` (pure part): `switchThumb`, `SwitchSquish`. Tests: `desktop-design/src/test/kotlin/app/winters/octo/design/ControlStatesTest.kt`.
-- `design/src/main/java/app/winters/octo/design/GlazeTabs.kt` (pure part): `gearShiftTint`, `GearShiftTint`. Tests: `desktop-design/src/test/kotlin/app/winters/octo/design/TokensTest.kt`.
-- `design/src/main/java/app/winters/octo/design/IconAccents.kt`: `accentStrength`, `accentPose`, `AccentPeak`. Tests: `desktop-design/src/test/kotlin/app/winters/octo/design/TokensTest.kt`.
-- `design/src/main/java/app/winters/octo/design/Sliders.kt` (pure part): `snapToSteps`. Tests: `desktop-design/src/test/kotlin/app/winters/octo/design/TokensTest.kt`.
-- `design/src/main/java/app/winters/octo/design/Blur.kt`: CSS blur to platform blur conversions. Tests: none.
-- `app/src/main/java/app/winters/octo/ui/common/Layout.kt` (pure parts): `asClock`, `asLength`, `songs`, `albums`. Tests: none of their own.
-- `app/src/main/java/app/winters/octo/data/UserMessages.kt`: failure words. Tests: none of its own.
-- `subsonic/src/main/kotlin/app/winters/octo/subsonic/FamilyLinks.kt`: `parseFamilyLink`, `familyAppLink`, `familyInviteUrl`, `familySignInUrl`, `encodeComponent`, `decodeComponent`. Tests: `subsonic/src/test/kotlin/app/winters/octo/subsonic/FamilyParsingTest.kt`, `shared/core/src/commonTest/kotlin/app/winters/octo/ui/family/HandOverTest.kt`.
-- `app/src/main/java/app/winters/octo/ui/imports/ImportShare.kt` (pure parts): `sharedImportOf`, `IMPORT_SHARE_TYPES`, `importFileName`. Tests: `app/src/test/java/app/winters/octo/ui/imports/ImportShareTest.kt`.
-- `shared/core/src/commonMain/kotlin/app/winters/octo/health/FixWords.kt`: `DELETE_FROM_DISK` and the other fix words used by the selection bar's delete. Tests: `shared/core/src/commonTest/kotlin/app/winters/octo/health/HealthFixesTest.kt`.
+- `shared/core/src/commonMain/kotlin/app/soulcold/ui/downloads/Downloads.kt`: the downloads rows and the pill's logic (`pillLead`, `stepWords`, `pillCount`, `pillRecheckMs`, `stillAsked`, `stillAskedForMs`, `pillSpoken`, `runningCount`, `rowOf`, `phaseOf`, `statusOf`). Tests: `shared/core/src/commonTest/kotlin/app/soulcold/ui/downloads/DownloadsTest.kt`, `app/src/test/java/app/soulcold/ui/downloads/DownloadsPillTest.kt`.
+- `app/src/main/java/app/soulcold/ui/downloads/DownloadsPill.kt` (pure parts): `comingText`, `ringPhase`. Tests: `app/src/test/java/app/soulcold/ui/downloads/DownloadsPillTest.kt`.
+- `app/src/main/java/app/soulcold/ambient/AmbientPrefs.kt`: strengths, areas, defaults, `ambientAlpha`, `barTintAlpha`, `ambientColor` (HSL clamp), `composite`, `luminance`, `contrast`, HSL conversions. Tests: `app/src/test/java/app/soulcold/ambient/AmbienceTest.kt`.
+- `app/src/main/java/app/soulcold/ambient/AmbientSource.kt`: `areaOf`, `hasOwnArtwork`, `ambientSource`. Tests: `app/src/test/java/app/soulcold/ambient/AmbienceTest.kt`.
+- `app/src/main/java/app/soulcold/ambient/AmbientLayer.kt` (pure part): `barFilm`. Tests: none of its own.
+- `app/src/main/java/app/soulcold/player/MeshBackground.kt` (`MESH` shader source, to Metal). Tests: none.
+- `app/src/main/java/app/soulcold/player/ArtworkPalette.kt`: colour extraction rules and fallbacks; relies on AndroidX Palette's quantizer (dominant, vibrant, light vibrant, dark vibrant, dark muted swatches from 16 colours of a 128 px image), which iOS has no copy of and must reproduce. Tests: none.
+- `app/src/main/java/app/soulcold/player/Position.kt`: `fractionAt`. Tests: none.
+- `app/src/main/java/app/soulcold/ui/common/Swipes.kt`: `dragAxis`, `swipeSkip`, `swipeUp`, and the axis-locking drag. Tests: `app/src/test/java/app/soulcold/ui/common/SwipesTest.kt`.
+- `app/src/main/java/app/soulcold/ui/common/PressSpot.kt`: `menuAnchor`, the 2 s press window. Tests: `app/src/test/java/app/soulcold/ui/common/PopupPagesTest.kt` (anchor cases).
+- `design/src/main/java/app/soulcold/design/GlassPopup.kt`: `placePopup`, `PopupSpot.origin`. Tests: `app/src/test/java/app/soulcold/ui/common/GlassPopupTest.kt`, `desktop-design/src/test/kotlin/app/soulcold/design/PopupPlacementTest.kt`.
+- `design/src/main/java/app/soulcold/design/PopupPages.kt`: `PageTrail`, `PopupPages`. Tests: `app/src/test/java/app/soulcold/ui/common/PopupPagesTest.kt`.
+- `app/src/main/java/app/soulcold/ui/common/GlassMenu.kt` (pure part): `menuRowLooks`. Tests: `app/src/test/java/app/soulcold/ui/common/GlassMenuTest.kt`.
+- `app/src/main/java/app/soulcold/ui/common/Selection.kt`: `Picks`, `SongSelection`, `SelectionTarget`, `SelectionBarState`. Tests: `app/src/test/java/app/soulcold/ui/common/SelectionTest.kt`.
+- `app/src/main/java/app/soulcold/ui/common/NotInLibrary.kt` (pure parts): `isOutsideLibrary`, `adoptedFinds`, `artworkDescription`, `notInLibraryMarkSize`, `notInLibraryMarkInset`. Tests: `app/src/test/java/app/soulcold/ui/common/NotInLibraryTest.kt`.
+- `design/src/main/java/app/soulcold/design/SoulColdMotion.kt`: `MotionScale` (`ms`, `travel`, `scale`, `still`, `of`), springs, durations, easings. Tests: `desktop-design/src/test/kotlin/app/soulcold/design/TokensTest.kt`.
+- `design/src/main/java/app/soulcold/design/SoulColdColors.kt` and `SoulColdTokens.kt`: `mix`, palette, ink, radii, `perceivedLightness`, `LightFillThreshold`, `contentColorFor`. Tests: `desktop-design/src/test/kotlin/app/soulcold/design/TokensTest.kt`.
+- `design/src/main/java/app/soulcold/design/SoulColdSwitch.kt` (pure part): `switchThumb`, `SwitchSquish`. Tests: `desktop-design/src/test/kotlin/app/soulcold/design/ControlStatesTest.kt`.
+- `design/src/main/java/app/soulcold/design/GlazeTabs.kt` (pure part): `gearShiftTint`, `GearShiftTint`. Tests: `desktop-design/src/test/kotlin/app/soulcold/design/TokensTest.kt`.
+- `design/src/main/java/app/soulcold/design/IconAccents.kt`: `accentStrength`, `accentPose`, `AccentPeak`. Tests: `desktop-design/src/test/kotlin/app/soulcold/design/TokensTest.kt`.
+- `design/src/main/java/app/soulcold/design/Sliders.kt` (pure part): `snapToSteps`. Tests: `desktop-design/src/test/kotlin/app/soulcold/design/TokensTest.kt`.
+- `design/src/main/java/app/soulcold/design/Blur.kt`: CSS blur to platform blur conversions. Tests: none.
+- `app/src/main/java/app/soulcold/ui/common/Layout.kt` (pure parts): `asClock`, `asLength`, `songs`, `albums`. Tests: none of their own.
+- `app/src/main/java/app/soulcold/data/UserMessages.kt`: failure words. Tests: none of its own.
+- `subsonic/src/main/kotlin/app/soulcold/subsonic/FamilyLinks.kt`: `parseFamilyLink`, `familyAppLink`, `familyInviteUrl`, `familySignInUrl`, `encodeComponent`, `decodeComponent`. Tests: `subsonic/src/test/kotlin/app/soulcold/subsonic/FamilyParsingTest.kt`, `shared/core/src/commonTest/kotlin/app/soulcold/ui/family/HandOverTest.kt`.
+- `app/src/main/java/app/soulcold/ui/imports/ImportShare.kt` (pure parts): `sharedImportOf`, `IMPORT_SHARE_TYPES`, `importFileName`. Tests: `app/src/test/java/app/soulcold/ui/imports/ImportShareTest.kt`.
+- `shared/core/src/commonMain/kotlin/app/soulcold/health/FixWords.kt`: `DELETE_FROM_DISK` and the other fix words used by the selection bar's delete. Tests: `shared/core/src/commonTest/kotlin/app/soulcold/health/HealthFixesTest.kt`.
 - `tools/icons/icons.json`: the icon set (Phosphor names, weights, per-icon scale); port as the iOS asset list. Tests: none.

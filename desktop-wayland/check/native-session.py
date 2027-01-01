@@ -13,11 +13,11 @@ import time
 from fixture_server import Fixture
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(os.environ.get('OCTO_CHECK_OUT', '/tmp/opencode/octo-native-player-check'))
+OUT = Path(os.environ.get('SOULCOLD_CHECK_OUT', '/tmp/opencode/soulcold-native-player-check'))
 OUT.mkdir(parents=True, exist_ok=True)
-assert os.environ.get('WAYLAND_DISPLAY', '').startswith('wayland-octo'), 'Use an isolated test compositor'
-INPUT = os.environ.get('OCTO_CHECK_INPUT', '/tmp/opencode/octo-input')
-LAUNCHER = os.environ.get('OCTO_WAYLAND_LAUNCHER', str(ROOT / 'desktop-wayland/build/install/Octo-Wayland/octo-wayland'))
+assert os.environ.get('WAYLAND_DISPLAY', '').startswith('wayland-soulcold'), 'Use an isolated test compositor'
+INPUT = os.environ.get('SOULCOLD_CHECK_INPUT', '/tmp/opencode/soulcold-input')
+LAUNCHER = os.environ.get('SOULCOLD_WAYLAND_LAUNCHER', str(ROOT / 'desktop-wayland/build/install/SoulCold-Wayland/soulcold-wayland'))
 input_process = None
 
 
@@ -39,20 +39,20 @@ def wait(test, message, seconds=40):
 
 def script(body):
     path = OUT / 'window.js'
-    marker = f'OCTO-SCRIPT-{time.time_ns()}'
+    marker = f'SOULCOLD-SCRIPT-{time.time_ns()}'
     path.write_text(body + '\nconsole.warn(' + json.dumps(marker) + ');')
-    number = run('qdbus6', 'org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting.loadScript', str(path), 'octo-check')
+    number = run('qdbus6', 'org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting.loadScript', str(path), 'soulcold-check')
     paths = run('qdbus6', 'org.kde.KWin').splitlines()
     obj = next(p.strip() for p in paths if p.strip().endswith('/Script' + number) or p.strip() == '/' + number)
     run('qdbus6', 'org.kde.KWin', obj, 'org.kde.kwin.Script.run')
     # run() starts an asynchronous script load. Do not unload it until the
     # compositor has actually completed the requested window operations.
     wait(lambda: marker in (OUT / 'compositor.log').read_text(), 'KWin script did not complete')
-    run('qdbus6', 'org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting.unloadScript', 'octo-check')
+    run('qdbus6', 'org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting.unloadScript', 'soulcold-check')
 
 
 def move(x=30, y=30, width=1100, height=830):
-    script(f'''for (const w of workspace.windowList()) if (String(w.resourceClass) === "app.winters.octo.wayland") {{
+    script(f'''for (const w of workspace.windowList()) if (String(w.resourceClass) === "app.soulcold.wayland") {{
         w.frameGeometry = {{x:{x}, y:{y}, width:{width}, height:{height}}};
         workspace.activeWindow = w;
     }}''')
@@ -60,7 +60,7 @@ def move(x=30, y=30, width=1100, height=830):
 
 
 def windows():
-    marker = f'OCTO-WINDOWS-{time.time_ns()}'
+    marker = f'SOULCOLD-WINDOWS-{time.time_ns()}'
     script('console.warn(' + json.dumps(marker) + '+JSON.stringify(workspace.windowList().map(w => ({'
            'app:String(w.resourceClass),caption:String(w.caption),active:workspace.activeWindow===w,'
            'minimized:w.minimized,frame:w.frameGeometry,client:w.clientGeometry}))));')
@@ -68,13 +68,13 @@ def windows():
 
 
 def player_window():
-    found = [w for w in windows() if w['app'] == 'app.winters.octo.wayland']
+    found = [w for w in windows() if w['app'] == 'app.soulcold.wayland']
     return found[0] if len(found) == 1 else None
 
 
 def maximize(value):
     flag = 'true' if value else 'false'
-    script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.winters.octo.wayland") '
+    script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.soulcold.wayland") '
            + f'w.setMaximize({flag},{flag});')
 
 
@@ -149,8 +149,8 @@ def paste(text):
 
 
 def field_state():
-    path = Path(os.environ['OCTO_IME_LOG'])
-    entries = re.findall(r'octo-ime: surrounding=([0-9a-f]*) cursor=(\d+) anchor=(\d+)', path.read_text() if path.exists() else '')
+    path = Path(os.environ['SOULCOLD_IME_LOG'])
+    entries = re.findall(r'soulcold-ime: surrounding=([0-9a-f]*) cursor=(\d+) anchor=(\d+)', path.read_text() if path.exists() else '')
     return (bytes.fromhex(entries[-1][0]).decode(), int(entries[-1][1]), int(entries[-1][2])) if entries else None
 
 
@@ -234,8 +234,8 @@ def delayed_paste_focus():
             owner = None
             try:
                 with log_path.open('w') as log:
-                    owner = subprocess.Popen([os.environ['OCTO_DELAYED_CLIPBOARD'], 'delayed-' + name],
-                                             env=dict(os.environ, OCTO_CLIPBOARD_GATE=str(gate)),
+                    owner = subprocess.Popen([os.environ['SOULCOLD_DELAYED_CLIPBOARD'], 'delayed-' + name],
+                                             env=dict(os.environ, SOULCOLD_CLIPBOARD_GATE=str(gate)),
                                              stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                     wait(lambda: 'SENT ' in log_path.read_text(), 'Clipboard offer prefetch did not finish')
                     reads = log_path.read_text().splitlines().count('READ')
@@ -287,12 +287,12 @@ def capture(name):
 
 
 def media(property):
-    return run('qdbus6', 'org.mpris.MediaPlayer2.octo', '/org/mpris/MediaPlayer2',
+    return run('qdbus6', 'org.mpris.MediaPlayer2.soulcold', '/org/mpris/MediaPlayer2',
                'org.freedesktop.DBus.Properties.Get', 'org.mpris.MediaPlayer2.Player', property)
 
 
 def ime(command):
-    with open(os.environ['OCTO_IME_CONTROL'], 'w') as pipe:
+    with open(os.environ['SOULCOLD_IME_CONTROL'], 'w') as pipe:
         pipe.write(command + '\n')
     time.sleep(.4)
 
@@ -300,10 +300,10 @@ def ime(command):
 def ime_focus_roundtrip(expected, name):
     log = lambda: (OUT / 'player.log').read_text()
     before = len(log())
-    script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.winters.octo.drag-source") workspace.activeWindow=w;')
+    script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.soulcold.drag-source") workspace.activeWindow=w;')
     wait(lambda: 'focus id=1 focused=false' in log()[before:], 'IME check did not lose native focus')
     before = len(log())
-    script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.winters.octo.wayland") workspace.activeWindow=w;')
+    script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.soulcold.wayland") workspace.activeWindow=w;')
     wait(lambda: 'focus id=1 focused=true' in log()[before:], 'IME check did not regain native focus')
     wait(lambda: field_text() == expected, f'{name}: committed text changed on leave')
     # A stale externally seeded clipboard must not satisfy the copy assertion.
@@ -320,7 +320,7 @@ def ime_focus_roundtrip(expected, name):
 def portal_ready(title):
     # Observe the actual mapped dialog, rather than type after an arbitrary
     # delay into whichever application happens to hold keyboard focus.
-    marker = f'OCTO-DIALOG-{time.time_ns()}'
+    marker = f'SOULCOLD-DIALOG-{time.time_ns()}'
     def mapped():
         script('for (const w of workspace.windowList()) if (String(w.caption).includes('
                + json.dumps(title) + ')) {workspace.activeWindow=w; console.warn(' + json.dumps(marker) + ');}')
@@ -333,17 +333,17 @@ def check_portals(env):
     process = None
     try:
         with (OUT / 'portal.log').open('w') as log:
-            process = subprocess.Popen([LAUNCHER], env=dict(env, JAVA_TOOL_OPTIONS='-Docto.wayland.checkFiles=true'),
+            process = subprocess.Popen([LAUNCHER], env=dict(env, JAVA_TOOL_OPTIONS='-Dsoulcold.wayland.checkFiles=true'),
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             portal_text = lambda: (OUT / 'portal.log').read_text()
             wait(lambda: 'check-files save' in portal_text(), 'No portal save request')
-            portal_ready('Octo check: Save')
+            portal_ready('SoulCold check: Save')
             ctrl(30)
             paste(str(target))
             key(28)
             wait(target.exists, 'Portal Save did not return the selected file')
             wait(lambda: 'check-files open' in portal_text(), 'No portal open request')
-            portal_ready('Octo check: Open')
+            portal_ready('SoulCold check: Open')
             ctrl(30)  # The native file dialog initially focuses its filename.
             paste(str(target))
             key(28)
@@ -354,8 +354,8 @@ def check_portals(env):
         stop(process)
 
 
-if os.environ.get('OCTO_CHECK_PORTAL_ONLY') == '1':
-    check_portals(dict(os.environ, OCTO_PROFILE_DIR=str(OUT / f'portal-profile-{time.time_ns()}')))
+if os.environ.get('SOULCOLD_CHECK_PORTAL_ONLY') == '1':
+    check_portals(dict(os.environ, SOULCOLD_PROFILE_DIR=str(OUT / f'portal-profile-{time.time_ns()}')))
     print('PASS native acceptance complete', flush=True)
     raise SystemExit(0)
 
@@ -364,18 +364,18 @@ fixture = Fixture()
 process = None
 source = None
 try:
-    outputs = json.loads(run('kscreen-doctor', '-j'))['outputs']
+    outputs = json.loads(run('kscreen-dsoulcoldr', '-j'))['outputs']
     a, b = [str(o['id']) for o in outputs]
-    run('kscreen-doctor', f'output.{a}.scale.1', f'output.{a}.position.0,0', f'output.{b}.scale.1.5', f'output.{b}.position.1280,0')
+    run('kscreen-dsoulcoldr', f'output.{a}.scale.1', f'output.{a}.position.0,0', f'output.{b}.scale.1.5', f'output.{b}.position.1280,0')
     profile = OUT / f'profile-{time.time_ns()}'
-    env = dict(os.environ, OCTO_PROFILE_DIR=str(profile), JAVA_HOME=os.environ.get('JAVA_HOME', '/usr/lib/jvm/java-25-openjdk'),
-               JAVA_TOOL_OPTIONS=f'-Docto.wayland.capture={OUT}/frame.png -Docto.wayland.seconds=360', GTK_A11Y='none', NO_AT_BRIDGE='1')
+    env = dict(os.environ, SOULCOLD_PROFILE_DIR=str(profile), JAVA_HOME=os.environ.get('JAVA_HOME', '/usr/lib/jvm/java-25-openjdk'),
+               JAVA_TOOL_OPTIONS=f'-Dsoulcold.wayland.capture={OUT}/frame.png -Dsoulcold.wayland.seconds=360', GTK_A11Y='none', NO_AT_BRIDGE='1')
     env.pop('DISPLAY', None)
-    if os.environ.get('OCTO_CHECK_WIRE') == '1':
+    if os.environ.get('SOULCOLD_CHECK_WIRE') == '1':
         env['WAYLAND_DEBUG'] = 'client'
     with (OUT / 'player.log').open('w') as log:
         command = [LAUNCHER]
-        if os.environ.get('OCTO_CHECK_TRACE') == '1':
+        if os.environ.get('SOULCOLD_CHECK_TRACE') == '1':
             command = ['strace', '-f', '-e', 'trace=connect,openat', '-o', str(OUT / 'trace.log'), *command]
         (OUT / 'frame.png').unlink(missing_ok=True)
         process = subprocess.Popen(command, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -397,9 +397,9 @@ try:
         queued_keyboard()
         clipboard_roundtrip('Привет 🌊')
         print('PASS real Compose UTF-8 clipboard roundtrip', flush=True)
-        if os.environ.get('OCTO_DELAYED_CLIPBOARD') and os.environ.get('OCTO_CHECK_IME_ONLY') != '1':
+        if os.environ.get('SOULCOLD_DELAYED_CLIPBOARD') and os.environ.get('SOULCOLD_CHECK_IME_ONLY') != '1':
             delayed_paste_focus()
-        if os.environ.get('OCTO_IME_CONTROL'):
+        if os.environ.get('SOULCOLD_IME_CONTROL'):
             key(14)
             ime('preedit=に')
             capture('ime-preedit')
@@ -421,9 +421,9 @@ try:
             with (OUT / 'ime-focus-source.log').open('w') as focus_log:
                 source = subprocess.Popen(['/usr/bin/python3', str(ROOT / 'desktop-wayland/check/drag-source.py')],
                                           env=env, stdout=focus_log, stderr=subprocess.STDOUT, start_new_session=True)
-                wait(lambda: any(w['app']=='app.winters.octo.drag-source' and w['active'] for w in windows()), 'No independent window for IME leave')
+                wait(lambda: any(w['app']=='app.soulcold.drag-source' and w['active'] for w in windows()), 'No independent window for IME leave')
                 wait(lambda: 'focus id=1 focused=false' in text(), 'IME leave did not lose native focus')
-                script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.winters.octo.wayland") workspace.activeWindow=w;')
+                script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.soulcold.wayland") workspace.activeWindow=w;')
                 ctrl(30)
                 ctrl(46)
                 copied_text('日本語')
@@ -461,8 +461,8 @@ try:
                 ime_focus_roundtrip('saved日本', 'commit-selection-leave')
                 stop(source)
                 source = None
-        if os.environ.get('OCTO_CHECK_IME_ONLY') == '1':
-            script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.winters.octo.wayland") w.closeWindow();')
+        if os.environ.get('SOULCOLD_CHECK_IME_ONLY') == '1':
+            script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.soulcold.wayland") w.closeWindow();')
             assert process.wait(timeout=15) == 0
             assert 'clean-exit' in text()
             print('PASS focused native IME acceptance', flush=True)
@@ -506,7 +506,7 @@ try:
         position = int(media('Position'))
         time.sleep(.7)
         assert abs(int(media('Position')) - position) < 150_000, 'Paused audio clock kept advancing'
-        if os.environ.get('OCTO_CHECK_PERFORMANCE') == '1':
+        if os.environ.get('SOULCOLD_CHECK_PERFORMANCE') == '1':
             pid = int(re.search(r'pid=(\d+)', text()).group(1))
             def ticks():
                 fields = Path(f'/proc/{pid}/stat').read_text().split()
@@ -569,11 +569,11 @@ try:
         audio_file.write_bytes(fixture.audio)
         source_log = (OUT / 'drag-source.log').open('w')
         source = subprocess.Popen(['/usr/bin/python3', str(ROOT / 'desktop-wayland/check/drag-source.py')],
-                                  env=dict(env, OCTO_DROP_URI=audio_file.as_uri()), stdout=source_log, stderr=subprocess.STDOUT, start_new_session=True)
+                                  env=dict(env, SOULCOLD_DROP_URI=audio_file.as_uri()), stdout=source_log, stderr=subprocess.STDOUT, start_new_session=True)
         wait(lambda: 'MAPPED' in (OUT / 'drag-source.log').read_text(), 'No native GTK source window')
-        marker = f'OCTO-DRAG-{time.time_ns()}'
+        marker = f'SOULCOLD-DRAG-{time.time_ns()}'
         def source_ready():
-            script('for (const w of workspace.windowList()) if (String(w.resourceClass) === "app.winters.octo.drag-source") {'
+            script('for (const w of workspace.windowList()) if (String(w.resourceClass) === "app.soulcold.drag-source") {'
                    'w.frameGeometry={x:850,y:80,width:300,height:160}; workspace.activeWindow=w;'
                    'console.warn(' + json.dumps(marker) + '+JSON.stringify({caption:w.caption,frame:w.frameGeometry,client:w.clientGeometry}));}')
             log = (OUT / 'compositor.log').read_text()
@@ -599,30 +599,30 @@ try:
         print('PASS external GTK -> Wayland audio file drag/drop', flush=True)
         # Exercise the concern before changing activation code: mini is both
         # minimized and backgrounded behind an independent application.
-        script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.winters.octo.wayland") workspace.activeWindow=w;')
+        script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.soulcold.wayland") workspace.activeWindow=w;')
         ctrl(50)
-        wait(lambda: (player_window() or {}).get('caption', '').startswith('Octo mini'), 'No mini for Raise check')
+        wait(lambda: (player_window() or {}).get('caption', '').startswith('SoulCold mini'), 'No mini for Raise check')
         script('for (const w of workspace.windowList()) {'
-               'if (String(w.resourceClass)==="app.winters.octo.wayland") w.minimized=true;'
-               'if (String(w.resourceClass)==="app.winters.octo.drag-source") workspace.activeWindow=w;}')
+               'if (String(w.resourceClass)==="app.soulcold.wayland") w.minimized=true;'
+               'if (String(w.resourceClass)==="app.soulcold.drag-source") workspace.activeWindow=w;}')
         def backgrounded_mini():
             state = windows()
-            return (any(w['app']=='app.winters.octo.drag-source' and w['active'] for w in state)
-                    and any(w['app']=='app.winters.octo.wayland' and w['minimized'] and not w['active'] for w in state))
+            return (any(w['app']=='app.soulcold.drag-source' and w['active'] for w in state)
+                    and any(w['app']=='app.soulcold.wayland' and w['minimized'] and not w['active'] for w in state))
         wait(backgrounded_mini, 'Mini was not minimized behind the independent window')
-        run('qdbus6', 'org.mpris.MediaPlayer2.octo', '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Raise')
+        run('qdbus6', 'org.mpris.MediaPlayer2.soulcold', '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Raise')
         wait(lambda: (w := player_window()) and 'mini' not in w['caption'] and w['active'] and not w['minimized'], 'MPRIS Raise did not activate the full player from backgrounded/minimized mini')
         print('PASS MPRIS Raise from backgrounded/minimized mini', flush=True)
         stop(source)
         source_log.close()
         maximize(True)
         wait(lambda: (json.loads((profile / 'config/settings.json').read_text()).get('window') or {}).get('maximized') is True, 'Maximized flag was not persisted')
-        script('for (const w of workspace.windowList()) if (String(w.resourceClass) === "app.winters.octo.wayland") w.closeWindow();')
+        script('for (const w of workspace.windowList()) if (String(w.resourceClass) === "app.soulcold.wayland") w.closeWindow();')
         assert process.wait(timeout=15) == 0
         assert 'clean-exit' in text()
-        if os.environ.get('OCTO_CHECK_TRACE') == '1':
+        if os.environ.get('SOULCOLD_CHECK_TRACE') == '1':
             trace = (OUT / 'trace.log').read_text()
-            assert 'wayland-octo-player-test' in trace and '/dev/dri/renderD' in trace
+            assert 'wayland-soulcold-player-test' in trace and '/dev/dri/renderD' in trace
             assert not any('connect(' in line and ('X11-unix' in line or 'htons(6000)' in line) for line in trace.splitlines())
             print('PASS independent strace: Wayland + DRM render node, no X11 connection', flush=True)
         print('PASS native application clean shutdown', flush=True)
@@ -634,10 +634,10 @@ try:
         before_restore = len(restarted())
         maximize(False)
         wait(lambda: f"size={int(saved['width'])}x{int(saved['height'])} fullscreen=false maximized=false" in restarted()[before_restore:], 'Restart lost normal dimensions')
-        script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.winters.octo.wayland") w.closeWindow();')
+        script('for (const w of workspace.windowList()) if (String(w.resourceClass)==="app.soulcold.wayland") w.closeWindow();')
         assert process.wait(timeout=15) == 0
         print('PASS restart maximization and last normal dimensions', flush=True)
-    if os.environ.get('OCTO_CHECK_PORTAL') == '1':
+    if os.environ.get('SOULCOLD_CHECK_PORTAL') == '1':
         check_portals(env)
     print('PASS native acceptance complete', flush=True)
 finally:

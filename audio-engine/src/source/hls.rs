@@ -118,7 +118,7 @@ fn start(url: String, media: Media, http: HttpOptions) -> Result<Opened, Failure
     });
     let worker = shared.clone();
     thread::Builder::new()
-        .name("octo-hls".into())
+        .name("soulcold-hls".into())
         .spawn(move || {
             let ended = worker.clone();
             // Whatever goes wrong in there, the reader hears of it.

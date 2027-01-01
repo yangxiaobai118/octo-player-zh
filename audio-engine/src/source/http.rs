@@ -191,7 +191,7 @@ fn agent_with_parts(
         .timeout_connect(Some(Duration::from_secs(10)))
         .timeout_send_request(Some(Duration::from_secs(10)))
         .timeout_recv_response(Some(Duration::from_secs(15)))
-        .user_agent("Octo")
+        .user_agent("SoulCold")
         .build();
     // ureq's usual chain, with a cancellable TCP socket, TLS that also knows
     // the pins, old SHOUTcast servers' ICY answers read as HTTP, and a limit
@@ -1618,7 +1618,7 @@ impl Shared {
         }
         if !self.opts.by_time && status == 503 && offset > 0 {
             // A later part of a song refused as busy: the server let go of the
-            // file the song was read from (Octo does, when a kept copy is
+            // file the song was read from (SoulCold does, when a kept copy is
             // gone). Asking on for its bytes would mix two files, so the deck
             // opens the song again from its first byte.
             return Err(Failure::reopen_at_time("server answered 503 for a later part"));
@@ -1690,7 +1690,7 @@ fn spawn_fetch(
     body: Option<Body>,
 ) {
     let spawned = thread::Builder::new()
-        .name("octo-http".into())
+        .name("soulcold-http".into())
         .spawn(move || fetch(shared, generation, gen_cancel, offset, body));
     if let Err(e) = spawned {
         log::error!("could not start a fetch thread: {e}");
@@ -2114,14 +2114,14 @@ fn plain_type(content_type: &str) -> String {
 // Duration announced by the server, in milliseconds, from X-Octo-Duration-Ms,
 // X-Content-Duration (seconds), or X-Octo-Seconds (seconds).
 fn header_duration_ms(headers: &ureq::http::HeaderMap) -> Option<u64> {
-    if let Some(ms) = header_values(headers, "x-octo-duration-ms")
+    if let Some(ms) = header_values(headers, "x-soulcold-duration-ms")
         .next()
         .and_then(|v| v.parse::<u64>().ok())
         .filter(|&ms| ms > 0)
     {
         return Some(ms);
     }
-    for name in ["x-content-duration", "x-octo-seconds"] {
+    for name in ["x-content-duration", "x-soulcold-seconds"] {
         if let Some(secs) = header_values(headers, name)
             .next()
             .and_then(|v| v.parse::<f64>().ok())

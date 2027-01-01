@@ -264,7 +264,7 @@ fn a_pin_passes_a_certificate_naming_another_host() {
     // Self-made certificates often name something else; the pin is the
     // host's identity by itself.
     let body = data(100_000);
-    let certificate = SelfSigned::new(&["octo.test"]);
+    let certificate = SelfSigned::new(&["soulcold.test"]);
     let server = TestServer::start_tls(body.clone(), Behaviour::default(), &certificate);
     let mut source =
         HttpSource::open(&server.url(), trusting(&[("127.0.0.1", &certificate.fingerprint())])).unwrap();
@@ -984,12 +984,12 @@ fn secure_headers_go_only_over_https_to_the_same_server() {
         assert!(read_all(&mut source) == body, "the song came through changed");
         // The item's own http address: its own header, never the sign-in.
         let first = &server.asked()[0];
-        assert_eq!(first.header("x-octo-key"), Some("key"));
+        assert_eq!(first.header("x-soulcold-key"), Some("key"));
         assert_eq!(first.header("authorization"), None, "the sign-in crossed plain http");
         // Its https twin gets both; another host neither.
         let hop = &secure.asked()[0];
         assert_eq!(hop.header("authorization"), kept.then_some("Basic YWxpY2U6cGFzcw=="), "{to}");
-        assert_eq!(hop.header("x-octo-key"), kept.then_some("key"), "{to}");
+        assert_eq!(hop.header("x-soulcold-key"), kept.then_some("key"), "{to}");
     }
     // An https address of the server's own carries it from the first request.
     let secure = TestServer::start_tls(body.clone(), Behaviour::default(), &certificate);
@@ -1458,7 +1458,7 @@ fn cancel_aborts_blocked_open_immediately() {
 }
 
 #[test]
-fn header_duration_ms_reads_octo_and_content_duration_headers() {
+fn header_duration_ms_reads_soulcold_and_content_duration_headers() {
     use ureq::http::{HeaderMap, HeaderValue};
     let mut headers = HeaderMap::new();
     assert_eq!(header_duration_ms(&headers), None);
@@ -1466,15 +1466,15 @@ fn header_duration_ms_reads_octo_and_content_duration_headers() {
     headers.insert("x-content-duration", HeaderValue::from_static("215.4"));
     assert_eq!(header_duration_ms(&headers), Some(215_400));
 
-    headers.insert("x-octo-duration-ms", HeaderValue::from_static("215432"));
+    headers.insert("x-soulcold-duration-ms", HeaderValue::from_static("215432"));
     assert_eq!(header_duration_ms(&headers), Some(215_432));
 
     let mut seconds = HeaderMap::new();
-    seconds.insert("x-octo-seconds", HeaderValue::from_static("180.0"));
+    seconds.insert("x-soulcold-seconds", HeaderValue::from_static("180.0"));
     assert_eq!(header_duration_ms(&seconds), Some(180_000));
 
     let mut invalid = HeaderMap::new();
-    invalid.insert("x-octo-duration-ms", HeaderValue::from_static("0"));
+    invalid.insert("x-soulcold-duration-ms", HeaderValue::from_static("0"));
     invalid.insert("x-content-duration", HeaderValue::from_static("-5"));
     assert_eq!(header_duration_ms(&invalid), None);
 }

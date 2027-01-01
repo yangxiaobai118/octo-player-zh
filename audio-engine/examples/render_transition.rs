@@ -52,19 +52,19 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
-use octo_audio::automix::{
+use soulcold_audio::automix::{
     self, Biquad, LiveAnalysis, LiveAnalyzer, PlanSettings, SectionAnalysis, SectionAnalyzer, SectionKind,
     TransitionContext, TransitionPlan,
 };
-use octo_audio::crossfade::FadeSong;
-use octo_audio::deck::Deck;
-use octo_audio::lane::Lane;
-use octo_audio::mixer::{FadeShape, LowPassSteps, MixState, Mixer, Transition};
-use octo_audio::pace::Pace;
-use octo_audio::scout::{SectionPart, scout_section};
-use octo_audio::sound::model::{ReplayGainSettings, SoundSettings};
-use octo_audio::sound::replaygain::Loudness;
-use octo_audio::source::http::HttpOptions;
+use soulcold_audio::crossfade::FadeSong;
+use soulcold_audio::deck::Deck;
+use soulcold_audio::lane::Lane;
+use soulcold_audio::mixer::{FadeShape, LowPassSteps, MixState, Mixer, Transition};
+use soulcold_audio::pace::Pace;
+use soulcold_audio::scout::{SectionPart, scout_section};
+use soulcold_audio::sound::model::{ReplayGainSettings, SoundSettings};
+use soulcold_audio::sound::replaygain::Loudness;
+use soulcold_audio::source::http::HttpOptions;
 
 const RATE: u32 = 48_000;
 const AROUND_SECS: f64 = 10.0;
@@ -125,7 +125,7 @@ fn length_of(source: &str) -> Result<f64, String> {
             let ms = info.duration_ms.ok_or_else(|| format!("{source}: length unknown"))?;
             return Ok(ms as f64 / 1_000.0);
         }
-        if let octo_audio::deck::DeckStatus::Failed(f) = deck.status() {
+        if let soulcold_audio::deck::DeckStatus::Failed(f) = deck.status() {
             return Err(format!("{source}: {f}"));
         }
         if Instant::now() > until {
@@ -378,7 +378,7 @@ fn render(
     frames: u64,
     shape: FadeShape,
     wanted: usize,
-) -> Result<(Vec<f32>, Vec<octo_audio::mixer::Marker>), String> {
+) -> Result<(Vec<f32>, Vec<soulcold_audio::mixer::Marker>), String> {
     let a_deck = Deck::open(1, a.to_string(), from, HttpOptions::default());
     let b_deck = Deck::open(2, b.to_string(), entry, HttpOptions::default());
     let until = Instant::now() + Duration::from_secs(30);

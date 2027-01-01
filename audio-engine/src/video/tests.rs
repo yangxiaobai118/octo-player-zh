@@ -436,7 +436,7 @@ fn settled_stats() -> crate::process_stats::ProcessStats {
 #[ignore]
 fn opening_the_fixture_many_times_keeps_nothing() {
     // SAFETY: this test runs alone, so no other thread reads the variable.
-    unsafe { std::env::set_var("OCTO_VIDEO_SOFTWARE", "1") };
+    unsafe { std::env::set_var("SOULCOLD_VIDEO_SOFTWARE", "1") };
     let path = fixture();
     for _ in 0..20 {
         drop(media_foundation::MfSource::open(&path, (0, 0)).unwrap());

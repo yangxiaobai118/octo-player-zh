@@ -1,7 +1,7 @@
-//! Keeping NVIDIA's game overlay off Octo. NVIDIA's driver treats an app it
+//! Keeping NVIDIA's game overlay off SoulCold. NVIDIA's driver treats an app it
 //! does not know that draws through Direct3D as a game and shows its overlay
 //! on it. Its own profiles mark desktop and media apps (Spotify, Apple Music,
-//! VLC) as not games with one setting; this puts Octo's exe in a profile of
+//! VLC) as not games with one setting; this puts SoulCold's exe in a profile of
 //! its own with the same value. Reading works for anyone; writing needs an
 //! administrator, so the write runs in a small helper Windows asks about.
 
@@ -10,8 +10,8 @@
 pub const OVERLAY_SETTING: u32 = 0x809D_5F60;
 /// The value NVIDIA's own profiles give desktop and media apps.
 pub const NOT_A_GAME: u32 = 0x1000_0000;
-/// The profile Octo adds its exe to; Octo changes no other profile.
-pub const OCTO_PROFILE: &str = "Octo (added by Octo)";
+/// The profile SoulCold adds its exe to; SoulCold changes no other profile.
+pub const SOULCOLD_PROFILE: &str = "SoulCold (added by SoulCold)";
 
 /// The helper's exit codes.
 pub const EXIT_DONE: i32 = 0;
@@ -30,7 +30,7 @@ pub enum NvidiaOverlay {
     On,
     /// It is marked as not a game.
     KeptOff,
-    /// Listed in Octo's profile, but the setting there no longer keeps the
+    /// Listed in SoulCold's profile, but the setting there no longer keeps the
     /// overlay off (changed in NVIDIA's own settings).
     Undone,
 }
@@ -44,7 +44,7 @@ pub enum NvidiaChange {
     /// Ran without administrator rights.
     Refused,
     NoNvidia,
-    /// The exe is in a profile Octo did not make; it was left alone.
+    /// The exe is in a profile SoulCold did not make; it was left alone.
     Elsewhere,
     Failed,
 }
@@ -59,7 +59,7 @@ pub(crate) enum Lookup {
         profile: String,
         value: Option<u32>,
     },
-    /// In no profile. Octo's own profile may still list other Octo exes (a
+    /// In no profile. SoulCold's own profile may still list other SoulCold exes (a
     /// portable copy, an older folder), which says nothing about this one.
     Unlisted,
 }
@@ -68,7 +68,7 @@ pub(crate) fn classify(lookup: &Lookup) -> NvidiaOverlay {
     match lookup {
         Lookup::NoNvidia => NvidiaOverlay::NoNvidia,
         Lookup::Listed { value: Some(NOT_A_GAME), .. } => NvidiaOverlay::KeptOff,
-        Lookup::Listed { profile, .. } if profile == OCTO_PROFILE => NvidiaOverlay::Undone,
+        Lookup::Listed { profile, .. } if profile == SOULCOLD_PROFILE => NvidiaOverlay::Undone,
         Lookup::Listed { .. } => NvidiaOverlay::On,
         Lookup::Unlisted => NvidiaOverlay::On,
     }
@@ -392,15 +392,15 @@ mod windows_impl {
                     if settings.overlay_value(profile) == Some(NOT_A_GAME) {
                         return EXIT_DONE;
                     }
-                    if settings.profile_name(profile).as_deref() != Some(OCTO_PROFILE) {
+                    if settings.profile_name(profile).as_deref() != Some(SOULCOLD_PROFILE) {
                         return EXIT_ELSEWHERE;
                     }
                     profile
                 }
                 None => {
                     let Some(profile) = settings
-                        .profile_named(OCTO_PROFILE)
-                        .or_else(|| settings.create_profile(OCTO_PROFILE))
+                        .profile_named(SOULCOLD_PROFILE)
+                        .or_else(|| settings.create_profile(SOULCOLD_PROFILE))
                     else {
                         return EXIT_FAILED;
                     };
@@ -456,17 +456,17 @@ mod tests {
     #[test]
     fn a_listed_exe_with_the_not_a_game_value_is_kept_off() {
         let listed = |profile: &str, value| Lookup::Listed { profile: profile.into(), value };
-        assert_eq!(classify(&listed(OCTO_PROFILE, Some(NOT_A_GAME))), NvidiaOverlay::KeptOff);
+        assert_eq!(classify(&listed(SOULCOLD_PROFILE, Some(NOT_A_GAME))), NvidiaOverlay::KeptOff);
         assert_eq!(classify(&listed("Spotify", Some(NOT_A_GAME))), NvidiaOverlay::KeptOff);
-        assert_eq!(classify(&listed(OCTO_PROFILE, Some(0))), NvidiaOverlay::Undone);
-        assert_eq!(classify(&listed(OCTO_PROFILE, None)), NvidiaOverlay::Undone);
+        assert_eq!(classify(&listed(SOULCOLD_PROFILE, Some(0))), NvidiaOverlay::Undone);
+        assert_eq!(classify(&listed(SOULCOLD_PROFILE, None)), NvidiaOverlay::Undone);
         assert_eq!(classify(&listed("Some game", Some(0x0800_0001))), NvidiaOverlay::On);
         assert_eq!(classify(&listed("Some game", None)), NvidiaOverlay::On);
     }
 
     #[test]
     fn an_unlisted_exe_is_simply_offered() {
-        // Octo's profile may list other Octo exes; that says nothing about this one.
+        // SoulCold's profile may list other SoulCold exes; that says nothing about this one.
         assert_eq!(classify(&Lookup::Unlisted), NvidiaOverlay::On);
         assert_eq!(classify(&Lookup::NoNvidia), NvidiaOverlay::NoNvidia);
     }
@@ -486,19 +486,19 @@ mod tests {
     #[test]
     fn a_path_with_spaces_stays_one_argument() {
         assert_eq!(
-            helper_arguments(r"C:\Users\Jane Doe\AppData\Local\OctoPlayer\Octo.exe"),
-            r#"keep-off "C:\Users\Jane Doe\AppData\Local\OctoPlayer\Octo.exe""#
+            helper_arguments(r"C:\Users\Jane Doe\AppData\Local\SoulColdPlayer\SoulCold.exe"),
+            r#"keep-off "C:\Users\Jane Doe\AppData\Local\SoulColdPlayer\SoulCold.exe""#
         );
     }
 
     #[test]
     fn only_an_existing_exe_given_in_full_is_a_target() {
-        let dir = std::env::temp_dir().join(format!("octo-nv-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("soulcold-nv-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let exe = dir.join("Octo Test.exe");
+        let exe = dir.join("SoulCold Test.exe");
         std::fs::write(&exe, b"x").unwrap();
         assert!(valid_target(exe.to_str().unwrap()));
-        assert!(!valid_target("Octo.exe"));
+        assert!(!valid_target("SoulCold.exe"));
         assert!(!valid_target(dir.join("missing.exe").to_str().unwrap()));
         let text = dir.join("notes.txt");
         std::fs::write(&text, b"x").unwrap();
@@ -514,7 +514,7 @@ mod tests {
         assert_eq!(u32::from_le_bytes(setting[0..4].try_into().unwrap()), 12320 | (1 << 16));
         assert_eq!(u32::from_le_bytes(setting[4100..4104].try_into().unwrap()), OVERLAY_SETTING);
         assert_eq!(u32::from_le_bytes(setting[8220..8224].try_into().unwrap()), NOT_A_GAME);
-        let name = windows_impl::wide("Octo");
+        let name = windows_impl::wide("SoulCold");
         assert_eq!(name.len(), 2048);
         assert_eq!(&name[..5], &[b'O' as u16, b'c' as u16, b't' as u16, b'o' as u16, 0]);
     }
@@ -527,9 +527,9 @@ mod tests {
         if unsafe { windows::Win32::UI::Shell::IsUserAnAdmin() }.as_bool() {
             return;
         }
-        let dir = std::env::temp_dir().join(format!("octo-nv-write-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("soulcold-nv-write-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let exe = dir.join("OctoProbe.exe");
+        let exe = dir.join("SoulColdProbe.exe");
         std::fs::write(&exe, b"x").unwrap();
         let path = exe.to_str().unwrap().to_string();
         assert_eq!(keep_off(&path), EXIT_REFUSED);

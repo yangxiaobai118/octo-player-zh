@@ -4,12 +4,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
-            android:name="app.winters.octo.ui.family.SheetPreviewActivity"
+            android:name="app.soulcold.ui.family.SheetPreviewActivity"
             android:exported="true"
-            android:theme="@style/Theme.Octo" />
+            android:theme="@style/Theme.SoulCold" />
         <activity
-            android:name="app.winters.octo.ui.album.AlbumPreviewActivity"
+            android:name="app.soulcold.ui.album.AlbumPreviewActivity"
             android:exported="true"
-            android:theme="@style/Theme.Octo" />
+            android:theme="@style/Theme.SoulCold" />
     </application>
 </manifest>

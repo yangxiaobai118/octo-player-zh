@@ -16,9 +16,9 @@
     },
     {
       "name": "authentik-302-full-chain",
-      "requested": "https://music.example.com/rest/ping.view?u=alice&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&v=1.16.1&c=Octo&f=json",
+      "requested": "https://music.example.com/rest/ping.view?u=alice&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&v=1.16.1&c=SoulCold&f=json",
       "hops": [
-        { "url": "https://music.example.com/rest/ping.view?u=alice&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&v=1.16.1&c=Octo&f=json", "status": 302,
+        { "url": "https://music.example.com/rest/ping.view?u=alice&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&v=1.16.1&c=SoulCold&f=json", "status": 302,
           "headers": [["Server", "nginx"], ["Date", "Fri, 06 Nov 2026 18:00:00 GMT"], ["Content-Length", "0"],
                       ["Location", "/outpost.goauthentik.io/start?rd=https%3A%2F%2Fmusic.example.com%2Frest%2Fping.view"],
                       ["Set-Cookie", "authentik_proxy_3c4b1a=MTczMDkxNjAwMHxEdi1CQkFFQ; Path=/; Expires=Sat, 07 Nov 2026 18:00:00 GMT; HttpOnly; Secure; SameSite=Lax"]] },
@@ -37,9 +37,9 @@
     },
     {
       "name": "authentik-intercept-401-html",
-      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json",
+      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json",
       "hops": [
-        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json", "status": 401,
+        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json", "status": 401,
           "headers": [["Server", "nginx"], ["Date", "Fri, 06 Nov 2026 18:00:00 GMT"], ["Content-Type", "text/html; charset=utf-8"], ["Cache-Control", "no-store"]] }
       ],
       "htmlBody": "<!DOCTYPE html><html><head><title>authentik</title></head><body><div class=\"pf-c-login\"><ak-flow-executor aria-label=\"authentik\"></ak-flow-executor></div></body></html>",
@@ -73,9 +73,9 @@
     },
     {
       "name": "authelia-401-location",
-      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json",
+      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json",
       "hops": [
-        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json", "status": 401,
+        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json", "status": 401,
           "headers": [["Server", "nginx"], ["Content-Type", "text/html; charset=utf-8"],
                       ["Location", "https://auth.example.com/?rd=https%3A%2F%2Fmusic.example.com%2Frest%2Fping.view&rm=GET"]] }
       ],
@@ -85,9 +85,9 @@
     },
     {
       "name": "authelia-401-basic-realm",
-      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json",
+      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json",
       "hops": [
-        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json", "status": 401,
+        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json", "status": 401,
           "headers": [["Server", "nginx"], ["Content-Type", "text/plain; charset=utf-8"],
                       ["WWW-Authenticate", "Basic realm=\"Authorization Required\""]] }
       ],
@@ -111,9 +111,9 @@
     },
     {
       "name": "cloudflare-302-team-domain",
-      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json",
+      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json",
       "hops": [
-        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json", "status": 302,
+        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json", "status": 302,
           "headers": [["Server", "cloudflare"], ["CF-RAY", "8d1f2a3b4c5d6e7f-AMS"],
                       ["Location", "https://myteam.cloudflareaccess.com/cdn-cgi/access/login/music.example.com?kid=4714c1358e65fe4b408ad6d432a5f878f08194bdb4752441fd56faefa9b2b6f2&redirect_url=%2Frest%2Fping.view&meta=eyJraWQiOiI"]] },
         { "url": "https://myteam.cloudflareaccess.com/cdn-cgi/access/login/music.example.com?kid=4714c1358e65fe4b408ad6d432a5f878f08194bdb4752441fd56faefa9b2b6f2&redirect_url=%2Frest%2Fping.view&meta=eyJraWQiOiI", "status": 200,
@@ -125,9 +125,9 @@
     },
     {
       "name": "cloudflare-403-aud",
-      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json",
+      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json",
       "hops": [
-        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json", "status": 403,
+        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json", "status": 403,
           "headers": [["Server", "cloudflare"], ["CF-RAY", "8d1f2a3b4c5d6e7f-AMS"], ["Content-Type", "text/html"],
                       ["cf-access-aud", "4714c1358e65fe4b408ad6d432a5f878f08194bdb4752441fd56faefa9b2b6f2"],
                       ["cf-access-domain", "music.example.com"]] }
@@ -152,9 +152,9 @@
     },
     {
       "name": "plain-proxy-401-basic",
-      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json",
+      "requested": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json",
       "hops": [
-        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=Octo&f=json", "status": 401,
+        { "url": "https://music.example.com/rest/ping.view?u=alice&t=5a1f&s=9c2e&v=1.16.1&c=SoulCold&f=json", "status": 401,
           "headers": [["Server", "nginx/1.27.2"], ["Content-Type", "text/html"],
                       ["WWW-Authenticate", "Basic realm=\"Restricted\""]] }
       ],

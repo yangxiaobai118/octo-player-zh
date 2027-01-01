@@ -1,4 +1,4 @@
-# Publishes an iPhone release (the IPA for sideloading) on the public Octo repository, on an
+# Publishes an iPhone release (the IPA for sideloading) on the public SoulCold repository, on an
 # ios-v<version> tag, through publish-player-release.yml like the other apps. The IPA is built
 # and signed on Linux, never here (Apple's SDK cannot be on GitHub). It arrives as the asset of a
 # draft release with the same tag on this repository (the carrier), and the annotated tag names
@@ -54,7 +54,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: octo-ios-ipa
+          name: soulcold-ios-ipa
           path: ipa/carrier.ipa
           if-no-files-found: error
 
@@ -64,10 +64,10 @@ jobs:
     with:
       app: ios
       tag: ${{ github.ref_name }}
-      artifacts: octo-ios-ipa
+      artifacts: soulcold-ios-ipa
     secrets:
-      OCTO_RELEASES_TOKEN: ${{ secrets.OCTO_RELEASES_TOKEN }}
-      OCTO_UPDATE_SIGNING_KEY: ${{ secrets.OCTO_UPDATE_SIGNING_KEY }}
+      SOULCOLD_RELEASES_TOKEN: ${{ secrets.SOULCOLD_RELEASES_TOKEN }}
+      SOULCOLD_UPDATE_SIGNING_KEY: ${{ secrets.SOULCOLD_UPDATE_SIGNING_KEY }}
 
   tidy:
     needs: [carrier, publish]
@@ -81,18 +81,18 @@ jobs:
           DRAFT: ${{ needs.carrier.outputs.draft }}
           SHA: ${{ needs.carrier.outputs.sha256 }}
         run: |
-          state=$(gh release view "${GITHUB_REF_NAME}" --repo winters27/octo --json isDraft --jq .isDraft)
+          state=$(gh release view "${GITHUB_REF_NAME}" --repo yangxiaobai118/soulcold --json isDraft --jq .isDraft)
           if [ "$state" != false ]; then
-            echo "::error::${GITHUB_REF_NAME} is not published on winters27/octo; the carrier stays."
+            echo "::error::${GITHUB_REF_NAME} is not published on yangxiaobai118/soulcold; the carrier stays."
             exit 1
           fi
-          gh release download "${GITHUB_REF_NAME}" --repo winters27/octo --pattern SHA256SUMS --dir sums
-          if ! grep -q "^${SHA}  Octo-.*-iPhone\.ipa$" sums/SHA256SUMS; then
+          gh release download "${GITHUB_REF_NAME}" --repo yangxiaobai118/soulcold --pattern SHA256SUMS --dir sums
+          if ! grep -q "^${SHA}  SoulCold-.*-iPhone\.ipa$" sums/SHA256SUMS; then
             echo "::error::The published SHA256SUMS does not list the carrier's IPA; the carrier stays."
             exit 1
           fi
           gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${DRAFT}"
-          echo "Published ${GITHUB_REF_NAME} on winters27/octo and removed its carrier draft."
+          echo "Published ${GITHUB_REF_NAME} on yangxiaobai118/soulcold and removed its carrier draft."
 
   # After the carrier is gone, so the copy is the only release here with this tag.
   mirror:

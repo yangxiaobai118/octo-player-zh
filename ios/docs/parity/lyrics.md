@@ -1,16 +1,16 @@
 # Parity contract: lyrics
 
-Read from octo-player `origin/main` 0f11df0f (Android app, the shared Kotlin core, and the Subsonic client). Every line below is a behavior the iPhone app must match exactly: numbers, strings, states, order and motion. Where the Android code does something that looks odd, it is still listed, because parity means matching it.
+Read from soulcold-player `origin/main` 0f11df0f (Android app, the shared Kotlin core, and the Subsonic client). Every line below is a behavior the iPhone app must match exactly: numbers, strings, states, order and motion. Where the Android code does something that looks odd, it is still listed, because parity means matching it.
 
 Path shorthand used in the citations:
 
-- `app:` is `app/src/main/java/app/winters/octo/`
-- `shared:` is `shared/core/src/commonMain/kotlin/app/winters/octo/`
-- `sharedTest:` is `shared/core/src/commonTest/kotlin/app/winters/octo/`
-- `appTest:` is `app/src/test/java/app/winters/octo/`
-- `subsonic:` is `subsonic/src/main/kotlin/app/winters/octo/subsonic/`
-- `subsonicTest:` is `subsonic/src/test/kotlin/app/winters/octo/subsonic/`
-- `design:` is `design/src/main/java/app/winters/octo/design/`
+- `app:` is `app/src/main/java/app/soulcold/`
+- `shared:` is `shared/core/src/commonMain/kotlin/app/soulcold/`
+- `sharedTest:` is `shared/core/src/commonTest/kotlin/app/soulcold/`
+- `appTest:` is `app/src/test/java/app/soulcold/`
+- `subsonic:` is `subsonic/src/main/kotlin/app/soulcold/subsonic/`
+- `subsonicTest:` is `subsonic/src/test/kotlin/app/soulcold/subsonic/`
+- `design:` is `design/src/main/java/app/soulcold/design/`
 
 Units: `dp` is Android density-independent pixels (iOS points), `sp` is a font size in dp scaled by the user's text size, `em` is the main line's font size in pixels as worked out in section 16, `s` is seconds.
 
@@ -48,10 +48,10 @@ Units: `dp` is Android density-independent pixels (iOS points), `sp` is a font s
 - [x] Failed: quiet text "Couldn't load lyrics, tap to retry"; the text is a button with 24dp padding around it and no ripple; a tap asks the repository to fetch the song's lyrics again (bumps its revision) (app:player/LyricsPane.kt:238-243, 260-270, app:player/LyricsFeed.kt:115-119, app:lyrics/LyricsRepository.kt:223, 451-453)
 - [x] HiddenForSong: quiet text "Lyrics are hidden for this song" (app:player/LyricsPane.kt:244)
 - [x] Loading and Hidden: an empty box filling the pane, no spinner, no text (app:player/LyricsPane.kt:245)
-- [x] Quiet text: centered in the pane, style body (16sp, Medium), color TextMuted (accent #97B1B9 at 80% alpha), centered alignment (app:player/LyricsPane.kt:260-270, design:OctoType.kt:13, design:OctoColors.kt:23-30)
+- [x] Quiet text: centered in the pane, style body (16sp, Medium), color TextMuted (accent #97B1B9 at 80% alpha), centered alignment (app:player/LyricsPane.kt:260-270, design:SoulColdType.kt:13, design:SoulColdColors.kt:23-30)
 - [x] Edge bleed: the content is measured `2 x bleed` wider than given and placed shifted left by `bleed`, so it overhangs both sides equally; the reported width stays the given width (app:player/LyricsPane.kt:272-287)
 - [x] Faded edges: the pane's content is drawn offscreen, then multiplied (DstIn) by a vertical gradient transparent at 0, opaque black at `edge`, opaque at `1 - edge`, transparent at 1, where `edge = min(32dp / pane height, 0.45)`; lines fade out over 32dp at the top and bottom instead of being cut (app:player/LyricsPane.kt:289-303)
-- [x] The pane's model reads: keep screen on (default true), output offset (default the automatic timing of the output playing now), look (null until read), reduce motion (the app setting only; the phone setting is added in the view), the player's time-change events, playback speed, and each song's offset (app:player/LyricsPane.kt:143-173) (iPhone: the look is read at once; reduce motion is Octo's or the phone's)
+- [x] The pane's model reads: keep screen on (default true), output offset (default the automatic timing of the output playing now), look (null until read), reduce motion (the app setting only; the phone setting is added in the view), the player's time-change events, playback speed, and each song's offset (app:player/LyricsPane.kt:143-173) (iPhone: the look is read at once; reduce motion is SoulCold's or the phone's)
 
 ## 3. What the lyrics view is asked to show over time
 
@@ -446,7 +446,7 @@ Units: `dp` is Android density-independent pixels (iOS points), `sp` is a font s
 - [x] No word lift, no bloom, no bob, no glow (app:player/FlowingLyrics.kt:427-428)
 - [x] The fill sweep, opacity and blur easing still run (app:player/FlowingLyrics.kt:444-448, shared:lyrics/engine/LyricEngine.kt:247-253)
 - [x] Dots still, interludes fully open while active (section 24)
-- [x] Triggered by the app's Reduce motion switch ("Backgrounds and lyrics hold still. On by itself when the phone's animations are off.") or the phone's animations being off (app:ui/settings/AppearancePage.kt:123-129, app:player/FlowingLyrics.kt:161-162) (iPhone: Octo's switch with the same helper, or iOS Reduce Motion)
+- [x] Triggered by the app's Reduce motion switch ("Backgrounds and lyrics hold still. On by itself when the phone's animations are off.") or the phone's animations being off (app:ui/settings/AppearancePage.kt:123-129, app:player/FlowingLyrics.kt:161-162) (iPhone: SoulCold's switch with the same helper, or iOS Reduce Motion)
 
 ## 27. Look settings
 
@@ -528,7 +528,7 @@ Units: `dp` is Android density-independent pixels (iOS points), `sp` is a font s
 - [x] Otherwise: "Find lyrics" when there are no Found lyrics, else "Choose other lyrics", with the detail "Every copy that can be found for this song" (closes the menu and opens the chooser) (app:player/LyricsMenu.kt:323)
 - [x] Found, synced and not instrumental: "Adjust timing" with the detail = the timing summary (section 33), or "Move the words earlier or later" when nothing was moved; opens the timing page (app:player/LyricsMenu.kt:324-327) (iPhone: the row opens the timing popover)
 - [x] Found: "Hide lyrics for this song" (hides them, on the server too when it keeps choices, and closes the menu) (app:player/LyricsMenu.kt:328-335)
-- [x] Options are action rows (none selected): min height 40dp, padding 14dp sideways and 10dp up and down, label 14sp Normal white, detail caption (12sp) muted, 1dp hairlines between rows at white 8%, a quiet accent pill under the finger, no ripple (app:player/LyricsMenu.kt:339, app:ui/common/GlassMenu.kt:63-160, design:OctoTokens.kt:91-94) (iPhone: system menu rows with their subtitles)
+- [x] Options are action rows (none selected): min height 40dp, padding 14dp sideways and 10dp up and down, label 14sp Normal white, detail caption (12sp) muted, 1dp hairlines between rows at white 8%, a quiet accent pill under the finger, no ripple (app:player/LyricsMenu.kt:339, app:ui/common/GlassMenu.kt:63-160, design:SoulColdTokens.kt:91-94) (iPhone: system menu rows with their subtitles)
 
 ## 32. The timing page (in the lyrics menu)
 
@@ -643,7 +643,7 @@ Port in this order; each file is plain logic with no drawing, and its tests shou
 2. `shared:lyrics/Lrc.kt`: LRC and plain text parsing, word stamps, `[bg:]`, `[offset:]`, `shifted`. Tests: `sharedTest:lyrics/LrcTest.kt`.
 3. `shared:lyrics/SongFileLyrics.kt`: picking the lyrics tag and `looksTimed`. Tests: `sharedTest:lyrics/LyricsTest.kt` (songFileLyricsPreferTimedText).
 4. `shared:lyrics/LyricsLook.kt`: styles, dials with ranges and defaults, `percent`, `with`, `fraction`. Tests: covered through the engine tests.
-5. `subsonic:Models.kt` (StructuredLyrics, LyricsLine, LyricsAgent, CueLine, Cue, LyricsList, PlainLyrics) and `subsonic:LyricsPins.kt` (constants, LyricsCandidates, ServerLyricsCandidate, LyricsChoiceAnswer, `lyricsCandidatesParams`). Tests: `subsonicTest:LyricsClientTest.kt`, `subsonicTest:LyricsPinsTest.kt` with fixtures `subsonic/src/test/resources/fixtures/getLyrics*.json`, `setLyricsChoice.json`, `lyricsLookupsOff.json`, `getOpenSubsonicExtensionsOctoLyrics.json`.
+5. `subsonic:Models.kt` (StructuredLyrics, LyricsLine, LyricsAgent, CueLine, Cue, LyricsList, PlainLyrics) and `subsonic:LyricsPins.kt` (constants, LyricsCandidates, ServerLyricsCandidate, LyricsChoiceAnswer, `lyricsCandidatesParams`). Tests: `subsonicTest:LyricsClientTest.kt`, `subsonicTest:LyricsPinsTest.kt` with fixtures `subsonic/src/test/resources/fixtures/getLyrics*.json`, `setLyricsChoice.json`, `lyricsLookupsOff.json`, `getOpenSubsonicExtensionsSoulColdLyrics.json`.
 6. `shared:lyrics/ServerLyrics.kt` (JVM: code points, Locale): `serverLyrics`, `joinLayers`, `cueWords`, `Utf8Positions`, companions, `sameLanguage`. Tests: `sharedTest:lyrics/ServerLyricsTest.kt`, `sharedTest:lyrics/ServerCuesTest.kt`, `appTest:lyrics/ServerCueKindsTest.kt`.
 7. `shared:lyrics/OnlineLyrics.kt` (JVM: OkHttp; needs `shared:catalog/SongIdentity.kt` query variants and `same` verdicts from the catalog area): LRCLIB URLs, `find`, `exact`, `copiesOf`, `search`, `byId`, `bestSearchMatch`, `rankCopies`, `sameLyricsSong`, `sameTitleAndArtist`, `lyricsSearches`. Tests: `sharedTest:lyrics/LyricsTest.kt` (online parts), `sharedTest:lyrics/OnlineCopiesTest.kt`, `sharedTest:lyrics/LyricsMatchTest.kt`.
 8. `shared:lyrics/engine/SyncLyrics.kt`: SyncWord, SyncLine, `alignRight`. Tests: `sharedTest:lyrics/engine/LyricMapperTest.kt` (rightToLeftAndDuetDecideTheSide).

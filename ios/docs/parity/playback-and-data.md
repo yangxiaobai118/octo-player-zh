@@ -1,21 +1,21 @@
 # Parity contract: playback and data
 
-Read from octo-player `origin/main` 0f11df0f (Android app plus the shared Kotlin core). Every line below is a behavior the iPhone app must match exactly. Nothing here is UI.
+Read from soulcold-player `origin/main` 0f11df0f (Android app plus the shared Kotlin core). Every line below is a behavior the iPhone app must match exactly. Nothing here is UI.
 
 Path shorthand used in the citations:
 
-- `app:` is `app/src/main/java/app/winters/octo/`
-- `shared:` is `shared/core/src/commonMain/kotlin/app/winters/octo/`
-- `sharedTest:` is `shared/core/src/commonTest/kotlin/app/winters/octo/`
-- `appTest:` is `app/src/test/java/app/winters/octo/`
-- `subsonic:` is `subsonic/src/main/kotlin/app/winters/octo/subsonic/`
+- `app:` is `app/src/main/java/app/soulcold/`
+- `shared:` is `shared/core/src/commonMain/kotlin/app/soulcold/`
+- `sharedTest:` is `shared/core/src/commonTest/kotlin/app/soulcold/`
+- `appTest:` is `app/src/test/java/app/soulcold/`
+- `subsonic:` is `subsonic/src/main/kotlin/app/soulcold/subsonic/`
 
 ## 1. Server song addresses in the queue
 
-- [x] A server song sits in the queue under a private address `octo-stream://song/<url-encoded server id>`, never under a signed server URL; the URL is signed fresh at every open and every seek and is never stored (app:playback/StreamRef.kt:9, app:playback/Streams.kt:57-60)
+- [x] A server song sits in the queue under a private address `soulcold-stream://song/<url-encoded server id>`, never under a signed server URL; the URL is signed fresh at every open and every seek and is never stored (app:playback/StreamRef.kt:9, app:playback/Streams.kt:57-60)
 - [x] The address carries query parameters in this order, each left out when unknown: `source=<sourceId>`, `mime=<mime type>`, `bitrate=<bits per second>`, `max=<kbps or raw>` (only once a request is pinned) (app:playback/StreamRef.kt:28-37)
 - [x] Encoding is UTF-8 URL encoding with every `+` turned into `%20` (app:playback/StreamRef.kt:101)
-- [x] Parsing returns nothing unless the scheme is `octo-stream` and the authority is `song`; the path (after the leading `/`) must be non-empty and contain no `/`; an empty `source` or `mime` reads as absent; a non-numeric `bitrate` reads as absent; `max=raw` pins the raw file, a numeric `max` pins that cap, any other `max` leaves it unpinned (app:playback/StreamRef.kt:41-61)
+- [x] Parsing returns nothing unless the scheme is `soulcold-stream` and the authority is `song`; the path (after the leading `/`) must be non-empty and contain no `/`; an empty `source` or `mime` reads as absent; a non-numeric `bitrate` reads as absent; `max=raw` pins the raw file, a numeric `max` pins that cap, any other `max` leaves it unpinned (app:playback/StreamRef.kt:41-61)
 - [x] A song is "pinned" just before it loads: the exact request (raw or a kbps cap) is fixed into its address, so the saved copy and the signed URL always agree for that load (app:playback/StreamRef.kt:11-14, app:playback/Streams.kt:169-174, 231-234)
 - [x] Pinning fills in the source id from the signed-in session when the address has none; with no source known at all the address is left as it is (app:playback/Streams.kt:169-174)
 - [x] The saved-copy key of a server song is `<sourceId>|<serverId>|<mime or "unknown">|<maxKbps or "raw">`, never the signed URL (which carries a fresh random part each time) (app:playback/StreamRef.kt:63-67, app:playback/Streams.kt:215-218)
@@ -50,7 +50,7 @@ Path shorthand used in the citations:
 - [x] Retries: a load that failed because there is no connection, no server, or another server's song (or while offline) is not retried and fails at once so the song is skipped; any other failure retries on the platform default schedule (Media3: delay min((errors - 1) x 1000, 5000) ms, at least 3 tries; parse and not-found errors are not retried) (app:playback/Streams.kt:251-260)
 - [x] Streams use a constant-bitrate seek for files without a seek table (a transcoded MP3) (app:playback/Streams.kt:142-143)
 - [x] Downloads read a server song from its saved copy when one exists, otherwise from the server, and never fill the saved copies (app:playback/Streams.kt:159-165) (iPhone: a song saved whole is copied from the saved songs; one saved only in part downloads whole through the system's background transfer)
-- [x] Every download request carries `X-Octo-Purpose: offline` on the server's own addresses so an Octo server does not count it as a play; no other host sees the header (app:playback/Streams.kt:198-203) (iPhone: the system's background transfer follows a redirect by itself)
+- [x] Every download request carries `X-Octo-Purpose: offline` on the server's own addresses so an SoulCold server does not count it as a play; no other host sees the header (app:playback/Streams.kt:198-203) (iPhone: the system's background transfer follows a redirect by itself)
 
 ## 4. Which copy of a song plays
 
@@ -69,39 +69,39 @@ Path shorthand used in the citations:
 
 ## 5. Turning ids into playable queue items
 
-- [x] The app sends only song ids (plus a source word); the service turns them into playable items (app:playback/MediaItems.kt:91-99, app:playback/OctoPlaybackService.kt:585-624) (iPhone: the player runs inside the app, with no separate service; lists still reach it by song id)
+- [x] The app sends only song ids (plus a source word); the service turns them into playable items (app:playback/MediaItems.kt:91-99, app:playback/SoulColdPlaybackService.kt:585-624) (iPhone: the player runs inside the app, with no separate service; lists still reach it by song id)
 - [x] Ids resolve in order, one result per id: a radio id plays its stream; an opened-file id plays its file while readable; a find (song found online) plays as the library song it was adopted as while the library has it, else streams from the server; a library id plays from its chosen copy; an id the app no longer knows yields nothing (app:playback/PlayableSongs.kt:25-27, 51-69)
 - [x] A find streams with its own source id, server id and mime, its bitrate (kbps) multiplied by 1000 (app:playback/PlayableSongs.kt:71-74)
 - [x] Ids are looked up in batches of 900 (SQLite limit) and returned in the order asked, dropping unknown ones (app:playback/Stores.kt:36-41, app:playback/PlayableSongs.kt:57)
 - [x] Starting a list at a chosen song: its place counting only songs still playable; when the chosen song is gone, the first song (app:playback/PlayableSongs.kt:29-34)
-- [x] A list played from the app carries its name (or no name) on every song as its queue source; songs added by Play next or Add to queue (from the app or a car) are the listener's own (You); ids the app no longer knows are dropped (app:playback/OctoPlaybackService.kt:577-579, 585-624; app:playback/PlaybackConnection.kt:140-152, 225-229)
+- [x] A list played from the app carries its name (or no name) on every song as its queue source; songs added by Play next or Add to queue (from the app or a car) are the listener's own (You); ids the app no longer knows are dropped (app:playback/SoulColdPlaybackService.kt:577-579, 585-624; app:playback/PlaybackConnection.kt:140-152, 225-229)
 - [x] A queue item carries: id, URI, mime, title, artist, album, track number, disc number, year, listed length, artwork reference, album id, artist id, file mime, album order, explicit flag, BPM (only 1 to 999), and stored track/album gain and peak (app:playback/MediaItems.kt:48-89, 131-133)
 - [x] Lock screen and notification artwork is drawn from the artwork reference at 512 px (app:playback/MediaItems.kt:101-118) (iPhone: the lock screen's Now Playing artwork (MPNowPlayingInfoCenter), drawn at 512 px)
 - [x] A radio station id is `radio:<url-encoded stream URL>:<url-encoded name>` (each trimmed); it plays the URL as is, titled with its name (or the URL when unnamed), artist "Radio"; a live stream never crossfades and never counts as a play (app:playback/RadioItems.kt:8-47)
-- [x] An opened file id is `file:<url-encoded URI>:<url-encoded title>:<url-encoded artist>`; before playing, the file is opened to check it can be read (a `file` path must be readable, a `content` URI must open, anything else fails); one that cannot be read is dropped quietly, also from a restored queue; its title falls back to the URI's last path segment, then "Audio file"; it has no listed length, so (despite the source comment saying it never counts) it can count as a play once the player has measured its length, at the moment it moves on (see section 20); such a play is stored locally under its `file:` id (never shown, since no library song has that id), may go to ListenBrainz, and never reaches a server (app:playback/OpenedFileItems.kt:14-74; app:playback/OctoPlaybackService.kt:352-366; app:playback/PlayTracker.kt:60-66)
+- [x] An opened file id is `file:<url-encoded URI>:<url-encoded title>:<url-encoded artist>`; before playing, the file is opened to check it can be read (a `file` path must be readable, a `content` URI must open, anything else fails); one that cannot be read is dropped quietly, also from a restored queue; its title falls back to the URI's last path segment, then "Audio file"; it has no listed length, so (despite the source comment saying it never counts) it can count as a play once the player has measured its length, at the moment it moves on (see section 20); such a play is stored locally under its `file:` id (never shown, since no library song has that id), may go to ListenBrainz, and never reaches a server (app:playback/OpenedFileItems.kt:14-74; app:playback/SoulColdPlaybackService.kt:352-366; app:playback/PlayTracker.kt:60-66)
 
 ## 6. Decks, audio focus and volume
 
-- [x] Playback runs on two decks sharing one audio session (so an equalizer app hears both); the deck playing is what everything talks to (app:playback/OctoPlayer.kt:23-43, 73-104) (iPhone: both decks are audio source nodes in one AVAudioEngine under one audio session; iOS lets no other app attach an equalizer)
-- [x] Each deck plays as media/music, pauses when the output becomes noisy (headphones unplugged), and holds a CPU wake lock while playing (app:playback/OctoPlayer.kt:30-43) (iPhone: the audio session plays as long-form music; a lost output (headphones out) pauses; the background audio mode keeps it running)
-- [x] Audio focus is owned above the decks: playing asks for focus; when refused (a call) playback stays paused (app:playback/OctoPlayer.kt:45-69, 175-183)
-- [x] Focus lost for good (another app plays): pause, never resume by itself, give focus back (app:playback/OctoPlayer.kt:155-160) (iPhone: an AVAudioSession interruption that never says to resume (another app took the sound) leaves it paused, and the system takes the session back)
-- [x] Focus lost for a moment (a call, a prompt): pause, and resume on focus gain only if it was playing (app:playback/OctoPlayer.kt:161-171) (iPhone: AVAudioSession interruptions: a beginning pauses, an end that says to resume plays again only if it was playing)
-- [x] Focus lost with ducking allowed: volume drops to 0.2; focus regained restores it (app:playback/OctoPlayer.kt:71, 166-168) (iPhone: iOS lowers Octo's sound itself when another app asks to duck others, so there is no duck call to answer)
-- [x] Pausing by the listener cancels any pending resume-on-focus and ends any blend (app:playback/OctoPlayer.kt:178-181)
-- [x] Deck volume is (0.2 when ducked else 1) x the sleep timer's fade, set on the playing deck and on the outgoing deck during a blend; the spare stays at 0 until handed over (app:playback/OctoPlayer.kt:326-333) (iPhone: ducking is the system's (above); the sleep fade sits on the playing and outgoing decks and the spare stays silent)
-- [x] Stopping or releasing gives focus back (app:playback/OctoPlayer.kt:291-301) (iPhone: Stop and Close end the audio session and tell other apps they may play; after a pause the sound is let go after 10 minutes (30 with a headphone switch on))
-- [x] Speed and pitch are set on both decks, so a blend never jumps in pace (app:playback/OctoPlayer.kt:284-289)
-- [x] Skip silence is set on both decks (app:playback/OctoPlayer.kt:133-138)
-- [x] Any seek, new queue, add, remove, move, replace, shuffle change, repeat change or stop ends a blend at once first (app:playback/OctoPlayer.kt:185-282)
-- [x] Each queue entry gets an entry id `q:<n>` as it goes in (counter from 0 per player), unless it already has one, so the same song twice is two entries (app:playback/OctoPlayer.kt:105-106, 255-257; app:playback/QueueEntries.kt:6-9)
+- [x] Playback runs on two decks sharing one audio session (so an equalizer app hears both); the deck playing is what everything talks to (app:playback/SoulColdPlayer.kt:23-43, 73-104) (iPhone: both decks are audio source nodes in one AVAudioEngine under one audio session; iOS lets no other app attach an equalizer)
+- [x] Each deck plays as media/music, pauses when the output becomes noisy (headphones unplugged), and holds a CPU wake lock while playing (app:playback/SoulColdPlayer.kt:30-43) (iPhone: the audio session plays as long-form music; a lost output (headphones out) pauses; the background audio mode keeps it running)
+- [x] Audio focus is owned above the decks: playing asks for focus; when refused (a call) playback stays paused (app:playback/SoulColdPlayer.kt:45-69, 175-183)
+- [x] Focus lost for good (another app plays): pause, never resume by itself, give focus back (app:playback/SoulColdPlayer.kt:155-160) (iPhone: an AVAudioSession interruption that never says to resume (another app took the sound) leaves it paused, and the system takes the session back)
+- [x] Focus lost for a moment (a call, a prompt): pause, and resume on focus gain only if it was playing (app:playback/SoulColdPlayer.kt:161-171) (iPhone: AVAudioSession interruptions: a beginning pauses, an end that says to resume plays again only if it was playing)
+- [x] Focus lost with ducking allowed: volume drops to 0.2; focus regained restores it (app:playback/SoulColdPlayer.kt:71, 166-168) (iPhone: iOS lowers SoulCold's sound itself when another app asks to duck others, so there is no duck call to answer)
+- [x] Pausing by the listener cancels any pending resume-on-focus and ends any blend (app:playback/SoulColdPlayer.kt:178-181)
+- [x] Deck volume is (0.2 when ducked else 1) x the sleep timer's fade, set on the playing deck and on the outgoing deck during a blend; the spare stays at 0 until handed over (app:playback/SoulColdPlayer.kt:326-333) (iPhone: ducking is the system's (above); the sleep fade sits on the playing and outgoing decks and the spare stays silent)
+- [x] Stopping or releasing gives focus back (app:playback/SoulColdPlayer.kt:291-301) (iPhone: Stop and Close end the audio session and tell other apps they may play; after a pause the sound is let go after 10 minutes (30 with a headphone switch on))
+- [x] Speed and pitch are set on both decks, so a blend never jumps in pace (app:playback/SoulColdPlayer.kt:284-289)
+- [x] Skip silence is set on both decks (app:playback/SoulColdPlayer.kt:133-138)
+- [x] Any seek, new queue, add, remove, move, replace, shuffle change, repeat change or stop ends a blend at once first (app:playback/SoulColdPlayer.kt:185-282)
+- [x] Each queue entry gets an entry id `q:<n>` as it goes in (counter from 0 per player), unless it already has one, so the same song twice is two entries (app:playback/SoulColdPlayer.kt:105-106, 255-257; app:playback/QueueEntries.kt:6-9)
 
 ## 7. When a stream starts playing (buffering)
 
-- [x] Phone files start by the platform's default rule; streams start once the buffered audio, in real time at the current speed (buffered / speed, except at speed 1 or 0 and below), reaches the start-after setting (app:playback/OctoLoadControl.kt:11-45) (iPhone: phone files start after 250 ms of sound (2 s after running dry), as iOS has no player default for Octo's own decoder)
-- [x] After running dry mid-song, a stream waits for the larger of the start-after setting and the platform's after-rebuffer amount (Media3 2 000 ms) (app:playback/OctoLoadControl.kt:41-45)
+- [x] Phone files start by the platform's default rule; streams start once the buffered audio, in real time at the current speed (buffered / speed, except at speed 1 or 0 and below), reaches the start-after setting (app:playback/SoulColdLoadControl.kt:11-45) (iPhone: phone files start after 250 ms of sound (2 s after running dry), as iOS has no player default for SoulCold's own decoder)
+- [x] After running dry mid-song, a stream waits for the larger of the start-after setting and the platform's after-rebuffer amount (Media3 2 000 ms) (app:playback/SoulColdLoadControl.kt:41-45)
 - [x] Start-after choices: "As soon as possible" 250 ms, "1 second" 1 000 ms (default), "2.5 seconds" 2 500 ms, "5 seconds" 5 000 ms, "10 seconds" 10 000 ms; label "Start playing after", help "Waits for this much audio before a song starts. Shorter starts faster on a slow connection; longer stutters less." (shared:playback/StartAfter.kt:3-14)
-- [x] A change to start-after reaches every deck at once (app:playback/OctoPlaybackService.kt:232-234)
+- [x] A change to start-after reaches every deck at once (app:playback/SoulColdPlaybackService.kt:232-234)
 
 ## 8. Gapless and crossfade rules
 
@@ -118,8 +118,8 @@ Path shorthand used in the citations:
 - [x] The playing song's length is the deck's measured length when believable, else the listed (corrected) length (app:playback/Crossfader.kt:299-305)
 - [x] All blend timing is in real time: time left = (length - position) / speed (app:playback/Crossfader.kt:220-221)
 - [x] The longest blend is in song time, scaled by the speed: at 1.5x an 8 s setting covers 12 s of song and still lasts 8 s (app:playback/AutomixTiming.kt:44-48)
-- [x] A song whose audio path was set up before crossfade came on cannot be shaped and plays out without a blend (logged "this song started before crossfade was on, so it plays out") (app:playback/Crossfader.kt:480-488) (iPhone: every deck always runs through Octo's sound processor, so no song can start before crossfade could shape it)
-- [x] Turning crossfade on or off is read before the saved queue is restored at start, because it decides how each deck's audio path is built; while on, each deck's sound processor stays in the path even when nothing else is shaped (app:playback/OctoPlaybackService.kt:134-135, 163-173, 203-212; app:sound/OctoDspProcessor.kt:200-205, 254-259)
+- [x] A song whose audio path was set up before crossfade came on cannot be shaped and plays out without a blend (logged "this song started before crossfade was on, so it plays out") (app:playback/Crossfader.kt:480-488) (iPhone: every deck always runs through SoulCold's sound processor, so no song can start before crossfade could shape it)
+- [x] Turning crossfade on or off is read before the saved queue is restored at start, because it decides how each deck's audio path is built; while on, each deck's sound processor stays in the path even when nothing else is shaped (app:playback/SoulColdPlaybackService.kt:134-135, 163-173, 203-212; app:sound/SoulColdDspProcessor.kt:200-205, 254-259)
 - [x] A change to any automix setting ends a blend under way (app:playback/Crossfader.kt:60-66)
 
 ## 9. Crossfader: when the next song is prepared and the blend runs
@@ -143,11 +143,11 @@ Path shorthand used in the citations:
 - [x] During the run-up the two decks are lined up (see Aligner); once the playing song reaches the blend start the hand-over happens (app:playback/Crossfader.kt:276-283, 557-565)
 - [x] Next check after a step: 1 s when the blend start is more than 16 000 ms of real time away, else 40 ms (app:playback/Crossfader.kt:285)
 - [x] When the alignment did not lock to the beat on a bar-locked plan, the outgoing low-pass is re-armed to sweep smoothly instead of stepping on beats (app:playback/Crossfader.kt:567-575)
-- [x] Hand-over: the alignment is settled with what was measured last; the old deck is told to stop at the end of its song; the incoming deck becomes the one everyone talks to (volume set, playing); the old deck becomes the next spare; the plan is logged with its reason and alignment ("aligned to N ms", ", on the beat") (app:playback/Crossfader.kt:577-597; app:playback/OctoPlayer.kt:303-314)
+- [x] Hand-over: the alignment is settled with what was measured last; the old deck is told to stop at the end of its song; the incoming deck becomes the one everyone talks to (volume set, playing); the old deck becomes the next spare; the plan is logged with its reason and alignment ("aligned to N ms", ", on the beat") (app:playback/Crossfader.kt:577-597; app:playback/SoulColdPlayer.kt:303-314)
 - [x] During the blend the old deck plays out until its position reaches blend start + overlap, it ends, or it is paused; then it is stopped, emptied and its stop-at-end cleared, both decks are disarmed, and a blend under 95 % finished is logged as cut short (app:playback/Crossfader.kt:599-606, 632-649)
 - [x] A tempo-matched incoming song eases back to its own speed after the blend: the rate follows the plan's curve and is only changed in steps of at least 0.0025, landing exactly on the listener's speed when done; the listener changing speed, or the deck changing, stops the easing; an interruption restores the listener's speed at once (app:playback/Crossfader.kt:34-35, 608-630)
 - [x] Releasing the player cancels all scouting, releases the scout and the spare (app:playback/Crossfader.kt:175-183) (iPhone: the player lives as long as the app, so its scout and spare go with it)
-- [x] A song change during a blend counts as the song ending on its own (for the sleep timer) (app:playback/OctoPlayer.kt:114-116; app:playback/SleepTimer.kt:36-41)
+- [x] A song change during a blend counts as the song ending on its own (for the sleep timer) (app:playback/SoulColdPlayer.kt:114-116; app:playback/SleepTimer.kt:36-41)
 
 ## 10. Lining the decks up (Aligner)
 
@@ -172,7 +172,7 @@ Path shorthand used in the citations:
 - [x] Decoding seeks to the sync point before the start, skips frames before it, stops at the end time or end of stream, gives up on a stretch whose format changes part way (keeping what it has), and returns nothing when cancelled or empty (app:playback/Scout.kt:99-191) (iPhone: Apple's file reader seeks to the exact frame and hands out one fixed format, so there is no sync point to skip from and no change of format part way)
 - [x] The scout reads through the same chain as playback (pin, saved copies, signing), so what it reads is saved for playing too, and always names the unsigned address so a reopen goes through the whole chain again (app:playback/Streams.kt:133-140; app:playback/ScoutSources.kt:49-78)
 - [x] Before reading a server song over HTTP the scout asks for its first byte alone and needs a non-blank `Content-Range` answer; a server that sends the whole song every time is not scouted ("the server sends this song only whole"); a saved copy never asks the server (app:playback/ScoutSources.kt:11-47)
-- [x] Profiles are asked only when the session's saved `isOcto` flag is set (the Octo status page `api/admin/status` answered with an `octo` key at sign-in, which only happens on the home network; not the broader "runs Octo" test), and only for songs whose address is from the server in use (or names no server) (app:playback/ServerProfiles.kt:24-29, 61-77; app:data/OctoProbe.kt:13-35; app:data/SessionRepository.kt:306-322)
+- [x] Profiles are asked only when the session's saved `isSoulCold` flag is set (the SoulCold status page `api/admin/status` answered with an `soulcold` key at sign-in, which only happens on the home network; not the broader "runs SoulCold" test), and only for songs whose address is from the server in use (or names no server) (app:playback/ServerProfiles.kt:24-29, 61-77; app:data/SoulColdProbe.kt:13-35; app:data/SessionRepository.kt:306-322)
 - [x] The server is taken to offer profiles when its extensions list `octoTransitions` version 1; otherwise it is asked once whether it supports them and a definite answer is remembered; a server that says no is never asked for profiles and the songs are scouted (app:playback/ServerProfiles.kt:44-59, 71)
 - [x] The kept profiles start over whenever the server in use changes (app:playback/ServerProfiles.kt:43-51; shared:playback/AutomixProfile.kt:145-149)
 - [x] The 64 most recently used profiles are kept (shared:playback/AutomixProfile.kt:99-111)
@@ -230,8 +230,8 @@ Path shorthand used in the citations:
 
 ## 14. Running the transition on the sound
 
-- [x] Each deck's sound processor runs its side of the plan on that deck's own song time (stream start + frames x 1000 x speed / rate), so both reach the same place in the blend together (app:sound/OctoDspProcessor.kt:335-348; app:sound/TransitionShaper.kt:36-51) (iPhone: the sound processor sits before Apple's time-pitch unit, so each deck's frames are already the song's own time)
-- [x] An armed transition applies only to its own queue entry; a stream whose entry is unknown takes it too (app:sound/OctoDspProcessor.kt:344-346)
+- [x] Each deck's sound processor runs its side of the plan on that deck's own song time (stream start + frames x 1000 x speed / rate), so both reach the same place in the blend together (app:sound/SoulColdDspProcessor.kt:335-348; app:sound/TransitionShaper.kt:36-51) (iPhone: the sound processor sits before Apple's time-pitch unit, so each deck's frames are already the song's own time)
+- [x] An armed transition applies only to its own queue entry; a stream whose entry is unknown takes it too (app:sound/SoulColdDspProcessor.kt:344-346)
 - [x] Outgoing progress = (song time - start) / overlap; incoming progress = (song time - entry) / beat rate / overlap (app:sound/TransitionShaper.kt:60-67)
 - [x] Gain: incoming 0 before, full after, in-curve x headroom inside; outgoing full before, 0 after, out-curve x headroom inside (app:sound/TransitionShaper.kt:69-77)
 - [x] Headroom (1 dB) ramps in over the first 15 % of the blend and out over the last 15 % (app:sound/TransitionShaper.kt:32-34, 79-84)
@@ -242,7 +242,7 @@ Path shorthand used in the citations:
 - [x] Early fade: through the blend the outgoing song is measured in 10 ms blocks before any volume change; once below its silence gate for 300 ms it fades out (at the slew limit) for good (app:sound/TransitionShaper.kt:28-30, 258-280)
 - [x] An incoming song armed fresh starts at its curve's volume at once (silent), never fading down; an outgoing song armed late glides to the curve (app:sound/TransitionShaper.kt:187-200)
 - [x] An outgoing song before its blend passes through untouched; an incoming song past its blend at full volume with filters off is released (app:sound/TransitionShaper.kt:205-210, 252-255)
-- [x] The live reading: while crossfade is on, every sample the listener hears is copied to a ring of 2^18 samples (dropped when full) and fed to a per-song tap every 100 ms on a low-priority worker; a new song starts a new tap at its first sample (app:sound/LiveTapFeed.kt:10-105; app:sound/OctoDspProcessor.kt:310-311)
+- [x] The live reading: while crossfade is on, every sample the listener hears is copied to a ring of 2^18 samples (dropped when full) and fed to a per-song tap every 100 ms on a low-priority worker; a new song starts a new tap at its first sample (app:sound/LiveTapFeed.kt:10-105; app:sound/SoulColdDspProcessor.kt:310-311)
 - [x] The reading answers only for the entry the deck is playing: heard ms, body level of all heard, and the trusted tempo of all heard with the tag BPM picking the octave (app:sound/LiveTapFeed.kt:107-115; shared:playback/AutomixFeatures.kt:629-650)
 
 ## 15. Song analysis for transitions (shared AutomixEnvelope, AutomixFeatures)
@@ -269,8 +269,8 @@ Path shorthand used in the citations:
 - [x] The playing length: the believable measure, else the listed length (0 when unknown), stretched to the position when it has played past the listing; the scrub bar, time left, song end, blending and play counting all use it (shared:playback/SongLength.kt:28-37)
 - [x] A listing is corrected when a believable measure is more than 1 s (LENGTH_SLACK_MS) from it, or when none was listed (shared:playback/SongLength.kt:14-16, 39-46)
 - [x] Corrected lengths are kept in memory by song id for as long as the app runs; rows, the queue and the next play read through them; a corrected song's listing is rounded to whole seconds ((ms + 500) / 1000) (shared:playback/SongLength.kt:48-77)
-- [x] The phone's own player teaches lengths when a song becomes ready and when the timeline changes; a TV or speaker's length and live streams are never trusted (app:playback/OctoPlaybackService.kt:346-366, 496-517)
-- [x] The play counter takes the playing length as soon as it is known (app:playback/OctoPlaybackService.kt:357; app:playback/PlayTracker.kt:60-66)
+- [x] The phone's own player teaches lengths when a song becomes ready and when the timeline changes; a TV or speaker's length and live streams are never trusted (app:playback/SoulColdPlaybackService.kt:346-366, 496-517)
+- [x] The play counter takes the playing length as soon as it is known (app:playback/SoulColdPlaybackService.kt:357; app:playback/PlayTracker.kt:60-66)
 - [x] For a song found online, a corrected length is also stored with the find (once per value), so it shows next time; a failed store is retried next time (app:discovery/FindLengths.kt:10-48)
 - [x] A row shows the learned length, else the listed one, never below 0 (app:discovery/FindLengths.kt:10-12)
 
@@ -280,16 +280,16 @@ Path shorthand used in the citations:
 - [x] Only a queue built from nothing is shuffled at random; the shuffle-play of a list sets items with shuffle on (app:playback/QueueShuffleOrder.kt:45-52; app:playback/PlaybackConnection.kt:140-152)
 - [x] Songs inserted at position `at` play after the first `rank` entries of the play order; every song at `at` or later moves along (shared:playback/ShuffleQueue.kt:9-16)
 - [x] Rank rules, first that applies: Play next: right after the current song; added at the end ("Add to queue"): last; inserted right after the current song in the queue: right after it; inserted just before an Autoplay song: just before it; inserted at 0: first; else right after the song before them in the queue (shared:playback/ShuffleQueue.kt:18-36)
-- [x] Songs the listener adds at the end go before the first Autoplay song still to come (in play order); Autoplay's own additions and Play next are not moved (shared:playback/ShuffleQueue.kt:38-45; app:playback/OctoPlayer.kt:197-218)
+- [x] Songs the listener adds at the end go before the first Autoplay song still to come (in play order); Autoplay's own additions and Play next are not moved (shared:playback/ShuffleQueue.kt:38-45; app:playback/SoulColdPlayer.kt:197-218)
 - [x] Removing songs keeps the rest in the same play order; moving songs keeps each one's place in the play order (shared:playback/ShuffleQueue.kt:47-65)
-- [x] "Play next" puts songs right after the current one in the queue and in the play order, told apart from "Add to queue" even when the last song is on (app:playback/OctoPlayer.kt:220-233; app:playback/OctoPlaybackService.kt:577-579)
+- [x] "Play next" puts songs right after the current one in the queue and in the play order, told apart from "Add to queue" even when the last song is on (app:playback/SoulColdPlayer.kt:220-233; app:playback/SoulColdPlaybackService.kt:577-579)
 - [x] Moving a song already queued to play next: removed from its place, put next; nothing when it is the current song or gone (app:playback/QueueEditor.kt:72-82)
 - [x] Undoable edits: remove one song by its key; clear all but the current song; remove given song ids wherever they are (files about to be deleted; when the current one goes the next plays); remove the songs already played (in play order before the current) (app:playback/QueueEditor.kt:36-70)
 - [x] An edit keeps the queue as it was, its play order and the keys left after the edit; songs are removed as runs, last run first (shared:playback/QueueRuns.kt:25-34; app:playback/QueueEditor.kt:94-103)
-- [x] Undo puts each song back at its old position, entry ids and all, and restores the old play order; it refuses when the queue has changed any other way since (shared:playback/QueueRuns.kt:6-23; app:playback/QueueEditor.kt:84-92; app:playback/OctoPlayer.kt:240-247)
+- [x] Undo puts each song back at its old position, entry ids and all, and restores the old play order; it refuses when the queue has changed any other way since (shared:playback/QueueRuns.kt:6-23; app:playback/QueueEditor.kt:84-92; app:playback/SoulColdPlayer.kt:240-247)
 - [x] Play next with an undo (a swipe): undo finds the run of those song ids nearest where they went in and removes it (shared:playback/QueueUndo.kt:3-12; app:playback/PlaybackConnection.kt:241-261)
 - [x] Each queue entry has a source: You (Play next, Add to queue, dropped in), Played(list name or none), or Autoplay; saved as "you", "autoplay", "list" or "list:<name>"; unknown words read as an unnamed list (shared:playback/QueueSources.kt:7-73)
-- [x] Songs added from a car, from Play next, or from the app's add go in as the listener's own (You); a list played carries its name (shared:playback/QueueSources.kt; app:playback/OctoPlaybackService.kt:577-578, 590-593, 618-620; app:playback/PlaybackConnection.kt:144)
+- [x] Songs added from a car, from Play next, or from the app's add go in as the listener's own (You); a list played carries its name (shared:playback/QueueSources.kt; app:playback/SoulColdPlaybackService.kt:577-578, 590-593, 618-620; app:playback/PlaybackConnection.kt:144)
 - [x] Headings over runs of one source: "Next from you", "Next from Autoplay", "Next from <name>", "Up next" for an unnamed list; songs of one source that are apart stay in separate runs (shared:playback/QueueSources.kt:23-40)
 - [x] A song moved among the songs to come joins the run it lands inside; at the edge between two runs it keeps its own; it never becomes Autoplay's (shared:playback/QueueSources.kt:42-56)
 - [x] The key a queue row is drawn under: its entry id, else `<id>#<times seen before>` (app:playback/UpNext.kt:23-36)
@@ -299,32 +299,32 @@ Path shorthand used in the citations:
 
 - [x] Saved: the song ids in queue order, each song's place in the play order, the current index, the position, repeat mode and shuffle flag (app:playback/Stores.kt:88-105) (iPhone: the queue is kept as a JSON file in the app's own folder, with the same fields)
 - [x] Reading back: rows sorted by position; the play order rebuilt from each row's shuffled place; the index held inside the queue; the position never below 0; nothing when there are no rows or no state (app:playback/Stores.kt:107-118)
-- [x] Saved when the song changes, when playing stops or pauses, every 15 s while playing, 500 ms after the queue stops changing, when the app's task is removed, at Close and when the service ends (app:playback/OctoPlaybackService.kt:245-246, 268-276, 333-334, 463-466, 511-513, 524-542)
+- [x] Saved when the song changes, when playing stops or pauses, every 15 s while playing, 500 ms after the queue stops changing, when the app's task is removed, at Close and when the service ends (app:playback/SoulColdPlaybackService.kt:245-246, 268-276, 333-334, 463-466, 511-513, 524-542)
 - [x] Saves and reads run one at a time in order on their own background queue, so they finish even as the service stops, and a save asked before a server hand-over lands before it (app:playback/Stores.kt:139-202)
-- [x] At start, the service reads the crossfade setting, then brings back the saved queue paused at the saved song and place, with repeat, the saved play order (songs that are gone left out) and shuffle; only if the player is still empty (app:playback/OctoPlaybackService.kt:203-212, 377-393)
+- [x] At start, the service reads the crossfade setting, then brings back the saved queue paused at the saved song and place, with repeat, the saved play order (songs that are gone left out) and shuffle; only if the player is still empty (app:playback/SoulColdPlaybackService.kt:203-212, 377-393)
 - [x] Songs gone from the library are dropped; when the saved current song is gone the queue starts at the first song from 0 (app:playback/Stores.kt:120-127)
 - [x] The saved play order is used only when it is a full permutation of the saved queue; the gone songs are left out and the rest renumbered (app:playback/Stores.kt:129-137)
-- [x] Apps connecting to the service (and widget commands) wait until the saved queue is back, so nobody mistakes a restoring player for an empty one (app:playback/OctoPlaybackService.kt:148-149, 253-266, 553-564)
-- [x] The restored queue is told to the server queue sync as a baseline, so restoring is not a change and is not saved over a newer queue from elsewhere (app:playback/OctoPlaybackService.kt:392; app:server/QueueSync.kt:121-125)
-- [x] System "resume playback" (a headset button or the system's media resumption with the app closed): the saved queue at the saved song and place; for display only, just that one song; nothing to resume raises an error (app:playback/OctoPlaybackService.kt:626-643) (iPhone: the lock screen's and headphones' play buttons (MPRemoteCommandCenter) bring the kept queue back, waiting for it as the app starts, and say there is nothing to resume when nothing was kept; iOS never starts an app that is not running for a headset button)
+- [x] Apps connecting to the service (and widget commands) wait until the saved queue is back, so nobody mistakes a restoring player for an empty one (app:playback/SoulColdPlaybackService.kt:148-149, 253-266, 553-564)
+- [x] The restored queue is told to the server queue sync as a baseline, so restoring is not a change and is not saved over a newer queue from elsewhere (app:playback/SoulColdPlaybackService.kt:392; app:server/QueueSync.kt:121-125)
+- [x] System "resume playback" (a headset button or the system's media resumption with the app closed): the saved queue at the saved song and place; for display only, just that one song; nothing to resume raises an error (app:playback/SoulColdPlaybackService.kt:626-643) (iPhone: the lock screen's and headphones' play buttons (MPRemoteCommandCenter) bring the kept queue back, waiting for it as the app starts, and say there is nothing to resume when nothing was kept; iOS never starts an app that is not running for a headset button)
 - [x] Each account keeps its own queue: the one in use is the saved queue; each other account's waits in a separate store (`queue@<account>`, JSON with trackIds, shuffleOrder, index, positionMs, repeatMode, shuffle; unknown keys ignored); an empty queue is never stored there (app:playback/Stores.kt:204-261)
 - [x] Hand-over between accounts: the waiting queue of the account arriving is taken out of the store; when there is none and "keep when none" is asked, nothing changes; else the leaving account's queue (as left, else as saved) waits, and the arriving one's (or an empty one) becomes the saved queue (app:playback/Stores.kt:175-186)
 - [x] Removing a server with "forget here" drops its waiting queue (app:playback/Stores.kt:188-189; app:playback/ServerSwitch.kt:184-200)
 
 ## 19. Playback service events and errors
 
-- [x] On every song change: the current id is published, the queue is saved, widgets refresh, the server queue sync hears of it, Autoplay checks, and the length is learned (app:playback/OctoPlaybackService.kt:463-470)
-- [x] Repeat change, shuffle change, playing change and playback state change make Autoplay check again (app:playback/OctoPlaybackService.kt:472-474, 496-509, 524-528)
-- [x] A queue change saves 500 ms after it settles, tells the server queue sync, makes Autoplay check and learns the length (app:playback/OctoPlaybackService.kt:511-517)
-- [x] A pause sends the exact queue to the server queue sync (app:playback/OctoPlaybackService.kt:519-522)
-- [x] A song that fails while music should play is skipped with one line "Skipped <title>. <why>"; once as many songs have failed in a row as the queue holds, or there is nothing next, it stops with "Couldn't play <title>. <why>"; the count of failures in a row resets when a song becomes ready; an untitled song is called "a song"; an error while not meant to be playing is ignored (app:playback/OctoPlaybackService.kt:459-494; shared:playback/PlayFailures.kt:14-18)
-- [x] Failure reasons: HTTP 404 or 410 for a library song: "That song isn't on the server any more."; any other bad HTTP status, or 404/410 for a song found online: "The server wouldn't send that song."; file not found: missing; network connection failed or timed out, or a timeout: "Couldn't reach the server to play that song."; unsupported format, exceeds capabilities, unsupported container or manifest: "Octo can't play that kind of file."; malformed container or manifest, decoding failed: "That song's file is damaged."; audio output init or write failed: "The sound device stopped working. Pick another output."; anything else: "That song couldn't play." (app:playback/PlayFailureWords.kt:6-33; shared:playback/PlayFailures.kt:3-12)
-- [x] Close: saves the queue, cancels the sleep timer, ends casting, hides the notification even for a stopped player, pauses, stops and lets the service end; playing again afterwards brings the notification back for stops and errors (app:playback/OctoPlaybackService.kt:331-344, 503-507) (iPhone: Close clears the lock screen's Now Playing (MPNowPlayingInfoCenter), which comes back on the next play; the AirPlay route stays the listener's)
-- [x] The heart in the notification: nothing for no song or a radio station; a like toggle for a library song; for a song found online, "Add to your library" (asks the server to download it) while no download has been asked for, else nothing; the heart goes first, Close second (app:playback/NotificationHeart.kt:6-20; app:playback/OctoPlaybackService.kt:293-329, 368-375) (iPhone: the heart, or Add to your library for a find, sits beside the song on CarPlay's Now Playing screen; the lock screen has no room for one; Close is the stop command)
-- [x] Liking from the notification ignores songs found online (app:playback/OctoPlaybackService.kt:574)
-- [~] An equalizer app may attach while music plays on the phone; the session is closed once the music stops (idle or ended) or while casting, not at a pause (app:playback/OctoPlaybackService.kt:501-502, 528-531) (not on iPhone: iOS lets no other app attach an equalizer to Octo's sound)
-- [x] While "resume on headphones" (wired or Bluetooth) is on, the service stays in the foreground for 30 minutes after a pause instead of the platform default (app:playback/OctoPlaybackService.kt:235-244) (iPhone: while either headphone switch is on, the silent sound is kept 30 minutes after a pause instead of 10, which keeps the app alive to hear the headphones)
-- [x] Untrusted apps keep read-only access; cars and the voice assistant (Android Auto, car assistant, Google app) get full control (app:playback/OctoPlaybackService.kt:91-97, 545-565) (iPhone: iOS has no per-controller trust: CarPlay, Siri and Shortcuts get full control through the system)
+- [x] On every song change: the current id is published, the queue is saved, widgets refresh, the server queue sync hears of it, Autoplay checks, and the length is learned (app:playback/SoulColdPlaybackService.kt:463-470)
+- [x] Repeat change, shuffle change, playing change and playback state change make Autoplay check again (app:playback/SoulColdPlaybackService.kt:472-474, 496-509, 524-528)
+- [x] A queue change saves 500 ms after it settles, tells the server queue sync, makes Autoplay check and learns the length (app:playback/SoulColdPlaybackService.kt:511-517)
+- [x] A pause sends the exact queue to the server queue sync (app:playback/SoulColdPlaybackService.kt:519-522)
+- [x] A song that fails while music should play is skipped with one line "Skipped <title>. <why>"; once as many songs have failed in a row as the queue holds, or there is nothing next, it stops with "Couldn't play <title>. <why>"; the count of failures in a row resets when a song becomes ready; an untitled song is called "a song"; an error while not meant to be playing is ignored (app:playback/SoulColdPlaybackService.kt:459-494; shared:playback/PlayFailures.kt:14-18)
+- [x] Failure reasons: HTTP 404 or 410 for a library song: "That song isn't on the server any more."; any other bad HTTP status, or 404/410 for a song found online: "The server wouldn't send that song."; file not found: missing; network connection failed or timed out, or a timeout: "Couldn't reach the server to play that song."; unsupported format, exceeds capabilities, unsupported container or manifest: "SoulCold can't play that kind of file."; malformed container or manifest, decoding failed: "That song's file is damaged."; audio output init or write failed: "The sound device stopped working. Pick another output."; anything else: "That song couldn't play." (app:playback/PlayFailureWords.kt:6-33; shared:playback/PlayFailures.kt:3-12)
+- [x] Close: saves the queue, cancels the sleep timer, ends casting, hides the notification even for a stopped player, pauses, stops and lets the service end; playing again afterwards brings the notification back for stops and errors (app:playback/SoulColdPlaybackService.kt:331-344, 503-507) (iPhone: Close clears the lock screen's Now Playing (MPNowPlayingInfoCenter), which comes back on the next play; the AirPlay route stays the listener's)
+- [x] The heart in the notification: nothing for no song or a radio station; a like toggle for a library song; for a song found online, "Add to your library" (asks the server to download it) while no download has been asked for, else nothing; the heart goes first, Close second (app:playback/NotificationHeart.kt:6-20; app:playback/SoulColdPlaybackService.kt:293-329, 368-375) (iPhone: the heart, or Add to your library for a find, sits beside the song on CarPlay's Now Playing screen; the lock screen has no room for one; Close is the stop command)
+- [x] Liking from the notification ignores songs found online (app:playback/SoulColdPlaybackService.kt:574)
+- [~] An equalizer app may attach while music plays on the phone; the session is closed once the music stops (idle or ended) or while casting, not at a pause (app:playback/SoulColdPlaybackService.kt:501-502, 528-531) (not on iPhone: iOS lets no other app attach an equalizer to SoulCold's sound)
+- [x] While "resume on headphones" (wired or Bluetooth) is on, the service stays in the foreground for 30 minutes after a pause instead of the platform default (app:playback/SoulColdPlaybackService.kt:235-244) (iPhone: while either headphone switch is on, the silent sound is kept 30 minutes after a pause instead of 10, which keeps the app alive to hear the headphones)
+- [x] Untrusted apps keep read-only access; cars and the voice assistant (Android Auto, car assistant, Google app) get full control (app:playback/SoulColdPlaybackService.kt:91-97, 545-565) (iPhone: iOS has no per-controller trust: CarPlay, Siri and Shortcuts get full control through the system)
 
 ## 20. Counting a play (on the phone)
 
@@ -336,8 +336,8 @@ Path shorthand used in the citations:
 - [x] The play is stored locally with the song's relink key, and handed to the server listening sync and to ListenBrainz (app:playback/Stores.kt:278-286)
 - [x] A radio station has no length (the player never measures one for a live stream) and never counts (app:playback/RadioItems.kt:15)
 - [x] The count timer is only armed when playing starts or the song changes, or re-armed when a measured length arrives while a timer is already running; a song that started with no known length (a find without one, an opened file) gets no timer, so once its measured length arrives it is counted only when it moves on (or after a pause and play again re-arms the timer) (app:playback/PlayTracker.kt:35-66, 87-93)
-- [x] A recorded play uses the measured length for the counting rule when the player reported one, otherwise the listed (corrected) length (app:playback/PlayTracker.kt:60-66; app:playback/OctoPlaybackService.kt:357)
-- [x] On a server switch or service end, the last song is flushed (counted if it qualifies) for the server it played from (app:playback/OctoPlaybackService.kt:277, 438; app:playback/ServerSwitch.kt:204-209)
+- [x] A recorded play uses the measured length for the counting rule when the player reported one, otherwise the listed (corrected) length (app:playback/PlayTracker.kt:60-66; app:playback/SoulColdPlaybackService.kt:357)
+- [x] On a server switch or service end, the last song is flushed (counted if it qualifies) for the server it played from (app:playback/SoulColdPlaybackService.kt:277, 438; app:playback/ServerSwitch.kt:204-209)
 
 ## 21. Autoplay
 
@@ -348,7 +348,7 @@ Path shorthand used in the citations:
 - [x] It tries once per song, whatever comes of it (app:playback/Autoplay.kt:66-67, 123-128)
 - [x] Seeds: the last song, then up to 10 of the listener's own songs (not Autoplay's, not the seed) from the last 30 queue entries, most recent first (app:playback/Autoplay.kt:118-122, 144-150)
 - [x] Excluded: everything queued, the 50 most recently played songs, and the seed (app:playback/Autoplay.kt:26-27, 146-147)
-- [x] It asks Octo's radio for 10 songs like the seeds, spaced on from the last 30 queued songs (app:playback/Autoplay.kt:150; shared:playback/AutoplayPicks.kt:6-7)
+- [x] It asks SoulCold's radio for 10 songs like the seeds, spaced on from the last 30 queued songs (app:playback/Autoplay.kt:150; shared:playback/AutoplayPicks.kt:6-7)
 - [x] When the radio gives nothing: the library's songs by the seed's artist (a find's artist matched by name key), shuffled, then the seed's genre, shuffled, without excluded songs or repeats, up to 10 (app:playback/Autoplay.kt:151-167; shared:playback/AutoplayPicks.kt:9-23)
 - [x] Songs are added at the end marked as Autoplay's, only if the setting is still on, the same song is still last and nothing was added meanwhile; when the queue already ended while waiting, playback jumps to the first added song and plays (app:playback/Autoplay.kt:122, 129-138)
 
@@ -391,7 +391,7 @@ Path shorthand used in the citations:
 - [x] End of song: the player pauses at the end of the current song; once it does, the timer turns off (app:playback/SleepTimer.kt:63-67, 169-173)
 - [x] After a chosen song: it waits until that entry is current, then stops at its end; it turns off when that entry leaves the queue; choosing the current song is "end of this song" (app:playback/SleepTimer.kt:132-138, 73-81)
 - [x] Stopping at the end of the song turns crossfade off for that song (shared:playback/Crossfade.kt:24)
-- [x] The timer goes when the service ends, and a server switch or Close cancels it (app:playback/SleepTimer.kt:90-95; app:playback/OctoPlaybackService.kt:335, 440)
+- [x] The timer goes when the service ends, and a server switch or Close cancels it (app:playback/SleepTimer.kt:90-95; app:playback/SoulColdPlaybackService.kt:335, 440)
 - [x] Words: "Off", "<n> min left" (rounded up), "At the end of this song", "After 1 song" / "After <n> songs", "After <title>" (shared:playback/SleepPlan.kt:50-57)
 
 ## 24. Headphones bring the music back
@@ -401,7 +401,7 @@ Path shorthand used in the citations:
 - [x] It resumes when that kind is switched on, nothing is playing, there is a queue, and either "always" is on or the music was paused by the output going away within the last 30 minutes (app:playback/HeadsetResume.kt:14-16, 34-53)
 - [x] It waits 500 ms after a wired connection and 1 500 ms after Bluetooth for the sound to move, and checks the device is still there (app:playback/HeadsetResume.kt:55-59, 84-93)
 - [x] Only outputs not seen before count as new; any other pause or playing again forgets the output-lost time (app:playback/HeadsetResume.kt:77-121)
-- [x] It brings back only the phone's own player, never a TV, and only while the service is alive (app:playback/HeadsetResume.kt:61-65; app:playback/OctoPlaybackService.kt:238-239) (iPhone: route changes are heard while the app is alive (kept so by the silent wait); an AirPlay route never brings music back)
+- [x] It brings back only the phone's own player, never a TV, and only while the service is alive (app:playback/HeadsetResume.kt:61-65; app:playback/SoulColdPlaybackService.kt:238-239) (iPhone: route changes are heard while the app is alive (kept so by the silent wait); an AirPlay route never brings music back)
 
 ## 25. Speed and pitch
 
@@ -409,11 +409,11 @@ Path shorthand used in the citations:
 - [x] Pitch shift -6 to +6 semitones; with "keep pitch" on the pitch is 1 x 2^(st / 12), off it is speed x 2^(st / 12) (shared:playback/Pace.kt:20-58) (iPhone: AVAudioUnitTimePitch: the rate is the speed, and the pitch moves in cents (1200 x log2 of the pitch))
 - [x] Defaults: speed 1, keep pitch on, 0 semitones; reset removes all three (app:player/PlayerSettings.kt:56-60, 277-284)
 - [x] Labels: "1.25x", "2x", "1.5x"; "+2 st", "0 st", "-3 st" (shared:playback/Pace.kt:60-74)
-- [x] Speed, pitch and skip silence reach the phone's player only when they change, so a blend is not cut short (app:playback/OctoPlaybackService.kt:218-231)
+- [x] Speed, pitch and skip silence reach the phone's player only when they change, so a blend is not cut short (app:playback/SoulColdPlaybackService.kt:218-231)
 
 ## 26. Changing server (ServerSwitch)
 
-- [x] Before the server in use changes: what plays stops, the last song counts for the old server, casting ends, the player empties; the listening sync notes the last play; the queue left goes to the old server (exactly, at most 3 s wait) and waits on the phone; the next account's waiting queue becomes the saved queue (app:playback/ServerSwitch.kt:202-217; app:playback/OctoPlaybackService.kt:400-446)
+- [x] Before the server in use changes: what plays stops, the last song counts for the old server, casting ends, the player empties; the listening sync notes the last play; the queue left goes to the old server (exactly, at most 3 s wait) and waits on the phone; the next account's waiting queue becomes the saved queue (app:playback/ServerSwitch.kt:202-217; app:playback/SoulColdPlaybackService.kt:400-446)
 - [x] The new queue comes back paused once the new server's library is copied, waiting at most 30 000 ms; then a car's tabs are read again (app:playback/ServerSwitch.kt:41-43, 230-240)
 - [x] When a server is signed in with none in use before, the phone's queue keeps playing unless that server had a queue waiting here (app:playback/ServerSwitch.kt:219-228)
 - [x] The phone library with no server is the account `phone` (app:server/ServerSync.kt:75; app:playback/ServerSwitch.kt:117-126)
@@ -430,7 +430,7 @@ Path shorthand used in the citations:
 - [x] A change saves 10 000 ms after the queue or song stops changing; a pause saves at once with the exact position; leaving a server saves exactly and waits at most 3 000 ms (app:server/QueueSync.kt:48-55, 127-164)
 - [x] Each save goes to the server that was in use when the change or pause happened, even if it lands after a switch; saves run one at a time (app:server/QueueSync.kt:127-150, 250)
 - [x] The save sends every `id` in order, then `currentIndex` (index-based) or `current` (the current song's id), then `position` in ms (never below 0); index and position are left out when the index is outside the list (subsonic:Models.kt:638-644)
-- [x] The desktop's ServerQueueSync is the desktop counterpart; the phone's rules are the ones above (desktop/src/main/kotlin/app/winters/octo/desktop/queue/ServerQueueSync.kt)
+- [x] The desktop's ServerQueueSync is the desktop counterpart; the phone's rules are the ones above (desktop/src/main/kotlin/app/soulcold/desktop/queue/ServerQueueSync.kt)
 - [x] A save after a change is skipped when only the position moved since the last send; a save at a pause is skipped only when nothing changed; nothing is sent while the queue is the restored baseline (app:server/QueueSync.kt:248-255, 127-140)
 - [x] Saves use the index-based call when the server lists the `indexBasedQueue` extension, else the id-based call; after saving, the server's own stamp for the save is read back and kept per account, with the local save time (app:server/QueueSync.kt:256-275)
 - [x] The offer is looked for when the app comes to the front (at most once per 30 000 ms) and at once when another server comes into use; failures are silent (app:server/QueueSync.kt:51-52, 171-193)
@@ -441,7 +441,7 @@ Path shorthand used in the citations:
 - [x] Taking or dismissing records the offer's time as answered, so the same queue is not offered again (app:server/QueueSync.kt:206-216)
 - [x] A remote queue's index (index-based) is held inside the list; an id-based queue's position counts only when its current id is found (shared:server/ServerQueues.kt:43-61)
 - [x] Server times are read as an instant, else as a date-time with offset (shared:server/ServerQueues.kt:63-68)
-- [x] The app names itself `Octo` to servers (app:server/QueueSync.kt:44-46)
+- [x] The app names itself `SoulCold` to servers (app:server/QueueSync.kt:44-46)
 - [x] Removing a server with "forget here" forgets its saved, answered and stamp times (app:server/QueueSync.kt:166-169)
 
 ## 28. Likes, ratings and playlists (local stores)
@@ -462,10 +462,10 @@ Path shorthand used in the citations:
 - [x] Albums: all albums; Artists: all artists (grid), each opening its albums (app:playback/CarLibrary.kt:59-62) (iPhone: the Albums and Artists lists are held to CarPlay's list limit; an artist opens their albums)
 - [x] Choosing an album, playlist or liked plays it from the top; choosing a song plays the list it was found in from that song (the top when gone) (app:playback/CarLibrary.kt:68-76; app:playback/CarIds.kt:61-64) (iPhone: an album, a playlist or Liked songs opens its songs with Play first, which plays it from the top; choosing a song plays the list from it)
 - [~] Search: up to 30 songs, 15 albums, 10 artists (app:playback/CarLibrary.kt:78-85) (not on iPhone: CarPlay gives audio apps no search screen; searching in the car goes through Siri (next line))
-- [x] Voice: empty request shuffles everything; an album named exactly (case, accents and punctuation aside) plays in order; else an artist with the same name plays all their albums shuffled; else up to 50 matching songs in order; a shuffled voice request starts at a random song (app:playback/CarLibrary.kt:87-102; app:playback/OctoPlaybackService.kt:604-611) (iPhone: Siri's play media requests (INPlayMediaIntent) follow these rules)
+- [x] Voice: empty request shuffles everything; an album named exactly (case, accents and punctuation aside) plays in order; else an artist with the same name plays all their albums shuffled; else up to 50 matching songs in order; a shuffled voice request starts at a random song (app:playback/CarLibrary.kt:87-102; app:playback/SoulColdPlaybackService.kt:604-611) (iPhone: Siri's play media requests (INPlayMediaIntent) follow these rules)
 - [x] Car ids: `root`, `tab:recent`, `tab:playlists`, `tab:albums`, `tab:artists`, `liked`, `mostplayed`, `album:<id>`, `artist:<id>`, `playlist:<id>`, `song:<id>` with `|in:<list id>` (app:playback/CarIds.kt:19-59) (iPhone: CarPlay screens carry their own actions, so the ids are kept for the rules but never handed to the car)
 - [x] Covers for a car are 320 px JPEGs (quality 88) cached by SHA-1 of the reference, written aside then renamed, readable only with a grant (app:playback/ArtworkProvider.kt:15-66) (iPhone: CarPlay rows take a picture, drawn at 320 px through the artwork cache, so there is no file to grant)
-- [x] After a server switch every car tab is told it changed (app:playback/OctoPlaybackService.kt:424-433)
+- [x] After a server switch every car tab is told it changed (app:playback/SoulColdPlaybackService.kt:424-433)
 
 ## 30. The app's line to the player
 
@@ -510,13 +510,13 @@ Path shorthand used in the citations:
 - [x] The phone records every play and also sends plays of songs with a server copy; to avoid counting twice, it remembers per server song the plays it sent (a folded count the server is known to hold, plus start times of newer ones) (app:listening/ServerPlays.kt:7-19)
 - [x] A sent play counts as held by the server when it started no later than the server's last-played time + 999 ms (servers may keep whole seconds) (app:listening/ServerPlays.kt:21-29)
 - [x] After each sync, sent plays the server now holds fold into the count; songs the server no longer has are forgotten (app:listening/ServerPlays.kt:36-42; app:listening/ListeningSync.kt:66)
-- [x] Merged plays per song: phone plays + (server plays - Octo's sent plays it holds, never below 0); last played is the later of the two; a song played only on the server joins; songs with 0 plays are dropped (app:listening/ServerPlays.kt:44-64)
+- [x] Merged plays per song: phone plays + (server plays - SoulCold's sent plays it holds, never below 0); last played is the later of the two; a song played only on the server joins; songs with 0 plays are dropped (app:listening/ServerPlays.kt:44-64)
 - [x] Albums: each once, at the later of its last play on the phone and on the server (app:listening/ServerPlays.kt:66-68)
 - [x] Sent records stored one per line `<folded> <start>,<start> <server id>` (app:listening/ServerPlays.kt:70-81)
 - [x] History (newest first): every phone play plus the server's last play of each song, unless that is one of the phone's own plays (within the song's length + 1 000 ms of a phone play of it) or older than the oldest phone play loaded (when the phone list filled the limit); duplicates by song and time dropped; ties by song id (app:listening/History.kt:22-44)
 - [x] Day headings: "Today", "Yesterday", the weekday name within the last 7 days, then "MMMM d", and "MMMM d, yyyy" in another year; items keep their order (shared:listening/PlayDays.kt:9-41)
 - [x] Most played ranges: "Last 4 weeks" (28 days), "Last 6 months" (calendar months), "All time" (app:listening/History.kt:55-67)
-- [x] Most played: by plays, then most recent, then song id; all time merges the server's counts as above; within a range, a song played elsewhere counts one more play only when the server's last play falls in the range, the server holds plays that are not Octo's, and it is not the phone's own latest play (within 1 000 ms) (app:listening/History.kt:69-116)
+- [x] Most played: by plays, then most recent, then song id; all time merges the server's counts as above; within a range, a song played elsewhere counts one more play only when the server's last play falls in the range, the server holds plays that are not SoulCold's, and it is not the phone's own latest play (within 1 000 ms) (app:listening/History.kt:69-116)
 
 ## 33. Favorite albums and artists with server stars
 
@@ -537,13 +537,13 @@ Path shorthand used in the citations:
 - [x] A listen: start time in seconds, title, artist, album trimmed; length (the corrected one) only when above 0; track number only when above 0; MusicBrainz recording, release, release-group and artist ids only when well-formed (lowercase UUID shape) (app:listening/ListenBrainz.kt:45-99; app:listening/ListenBrainzSync.kt:204)
 - [x] The queue: deduplicated by start time, title and artist, oldest first, at most 5 000 (oldest let go), saved atomically in a JSON file (app:listening/ListenBrainz.kt:42-43, 112-116; app:listening/ListenBrainzStore.kt:58-163)
 - [x] Batches of at most 1 000; one play is sent as `single`, more as `import`, now playing as `playing_now` without a time (app:listening/ListenBrainz.kt:39-40, 118-148)
-- [x] Each listen's metadata: artist_name, track_name, release_name (when not blank), and additional_info with media_player "Octo", media_player_version, submission_client "Octo", submission_client_version, duration_ms, tracknumber, recording_mbid, release_mbid, release_group_mbid, artist_mbids (app:listening/ListenBrainz.kt:150-169)
+- [x] Each listen's metadata: artist_name, track_name, release_name (when not blank), and additional_info with media_player "SoulCold", media_player_version, submission_client "SoulCold", submission_client_version, duration_ms, tracknumber, recording_mbid, release_mbid, release_group_mbid, artist_mbids (app:listening/ListenBrainz.kt:150-169)
 - [x] Answers: 2xx sent; 401 needs attention (stop); 400 or 413 rejected; 429 rate limited; else failed (app:listening/ListenBrainz.kt:274-289)
 - [x] A rejected batch is split in halves and each sent on its own; a single rejected play is dropped (app:listening/ListenBrainzSync.kt:174-191)
 - [x] After failures, the next try waits 30 s doubling each time, at most 6 h; rate limited waits what the server said; a new play while waiting does not send early; app start and any connection coming back send at once (app:listening/ListenBrainz.kt:124-130; app:listening/ListenBrainzSync.kt:60-76, 138-200)
 - [x] At most one call a second; `X-RateLimit-Remaining` 0 with `X-RateLimit-Reset-In` blocks until the window ends; a 429 blocks for Reset-In (default 10 s, clamped 1 s to 1 h); now playing is skipped instead of waiting while blocked (app:listening/ListenBrainz.kt:171-208, 267-272, 293-312)
 - [x] Now playing is sent when the song starts (sends on, now playing on); a 401 there marks needs attention; other failures do not matter (app:listening/ListenBrainzSync.kt:91-103)
-- [x] The ListenBrainz client never carries the server's headers, certificates or client certificate, uses the platform's trust store, follows no redirects, refuses any host other than api.listenbrainz.org, and sends `User-Agent: Octo/<version> (Android)` (iPhone: its own platform name) (app:listening/ListenBrainz.kt:326-357; app:listening/ListenBrainzSync.kt:47) (iPhone: its User-Agent names iOS: "Octo/<version> (iOS)")
+- [x] The ListenBrainz client never carries the server's headers, certificates or client certificate, uses the platform's trust store, follows no redirects, refuses any host other than api.listenbrainz.org, and sends `User-Agent: SoulCold/<version> (Android)` (iPhone: its own platform name) (app:listening/ListenBrainz.kt:326-357; app:listening/ListenBrainzSync.kt:47) (iPhone: its User-Agent names iOS: "SoulCold/<version> (iOS)")
 
 ## 35. Server library copy (ServerSync)
 
@@ -581,7 +581,7 @@ Path shorthand used in the citations:
 ## 37. Server covers
 
 - [x] Covers are fetched at 150, 300, 600 or 1 200 px (the smallest at least the size wanted; 600 when no size is given), signed afresh each time, and cached under what the picture is, never the URL (app:server/ServerArtwork.kt:20-23, 44-84)
-- [x] Cache keys: `server-art:<source>|<cover id>`, `online-art:v3:<source>|<cover id>` for things found online, `drawn-art:v1:<UTC day>:<source>|<cover id>` for covers Octo paints (a cover id of 22 base-62 characters starting `or` or `og`), so those refresh daily; each downloaded size is stored under key + `|<px>` (app:server/ServerArtwork.kt:24-42; shared:catalog/DrawnCovers.kt:1-29)
+- [x] Cache keys: `server-art:<source>|<cover id>`, `online-art:v3:<source>|<cover id>` for things found online, `drawn-art:v1:<UTC day>:<source>|<cover id>` for covers SoulCold paints (a cover id of 22 base-62 characters starting `or` or `og`), so those refresh daily; each downloaded size is stored under key + `|<px>` (app:server/ServerArtwork.kt:24-42; shared:catalog/DrawnCovers.kt:1-29)
 - [x] Covers wait for the saved sign-in; a cover from another server than the one in use is not drawn (app:server/ServerArtwork.kt:60-65)
 - [x] A server's stand-in picture (Navidrome's placeholder: exactly 69 228 bytes with a known SHA-256) is detected, removed from the disk cache, remembered for the run, and the fallback cover is drawn instead; with no fallback the cover fails and the app's empty tile shows (app:server/ServerArtwork.kt:49-117; shared:catalog/StandInCovers.kt:5-41)
 - [x] Artwork references are stored as `device:<key>|<uri>`, `server:<source>|<cover>[|<fallback>]` or `online:<source>|<cover>[|<fallback>]`; a fallback equal to the cover is not written (shared:catalog/ArtworkRef.kt:1-60)
@@ -593,33 +593,33 @@ Path shorthand used in the citations:
 - [x] A library scan: start, then poll status every 2 s; until it has been seen running, "not scanning" is believed only on the second answer; when done, the library is copied again; error 50 says "Only an admin can scan this server.", others "The scan could not start just now." (app:server/ServerControls.kt:194-230, 268-270)
 - [x] Shares: expiry Never, 1 day, 1 week, 1 month (30 days); a server that answers error 50 or 70, not found, or HTTP 501 is remembered for the run as not sharing (app:server/ServerControls.kt:34-53, 169-192)
 - [x] The server song id used for sharing is the lowest server id among the song's copies on the server in use; an album's is the server album most of its songs came from (`<source>:<id>` rows, ignoring made-up `album:` ids) (app:server/ServerControls.kt:55-59, 139-167)
-- [x] Who else is listening leaves out this account's own Octo players (player name starting "Octo", case-insensitive) (app:server/ServerControls.kt:69-72, 232-236)
-- [x] Radio stations: Octo's own generated stations (cover id equals station id, on an Octo server) are read-only; a station the server refuses to change (not found or error 50) is marked read-only for the run, per account (app:server/ServerControls.kt:74-77, 238-266)
+- [x] Who else is listening leaves out this account's own SoulCold players (player name starting "SoulCold", case-insensitive) (app:server/ServerControls.kt:69-72, 232-236)
+- [x] Radio stations: SoulCold's own generated stations (cover id equals station id, on an SoulCold server) are read-only; a station the server refuses to change (not found or error 50) is marked read-only for the run, per account (app:server/ServerControls.kt:74-77, 238-266)
 
 ## 39. Discovery calls (beyond the library)
 
-- [x] Search asks for 10 artists, 20 albums and 40 songs (Octo holds back found songs when 12 or fewer are asked for); songs listed are only finds; albums are those not in the library (not known from this server and not the same title and artist by match key from anywhere), with albums the library holds wholly dropped and partly-held ones kept apart; artists likewise (app:discovery/Discovery.kt:31-33, 120-135, 287-304; shared:discovery/AlbumShare.kt:5-31)
+- [x] Search asks for 10 artists, 20 albums and 40 songs (SoulCold holds back found songs when 12 or fewer are asked for); songs listed are only finds; albums are those not in the library (not known from this server and not the same title and artist by match key from anywhere), with albums the library holds wholly dropped and partly-held ones kept apart; artists likewise (app:discovery/Discovery.kt:31-33, 120-135, 287-304; shared:discovery/AlbumShare.kt:5-31)
 - [x] Server radio for a song: the seed first, then up to 50 similar songs (`getSimilarSongs2` with `octoMix=client`), duplicates removed (app:discovery/Discovery.kt:35-36, 137-143; subsonic:SubsonicClient.kt:421-432)
 - [x] The seed's server id: a find's own; else a server copy's; else (phone-only song) a server search for "<artist> <title>" (40 songs) taking the same recording, else the same song in any version; none on failure (app:discovery/Discovery.kt:270-285)
-- [x] Stations and Made for you lists exist only for a server that runs Octo (status page, server type "octo", or any extension starting "octo"); Made for you lists are playlists with an `octoList` mark, ordered by Octo's list kinds (app:discovery/Discovery.kt:57-63, 145-168; app:data/OctoProbe.kt:13-19)
+- [x] Stations and Made for you lists exist only for a server that runs SoulCold (status page, server type "octo", or any extension starting "octo"); Made for you lists are playlists with an `soulcoldList` mark, ordered by SoulCold's list kinds (app:discovery/Discovery.kt:57-63, 145-168; app:data/SoulColdProbe.kt:13-19)
 - [x] Songs from the server resolve in order: a song linked to a library copy from this server is that library song unless the server now marks it outside the library; else a library song with the same title and artist (same recording, lengths within 10 s when both known, lookup by title keys) is that song (so a phone copy plays instead of a stream); else it is a find (`find:<server id>`), stored with what the app already knew (download asked, adopted song, a learned length when the server sends none) (app:discovery/LibraryMatching.kt:93-112; app:discovery/Discovery.kt:234-268; app:catalog/Online.kt:115-122)
 - [x] A find already downloaded shows as the library song it became, while the library has it (app:discovery/LibraryMatching.kt:39-43)
-- [x] A song Octo lists as exactly 180 s (or 0) has an unknown length (shared:discovery/Matching.kt:10-25)
-- [x] Which Octo radio source suggested a song (`octoSuggestedBy`) is remembered for the song info, at most 5 000 entries, each for 12 hours (app:discovery/Discovery.kt:84-88, 228-232, 317-346; app:discovery/LibraryMatching.kt:15-22)
-- [x] A library album as the server lists it now (Octo only): found from the server album most of its songs came from; songs the library lacks come as finds in the server's order (app:discovery/Discovery.kt:180-194)
+- [x] A song SoulCold lists as exactly 180 s (or 0) has an unknown length (shared:discovery/Matching.kt:10-25)
+- [x] Which SoulCold radio source suggested a song (`soulcoldSuggestedBy`) is remembered for the song info, at most 5 000 entries, each for 12 hours (app:discovery/Discovery.kt:84-88, 228-232, 317-346; app:discovery/LibraryMatching.kt:15-22)
+- [x] A library album as the server lists it now (SoulCold only): found from the server album most of its songs came from; songs the library lacks come as finds in the server's order (app:discovery/Discovery.kt:180-194)
 - [x] Finds not seen for 30 days are let go, unless a download was asked for or they are in the saved queue or a playlist; finds from servers no longer kept are let go at once (app:discovery/Downloads.kt:70-71, 259-265; app:catalog/Online.kt:97-109)
 - [x] After each library copy, finds asked for that have not arrived are matched to library songs (same song, same kind of recording, same artist, lengths within 10 s when known) and linked; the song is not liked by this (app:discovery/Downloads.kt:259-276, 427-435)
-- [x] Asking for a find to be downloaded stars it on the server; a whole album is starred with `albumId`; asked songs are followed: by polling the server's downloads list every 2 s (a downloading song on screen), 5 s (in front) or 30 s (in the background) on servers that list `octoAcquisitions`, bringing a finished song in up to 3 times 20 s apart; otherwise by watching Octo's admin pages every 20 s for 30 min (copying the library up to 3 times per finished song), or by copying the library 2 and 8 minutes later; a find not arrived after 24 h can be asked for again; support for the list is rechecked after 10 min (app:discovery/Downloads.kt:55-75, 210-337; app:discovery/DownloadProgress.kt:21-34, 106-111, 149-344)
+- [x] Asking for a find to be downloaded stars it on the server; a whole album is starred with `albumId`; asked songs are followed: by polling the server's downloads list every 2 s (a downloading song on screen), 5 s (in front) or 30 s (in the background) on servers that list `octoAcquisitions`, bringing a finished song in up to 3 times 20 s apart; otherwise by watching SoulCold's admin pages every 20 s for 30 min (copying the library up to 3 times per finished song), or by copying the library 2 and 8 minutes later; a find not arrived after 24 h can be asked for again; support for the list is rechecked after 10 min (app:discovery/Downloads.kt:55-75, 210-337; app:discovery/DownloadProgress.kt:21-34, 106-111, 149-344)
 
 ## 40. Phone music (DeviceLibrary, DeviceScanner)
 
-- [x] The phone's music is scanned at start (with access), when access is granted, when the media library changes (after 2 s of quiet), when a folder is switched on or off (at once), and when Octo itself changed files (app:device/DeviceLibrary.kt:97-142) (iPhone: the media library's change notice (after 2 s of quiet), and Octo's Files folder looked at again when the app comes back to the front)
-- [x] Only files the media library marks as music are listed, with id, URI, file name, folder, modified time, size, length, added time, mime, volume, and the media library's own reading of title, artist (not "<unknown>"), album artist, album, track, disc, year and genre as a fallback (app:device/DeviceScanner.kt:13-89) (iPhone: the Music app's songs (MPMediaQuery; protected Apple Music songs left out and counted) and audio files in Octo's own Files folder)
+- [x] The phone's music is scanned at start (with access), when access is granted, when the media library changes (after 2 s of quiet), when a folder is switched on or off (at once), and when SoulCold itself changed files (app:device/DeviceLibrary.kt:97-142) (iPhone: the media library's change notice (after 2 s of quiet), and SoulCold's Files folder looked at again when the app comes back to the front)
+- [x] Only files the media library marks as music are listed, with id, URI, file name, folder, modified time, size, length, added time, mime, volume, and the media library's own reading of title, artist (not "<unknown>"), album artist, album, track, disc, year and genre as a fallback (app:device/DeviceScanner.kt:13-89) (iPhone: the Music app's songs (MPMediaQuery; protected Apple Music songs left out and counted) and audio files in SoulCold's own Files folder)
 - [x] Older phones pack the disc into the track number: a track of 1 000 or more is disc track / 1000, track track % 1000 (app:device/DeviceScanner.kt:53-56, 78)
 - [x] A file's added time is the earliest real time among modified, added and taken (ms / 1000), ignoring times before 1 January 1990 or more than a day in the future; with none, the media library's added time (app:device/DeviceRow.kt:71-89)
 - [x] The file's own tags win over the media library's for every field; genres from the file when it has any (app:device/DeviceRow.kt:47-69)
 - [x] Tags are read only for files new or changed (modified time or size) or read by an older tags version (current 2), 4 readers at a time; tags of files gone are forgotten; a file that cannot be read uses the media library's reading (app:device/DeviceLibrary.kt:40-47, 185-208)
-- [x] Folders are grouped by their top level ("Music", "Download"); switched-off folders are left out of the library but still listed with their song counts, most songs first; new folders are always in (app:device/Folders.kt:14-79) (iPhone: the folders are the Music app, Octo's own Files folder, and the folders inside it)
+- [x] Folders are grouped by their top level ("Music", "Download"); switched-off folders are left out of the library but still listed with their song counts, most songs first; new folders are always in (app:device/Folders.kt:14-79) (iPhone: the folders are the Music app, SoulCold's own Files folder, and the folders inside it)
 - [x] Each phone song's folder path and relative file path are kept from the last scan (storage name first only when music is on more than one storage: "Internal storage", "SD card", or "SD card <ID>" when several) (app:device/DeviceLibrary.kt:83-93, 167-168; app:device/Folders.kt:33-58) (iPhone: an iPhone has one storage, so no storage name is ever added)
 - [x] After a scan the phone source's rows are replaced and the library rebuilt (app:device/DeviceLibrary.kt:157-166)
 
@@ -645,7 +645,7 @@ Path shorthand used in the citations:
 - [x] Song title falls back to the file name without extension, else "Untitled"; sort key uses the title sort tag (app:device/DeviceCatalogBuilder.kt:54, 62)
 - [x] Album year is the latest of the songs' original-or-edition years; added time is the latest song's; artwork is the first file's embedded art; sort uses the album sort tag (app:device/DeviceCatalogBuilder.kt:98-113)
 - [x] Artists: the most common name; sort from the album artist sort tag; album and song counts; artwork from the newest album (app:device/DeviceCatalogBuilder.kt:116-133)
-- [x] Phone files that can be deleted, shared or used as sounds are only media-store URIs of merged phone copies; deleting a song removes every phone file it has (app:device/PhoneFiles.kt:6-58) (iPhone: songs in Octo's Files folder can be deleted and shared, Music app songs shared (as an export) but removed only in the Music app; iOS lets no app set a ringtone, notification sound or alarm)
+- [x] Phone files that can be deleted, shared or used as sounds are only media-store URIs of merged phone copies; deleting a song removes every phone file it has (app:device/PhoneFiles.kt:6-58) (iPhone: songs in SoulCold's Files folder can be deleted and shared, Music app songs shared (as an export) but removed only in the Music app; iOS lets no app set a ringtone, notification sound or alarm)
 
 ## 43. Merging phone and server into one library (CatalogMerge, CatalogMerger)
 
@@ -711,7 +711,7 @@ Path shorthand used in the citations:
 - [x] How many ahead: 3 on Wi-Fi and 1 on mobile data by default (each 0 to 10); none while offline or while saved songs are off (app:offline/OfflineSettings.kt:28-37; app:offline/Prefetcher.kt:114-119)
 - [x] Any change to what comes next (song change, queue change, playing change, shuffle, repeat) or to the settings starts it over; pausing stops it (app:offline/Prefetcher.kt:55-112)
 - [x] Each song is pinned to the request it will play with, skipped when already saved whole; a fetch error stops the run (app:offline/Prefetcher.kt:141-160)
-- [x] Fetching ahead is only for the phone's own playing, not while casting (app:playback/OctoPlaybackService.kt:182-183) (iPhone: AirPlay plays from the phone's own decks, so fetching ahead goes on while the sound is on another speaker)
+- [x] Fetching ahead is only for the phone's own playing, not while casting (app:playback/SoulColdPlaybackService.kt:182-183) (iPhone: AirPlay plays from the phone's own decks, so fetching ahead goes on while the sound is on another speaker)
 
 ## 49. Downloads kept on the phone (OfflineDownloads)
 
@@ -722,7 +722,7 @@ Path shorthand used in the citations:
 - [x] Rules are re-applied 1 500 ms after likes, kept playlists or their songs settle, never during a rebuild; a rule's reason goes only when the rule no longer wants the song (a song briefly missing during a sync is not deleted); a download by hand stays until removed by hand (app:offline/OfflineDownloads.kt:306-337; app:offline/DownloadPlan.kt:44-66)
 - [x] Downloads run one at a time, oldest asked first (then title), only for the server in use, only while signed in, and only on Wi-Fi when "Wi-Fi only" is on (else whenever online); a connection appearing, a setting change or a sign-in wakes the queue (app:offline/OfflineDownloads.kt:138-164, 400-419; app:offline/DownloadDao.kt:89-91)
 - [x] The request uses the download quality (raw, or an MP3 cap; a lossy file already under the cap downloads raw); the file type recorded is the server's mime or audio/mpeg (app:offline/OfflineDownloads.kt:428-433)
-- [x] Files: `<Artist> - <Title> [<first 4 bytes of SHA-1 of "source|serverId">].<ext>` (readable part at most 80 characters; characters `\ / : * ? " < > |` and control characters become spaces), in an "Octo" folder the media library does not scan (`.nomedia`), written as `.part` then renamed (app:offline/DownloadFiles.kt:1-44; app:offline/OfflineDownloads.kt:431-446, 503-512) (iPhone: kept in the app's own Application Support folder, which the Files app and the phone's music scan never see and backups skip; written as .part, then renamed)
+- [x] Files: `<Artist> - <Title> [<first 4 bytes of SHA-1 of "source|serverId">].<ext>` (readable part at most 80 characters; characters `\ / : * ? " < > |` and control characters become spaces), in an "SoulCold" folder the media library does not scan (`.nomedia`), written as `.part` then renamed (app:offline/DownloadFiles.kt:1-44; app:offline/OfflineDownloads.kt:431-446, 503-512) (iPhone: kept in the app's own Application Support folder, which the Files app and the phone's music scan never see and backups skip; written as .part, then renamed)
 - [x] Progress is written every 500 ms (held at most 0.99 until done); leaving Wi-Fi mid-download (Wi-Fi only on) pauses it back to the queue (app:offline/OfflineDownloads.kt:62-63, 472-501)
 - [x] Failures: no connection or no server puts it back in the queue to wait however long; an HTTP refusal fails at once; other errors retry up to 3 tries 5 000 ms apart, then fail; a failed one can be retried by hand (app:offline/OfflineDownloads.kt:68-71, 447-469, 259-268)
 - [x] A download interrupted by the app closing waits again at next start; a download removed while running is stopped and its partial file deleted (app:offline/OfflineDownloads.kt:138-148, 238-247; app:offline/DownloadDao.kt:113-115)
@@ -742,7 +742,7 @@ Path shorthand used in the citations:
 
 - [x] States: Loading, SignedOut, SignedIn; everything waiting on the saved sign-in waits for it to leave Loading (app:data/SessionRepository.kt:83-91) (iPhone: the saved sign-in comes back from the Keychain as the app starts, and stream requests wait up to 3 s for it)
 - [x] At start the saved server in use is restored; when its sealed secret or connection can no longer be opened (keystore lost, e.g. backup on a new phone) it stays listed, signed out (app:data/SessionRepository.kt:192-197, 513-528)
-- [x] Each start re-reads the server's extensions and keeps them when they changed and the server answered with some (an Octo signed in before it listed its extensions becomes known as Octo) (app:data/SessionRepository.kt:199-217)
+- [x] Each start re-reads the server's extensions and keeps them when they changed and the server answered with some (an SoulCold signed in before it listed its extensions becomes known as SoulCold) (app:data/SessionRepository.kt:199-217)
 - [x] Extensions are stored as `<name>:<version>` for every version listed (app:data/SessionRepository.kt:304-305)
 - [x] Switching to a kept server: asks it first with its own client and a 6 s timeout, so one out of reach changes nothing; wrong password asks for the password ("<name> didn't take the saved password. It may have been changed."); other failures "Couldn't switch to <name>. <why>"; a signed-out server or one without a saved secret asks for the password (app:data/SessionRepository.kt:56-57, 346-379; shared:server/ServerList.kt:67-69)
 - [x] Before the session changes, the old one's things are put away (play counted, queue handed over) (app:data/SessionRepository.kt:337, 374, 415, 428; app:data/SessionHandoff.kt:6-22)
@@ -750,7 +750,7 @@ Path shorthand used in the citations:
 - [x] Calls go to the home address while it answers within 2 s, otherwise the main address; the library stays under the main address (app:data/SessionRepository.kt:53-54, 530-548, 585-602)
 - [x] A music folder can be chosen to limit the library; the library is copied again afterwards (app:data/SessionRepository.kt:480-490; app:server/ServerSync.kt:182-189)
 - [x] Per-account small stores use `<name>@<account>` keys; an older single-account store's values move to their account once, never over existing ones; forgetting an account removes every key ending `@<account>` (app:data/AccountPrefs.kt:11-40) (iPhone: the iPhone app never kept single-account stores; the key rules, the move and the forget are ported)
-- [x] The server's playlists list is fetched once per sign-in unless refreshed (Octo sets things up the first time) (app:data/LibraryRepository.kt:27-37) (iPhone: as on Android, where that once-per-sign-in list is never used, the server's playlists are read where they are needed: Made for you and playlist sync)
+- [x] The server's playlists list is fetched once per sign-in unless refreshed (SoulCold sets things up the first time) (app:data/LibraryRepository.kt:27-37) (iPhone: as on Android, where that once-per-sign-in list is never used, the server's playlists are read where they are needed: Made for you and playlist sync)
 
 ## 52. Pull to refresh (LibraryRefresh)
 
@@ -775,7 +775,7 @@ Platform-independent Kotlin, in porting order (each file only needs the ones abo
 1. `shared:catalog/Keys.kt`: search key (lowercase, accents gone), sort key (leading article dropped), natural sort key, relink key. Tests: `sharedTest:catalog/KeysTest.kt`
 2. `shared:catalog/SongIdentity.kt`: folding, title and artist parsing, version markers, aliases, ISRCs, the same-song verdict, match keys, query variants. Tests: `sharedTest:catalog/SongIdentityCasesTest.kt` (with `song-identity-cases.json`), `sharedTest:catalog/SongIdentityIsrcTest.kt`, `sharedTest:catalog/SongIdentityStripFeaturesTest.kt`
 3. `shared:catalog/ArtworkRef.kt`: the stored artwork reference and its encoding. Tests: `sharedTest:catalog/ArtworkRefTest.kt`
-4. `shared:catalog/DrawnCovers.kt`: Octo's painted cover ids and their daily cache stamp. Tests: `sharedTest:catalog/DrawnCoversTest.kt`
+4. `shared:catalog/DrawnCovers.kt`: SoulCold's painted cover ids and their daily cache stamp. Tests: `sharedTest:catalog/DrawnCoversTest.kt`
 5. `shared:catalog/StandInCovers.kt`: detecting a server's stand-in picture by length and SHA-256. Tests: `sharedTest:catalog/StandInCoversTest.kt`
 6. `shared:catalog/Explicit.kt`: the server's explicit mark. Tests: `sharedTest:catalog/ExplicitTest.kt`
 7. `shared:catalog/ReleaseGroups.kt`: release shelves from release types. Tests: `sharedTest:catalog/ReleaseGroupsTest.kt`
@@ -804,7 +804,7 @@ Platform-independent Kotlin, in porting order (each file only needs the ones abo
 30. `shared:radio/RadioTuning.kt`: radio tuning choices. Tests: `sharedTest:radio/RadioMixTest.kt`
 31. `shared:radio/RadioSong.kt`: a song as the radio sees it. Tests: `sharedTest:radio/RadioMixTest.kt`
 32. `shared:radio/RadioFilter.kt`: what a radio leaves out. Tests: `sharedTest:radio/RadioFilterTest.kt`
-33. `shared:radio/RadioMix.kt`: Octo's radio. Tests: `sharedTest:radio/RadioMixTest.kt`
+33. `shared:radio/RadioMix.kt`: SoulCold's radio. Tests: `sharedTest:radio/RadioMixTest.kt`
 34. `shared:listening/Scrobbles.kt`: waiting plays, retry rule, storage form. Tests: `appTest:listening/ScrobblesTest.kt`
 35. `shared:listening/PlayDays.kt`: day headings. Tests: `sharedTest:listening/PlayDaysTest.kt`
 36. `shared:discovery/Matching.kt`: known lengths, title keys, same song / recording / any version, title and ISRC indexes, mime of a server song. Tests: `sharedTest:discovery/MatchingTest.kt`
@@ -818,7 +818,7 @@ Platform-independent Kotlin, in porting order (each file only needs the ones abo
 41. `app:playback/Copies.kt`: copy choice, quality comparison, bitrate, stream request, download as a copy. Tests: `appTest:playback/CopiesTest.kt`
 42. `app:playback/StreamRef.kt`: queue addresses, cache keys, request choice. Tests: `appTest:playback/StreamRefTest.kt`
 43. `app:playback/Streams.kt` (`streamQualityFor` only): quality per network. Tests: `appTest:playback/StreamQualityForTest.kt`
-44. `app:playback/OctoLoadControl.kt` (`hasEnoughToStart`): start-after rule. Tests: `appTest:playback/OctoLoadControlTest.kt`
+44. `app:playback/SoulColdLoadControl.kt` (`hasEnoughToStart`): start-after rule. Tests: `appTest:playback/SoulColdLoadControlTest.kt`
 45. `app:playback/BlendTiming.kt`: spare load lead and waiting on an unknown length. Tests: `appTest:playback/BlendTimingTest.kt`
 46. `app:playback/AutomixTiming.kt`: run-up geometry, Aligner, rebuffer rule, speed scaling. Tests: `appTest:playback/AutomixTimingTest.kt`
 47. `app:playback/ScoutSources.kt` (`answersRanges`): range support check. Tests: `appTest:playback/ScoutSourcesTest.kt`

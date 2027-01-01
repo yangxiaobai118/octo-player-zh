@@ -2,27 +2,27 @@
 # the window takes to appear and the app to settle, then its memory, threads
 # and processor use while it sits idle, shown and minimised. The first
 # start and then warm starts, each in a test profile folder of its own, so
-# the Octo in use is never touched (see "Isolation" below).
+# the SoulCold in use is never touched (see "Isolation" below).
 #
 #   powershell -File scripts/measure-desktop.ps1 -Build
-#   powershell -File scripts/measure-desktop.ps1 -App desktop\build\compose\binaries\main\app\Octo
-#   powershell -File scripts/measure-desktop.ps1 -Msi path\to\Octo-1.0.400.msi -WithLibrary
+#   powershell -File scripts/measure-desktop.ps1 -App desktop\build\compose\binaries\main\app\SoulCold
+#   powershell -File scripts/measure-desktop.ps1 -Msi path\to\SoulCold-1.0.400.msi -WithLibrary
 #   powershell -File scripts/measure-desktop.ps1 -SelfTest
 #
 # Options:
-#   -App <folder>     an app image (the folder holding Octo.exe and app\Octo.cfg);
+#   -App <folder>     an app image (the folder holding SoulCold.exe and app\SoulCold.cfg);
 #                     default: the one :desktop:createDistributable made
 #   -Build            run ./gradlew :desktop:createDistributable first
 #   -Msi <file>       unpack this installer (an administrative install, which
 #                     installs nothing) and measure the app inside it
-#   -ProfileDir <dir> the test profile; default %TEMP%\octo-measure
-#   -WithLibrary      copy the settings of the Octo in use (its server, not
+#   -ProfileDir <dir> the test profile; default %TEMP%\soulcold-measure
+#   -WithLibrary      copy the settings of the SoulCold in use (its server, not
 #                     its password: that is read from the system's store) so
 #                     the test run signs in and reads the whole library.
 #                     Discord, global shortcuts, play reports and queue sync
 #                     are turned off in the copy. Do not sign out in the test
 #                     window: signing out deletes the stored password, which
-#                     the Octo in use shares.
+#                     the SoulCold in use shares.
 #   -Warm <n>         warm starts after the first (default 2)
 #   -IdleSeconds <n>  seconds sampled idle, shown and again minimised (default 30)
 #   -QuietSeconds <n> how long the processor must stay under 2% of a core for
@@ -32,19 +32,19 @@
 #                     it was counted as idle (9% of a core, all of it the
 #                     start's own work).
 #   -Out <file>       also write the results as CSV
-#   -AllowInstalled   measure the installed Octo's own folder even when its
-#                     build does not know OCTO_PROFILE_DIR (it shares the
-#                     jump list of the Octo in use)
+#   -AllowInstalled   measure the installed SoulCold's own folder even when its
+#                     build does not know SOULCOLD_PROFILE_DIR (it shares the
+#                     jump list of the SoulCold in use)
 #   -DryRun           read the app image and make the profile, then stop
 #   -SelfTest         check the script's own reading and sums without
-#                     starting Octo (with -App, reads that app image too)
+#                     starting SoulCold (with -App, reads that app image too)
 #
-# Isolation: the run gets OCTO_PROFILE_DIR=<profile>, which builds that know
+# Isolation: the run gets SOULCOLD_PROFILE_DIR=<profile>, which builds that know
 # it (desktop since 2026-09-28) take as their whole settings and cache folder,
 # and APPDATA and LOCALAPPDATA pointing inside the profile, which older
-# builds take the same way. Either way the one-Octo lock is in the profile,
-# so the run never hands over to the Octo in use. A build that does not know
-# OCTO_PROFILE_DIR may point octo:// links and Start with Windows at itself,
+# builds take the same way. Either way the one-SoulCold lock is in the profile,
+# so the run never hands over to the SoulCold in use. A build that does not know
+# SOULCOLD_PROFILE_DIR may point soulcold:// links and Start with Windows at itself,
 # so for those the two registry values are saved first and put back after.
 #
 # What it prints, per start: the time to the window, the time until the app
@@ -72,8 +72,8 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-if (-not ("OctoMeasure.Win" -as [type])) {
-    Add-Type -Namespace OctoMeasure -Name Win -MemberDefinition @'
+if (-not ("SoulColdMeasure.Win" -as [type])) {
+    Add-Type -Namespace SoulColdMeasure -Name Win -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr hWnd, int nCmdShow);
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr hWnd);
 '@
@@ -82,31 +82,31 @@ if (-not ("OctoMeasure.Win" -as [type])) {
 # ---- Reading an app image ----
 
 # What an app image is: its version, JVM options, how many jars, and whether
-# it knows OCTO_PROFILE_DIR.
+# it knows SOULCOLD_PROFILE_DIR.
 function Get-AppInfo([string]$Folder) {
-    $exe = Join-Path $Folder "Octo.exe"
-    $cfg = Join-Path $Folder "app\Octo.cfg"
-    if (-not (Test-Path $exe)) { throw "No Octo.exe in $Folder" }
-    if (-not (Test-Path $cfg)) { throw "No app\Octo.cfg in $Folder" }
-    $info = Read-OctoCfg (Get-Content -Raw $cfg)
+    $exe = Join-Path $Folder "SoulCold.exe"
+    $cfg = Join-Path $Folder "app\SoulCold.cfg"
+    if (-not (Test-Path $exe)) { throw "No SoulCold.exe in $Folder" }
+    if (-not (Test-Path $cfg)) { throw "No app\SoulCold.cfg in $Folder" }
+    $info = Read-SoulColdCfg (Get-Content -Raw $cfg)
     $info | Add-Member -NotePropertyName Exe -NotePropertyValue $exe
     $jar = Get-ChildItem (Join-Path $Folder "app") -Filter "desktop-*.jar" | Select-Object -First 1
     $knows = $false
-    if ($jar) { $knows = Test-JarMentions $jar.FullName "app/winters/octo/desktop/settings/PlacesKt.class" "OCTO_PROFILE_DIR" }
+    if ($jar) { $knows = Test-JarMentions $jar.FullName "app/soulcold/desktop/settings/PlacesKt.class" "SOULCOLD_PROFILE_DIR" }
     $info | Add-Member -NotePropertyName KnowsProfile -NotePropertyValue $knows
     $info | Add-Member -NotePropertyName HasCds -NotePropertyValue (Test-Path (Join-Path $Folder "runtime\bin\server\classes.jsa"))
     return $info
 }
 
-# The version, the JVM options and the jars from the text of an Octo.cfg.
-function Read-OctoCfg([string]$Text) {
+# The version, the JVM options and the jars from the text of an SoulCold.cfg.
+function Read-SoulColdCfg([string]$Text) {
     $options = @()
     $jars = 0
     $version = ""
     foreach ($line in ($Text -split "`r?`n")) {
         if ($line -match '^java-options=(.*)$') {
             $options += $Matches[1]
-            if ($Matches[1] -match '^-Docto\.version=(.+)$') { $version = $Matches[1] }
+            if ($Matches[1] -match '^-Dsoulcold\.version=(.+)$') { $version = $Matches[1] }
         } elseif ($line -match '^app\.classpath=') {
             $jars++
         }
@@ -137,7 +137,7 @@ function Test-JarMentions([string]$Jar, [string]$Entry, [string]$Text) {
 
 # ---- The test profile ----
 
-# The settings of the Octo in use, as JSON text, with what reaches other
+# The settings of the SoulCold in use, as JSON text, with what reaches other
 # apps or the server by itself turned off.
 function ConvertTo-TestSettings([string]$Json) {
     $settings = $Json | ConvertFrom-Json
@@ -159,26 +159,26 @@ function ConvertTo-TestSettings([string]$Json) {
 # A fresh profile: config and cache folders, and the settings when asked.
 function New-TestProfile([string]$Folder, [bool]$Library) {
     if (Test-Path $Folder) { Remove-Item -Recurse -Force $Folder -Confirm:$false }
-    foreach ($sub in "config", "cache", "Roaming\Octo", "Local\Octo\Cache") { New-Item -ItemType Directory -Force (Join-Path $Folder $sub) | Out-Null }
+    foreach ($sub in "config", "cache", "Roaming\SoulCold", "Local\SoulCold\Cache") { New-Item -ItemType Directory -Force (Join-Path $Folder $sub) | Out-Null }
     if ($Library) {
-        $inUse = Join-Path $env:APPDATA "Octo\settings.json"
+        $inUse = Join-Path $env:APPDATA "SoulCold\settings.json"
         if (-not (Test-Path $inUse)) { throw "No settings at $inUse to copy" }
         $text = ConvertTo-TestSettings (Get-Content -Raw -Encoding UTF8 $inUse)
-        # UTF-8 without a byte order mark, as Octo writes it.
+        # UTF-8 without a byte order mark, as SoulCold writes it.
         $plain = New-Object System.Text.UTF8Encoding($false)
-        foreach ($place in "config\settings.json", "Roaming\Octo\settings.json") { [System.IO.File]::WriteAllText((Join-Path $Folder $place), $text, $plain) }
+        foreach ($place in "config\settings.json", "Roaming\SoulCold\settings.json") { [System.IO.File]::WriteAllText((Join-Path $Folder $place), $text, $plain) }
     }
 }
 
-# ---- The system's links, for builds that do not know OCTO_PROFILE_DIR ----
+# ---- The system's links, for builds that do not know SOULCOLD_PROFILE_DIR ----
 
-$LinkKey = "HKCU:\Software\Classes\octo\shell\open\command"
+$LinkKey = "HKCU:\Software\Classes\soulcold\shell\open\command"
 $RunKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
 
 function Save-SystemLinks {
     $link = $null
     if (Test-Path $LinkKey) { $link = (Get-ItemProperty -Path $LinkKey).'(default)' }
-    $run = (Get-ItemProperty -Path $RunKey -ErrorAction SilentlyContinue).Octo
+    $run = (Get-ItemProperty -Path $RunKey -ErrorAction SilentlyContinue).SoulCold
     [pscustomobject]@{ Link = $link; Run = $run }
 }
 
@@ -186,11 +186,11 @@ function Restore-SystemLinks($Saved) {
     $now = Save-SystemLinks
     if ($now.Link -ne $Saved.Link -and $Saved.Link) {
         Set-ItemProperty -Path $LinkKey -Name '(default)' -Value $Saved.Link
-        Set-ItemProperty -Path "HKCU:\Software\Classes\octo\DefaultIcon" -Name '(default)' -Value (($Saved.Link -split '" ')[0] + '",0')
-        Write-Host "  (put octo:// links back to the Octo in use)"
+        Set-ItemProperty -Path "HKCU:\Software\Classes\soulcold\DefaultIcon" -Name '(default)' -Value (($Saved.Link -split '" ')[0] + '",0')
+        Write-Host "  (put soulcold:// links back to the SoulCold in use)"
     }
     if ($now.Run -ne $Saved.Run) {
-        if ($Saved.Run) { Set-ItemProperty -Path $RunKey -Name Octo -Value $Saved.Run } else { Remove-ItemProperty -Path $RunKey -Name Octo -ErrorAction SilentlyContinue }
+        if ($Saved.Run) { Set-ItemProperty -Path $RunKey -Name SoulCold -Value $Saved.Run } else { Remove-ItemProperty -Path $RunKey -Name SoulCold -ErrorAction SilentlyContinue }
         Write-Host "  (put Start with Windows back as it was)"
     }
 }
@@ -270,48 +270,48 @@ function Wait-Quiet([int]$ProcessId, $Clock, [double]$Percent = 2, [int]$QuietSe
 # ---- Running the app ----
 
 # Starts the app image with the test profile; answers the process.
-function Start-Octo($Info, [string]$Folder) {
-    $saved = @{ OCTO_PROFILE_DIR = $env:OCTO_PROFILE_DIR; APPDATA = $env:APPDATA; LOCALAPPDATA = $env:LOCALAPPDATA }
+function Start-SoulCold($Info, [string]$Folder) {
+    $saved = @{ SOULCOLD_PROFILE_DIR = $env:SOULCOLD_PROFILE_DIR; APPDATA = $env:APPDATA; LOCALAPPDATA = $env:LOCALAPPDATA }
     try {
-        $env:OCTO_PROFILE_DIR = $Folder
+        $env:SOULCOLD_PROFILE_DIR = $Folder
         $env:APPDATA = Join-Path $Folder "Roaming"
         $env:LOCALAPPDATA = Join-Path $Folder "Local"
         return Start-Process -FilePath $Info.Exe -WorkingDirectory (Split-Path $Info.Exe) -PassThru
     } finally {
         foreach ($name in $saved.Keys) { Set-Item -Path "Env:$name" -Value $saved[$name] -ErrorAction SilentlyContinue }
-        if (-not $saved.OCTO_PROFILE_DIR) { Remove-Item Env:OCTO_PROFILE_DIR -ErrorAction SilentlyContinue }
+        if (-not $saved.SOULCOLD_PROFILE_DIR) { Remove-Item Env:SOULCOLD_PROFILE_DIR -ErrorAction SilentlyContinue }
     }
 }
 
-# The process that is the app. The installed Octo.exe is a small launcher
-# that starts the app as a second Octo.exe and waits for it, so the window,
+# The process that is the app. The installed SoulCold.exe is a small launcher
+# that starts the app as a second SoulCold.exe and waits for it, so the window,
 # memory and processor use to measure are that child's. A build without
 # the launcher is its own app.
 function Resolve-App($Launcher, $Clock, [int]$TimeoutSeconds) {
     while ($Clock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
-        $child = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($Launcher.Id) AND Name='Octo.exe'" | Select-Object -First 1
+        $child = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($Launcher.Id) AND Name='SoulCold.exe'" | Select-Object -First 1
         if ($child) { $app = Get-Process -Id $child.ProcessId -ErrorAction SilentlyContinue; if ($app) { return $app } }
         $Launcher.Refresh()
-        if ($Launcher.HasExited) { throw "Octo ended before starting (exit $($Launcher.ExitCode))" }
+        if ($Launcher.HasExited) { throw "SoulCold ended before starting (exit $($Launcher.ExitCode))" }
         if ($Launcher.MainWindowHandle -ne [IntPtr]::Zero) { return $Launcher }
         Start-Sleep -Milliseconds 50
     }
-    throw "Octo did not start within $TimeoutSeconds s"
+    throw "SoulCold did not start within $TimeoutSeconds s"
 }
 
 # Seconds until the process shows a window, or null.
 function Wait-Window($Process, $Clock, [int]$TimeoutSeconds) {
     while ($Clock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         $Process.Refresh()
-        if ($Process.HasExited) { throw "Octo ended before showing a window (exit $($Process.ExitCode))" }
+        if ($Process.HasExited) { throw "SoulCold ended before showing a window (exit $($Process.ExitCode))" }
         $handle = $Process.MainWindowHandle
-        if ($handle -ne [IntPtr]::Zero -and [OctoMeasure.Win]::IsWindowVisible($handle)) { return [math]::Round($Clock.Elapsed.TotalSeconds, 2) }
+        if ($handle -ne [IntPtr]::Zero -and [SoulColdMeasure.Win]::IsWindowVisible($handle)) { return [math]::Round($Clock.Elapsed.TotalSeconds, 2) }
         Start-Sleep -Milliseconds 50
     }
     return $null
 }
 
-function Stop-Octo($Process, $Launcher = $null) {
+function Stop-SoulCold($Process, $Launcher = $null) {
     $Process.Refresh()
     if (-not $Process.HasExited) {
         # The window's close; a test profile never keeps playing in the tray,
@@ -326,7 +326,7 @@ function Stop-Octo($Process, $Launcher = $null) {
 # One start: window, settle, idle shown, idle minimised.
 function Measure-Start($Info, [string]$Folder, [string]$Kind, [int]$Seconds) {
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
-    $launcher = Start-Octo $Info $Folder
+    $launcher = Start-SoulCold $Info $Folder
     $process = $launcher
     try {
         $process = Resolve-App $launcher $clock $WindowTimeoutSeconds
@@ -335,7 +335,7 @@ function Measure-Start($Info, [string]$Folder, [string]$Kind, [int]$Seconds) {
         $settled = Wait-Quiet $process.Id $clock -QuietSeconds $QuietSeconds -TimeoutSeconds $SettleTimeoutSeconds
         $shown = Measure-Idle $process.Id $Seconds
         $process.Refresh()
-        [void][OctoMeasure.Win]::ShowWindow($process.MainWindowHandle, 6)
+        [void][SoulColdMeasure.Win]::ShowWindow($process.MainWindowHandle, 6)
         Start-Sleep -Seconds 3
         $minimised = Measure-Idle $process.Id $Seconds
         [pscustomobject]@{
@@ -353,23 +353,23 @@ function Measure-Start($Info, [string]$Folder, [string]$Kind, [int]$Seconds) {
             MinCpuPctCore = $minimised.CpuPercentOfCore
         }
     } finally {
-        Stop-Octo $process $launcher
+        Stop-SoulCold $process $launcher
     }
 }
 
-# ---- Self-test: the reading and the sums, without starting Octo ----
+# ---- Self-test: the reading and the sums, without starting SoulCold ----
 
 function Invoke-SelfTest {
     $script:failed = 0
     function Check([string]$What, [bool]$Ok) {
         if ($Ok) { Write-Host "  ok    $What" } else { Write-Host "  FAIL  $What"; $script:failed++ }
     }
-    Write-Host "Self-test (Octo is not started)"
-    $cfg = "[Application]`r`napp.classpath=`$APPDIR\a.jar`r`napp.mainclass=app.winters.octo.desktop.MainKt`r`napp.classpath=`$APPDIR\b.jar`r`n`r`n[JavaOptions]`r`njava-options=-Djpackage.app-version=1.0.9`r`njava-options=-Docto.version=1.0.9`r`njava-options=-Xmx768m`r`njava-options=-XX:+UseSerialGC"
-    $read = Read-OctoCfg $cfg
-    Check "Octo.cfg version" ($read.Version -eq "1.0.9")
-    Check "Octo.cfg JVM options" (($read.JvmOptions -join " ") -eq "-Xmx768m -XX:+UseSerialGC")
-    Check "Octo.cfg jars" ($read.Jars -eq 2)
+    Write-Host "Self-test (SoulCold is not started)"
+    $cfg = "[Application]`r`napp.classpath=`$APPDIR\a.jar`r`napp.mainclass=app.soulcold.desktop.MainKt`r`napp.classpath=`$APPDIR\b.jar`r`n`r`n[JavaOptions]`r`njava-options=-Djpackage.app-version=1.0.9`r`njava-options=-Dsoulcold.version=1.0.9`r`njava-options=-Xmx768m`r`njava-options=-XX:+UseSerialGC"
+    $read = Read-SoulColdCfg $cfg
+    Check "SoulCold.cfg version" ($read.Version -eq "1.0.9")
+    Check "SoulCold.cfg JVM options" (($read.JvmOptions -join " ") -eq "-Xmx768m -XX:+UseSerialGC")
+    Check "SoulCold.cfg jars" ($read.Jars -eq 2)
 
     $json = '{"server":{"address":"https://music.example","username":"b"},"discord":{"on":true},"listening":{"reportPlays":true},"system":{"closeToTray":true,"miniPlayerOpen":true}}'
     $test = ConvertTo-TestSettings $json | ConvertFrom-Json
@@ -396,19 +396,19 @@ function Invoke-SelfTest {
     $own = Measure-Idle $PID 2
     Check "sampling this PowerShell (working set $($own.WorkingSetMB) MB, $($own.Threads) threads)" ($own.WorkingSetMB -gt 0 -and $own.Threads -gt 0)
 
-    $built = if ($App) { $App } else { Join-Path $root "desktop\build\compose\binaries\main\app\Octo" }
-    if (Test-Path (Join-Path $built "app\Octo.cfg")) {
+    $built = if ($App) { $App } else { Join-Path $root "desktop\build\compose\binaries\main\app\SoulCold" }
+    if (Test-Path (Join-Path $built "app\SoulCold.cfg")) {
         $info = Get-AppInfo $built
-        Check "reading the built app image (version $($info.Version), $($info.Jars) jars, knows OCTO_PROFILE_DIR: $($info.KnowsProfile), CDS archive: $($info.HasCds))" ($info.Jars -gt 10)
+        Check "reading the built app image (version $($info.Version), $($info.Jars) jars, knows SOULCOLD_PROFILE_DIR: $($info.KnowsProfile), CDS archive: $($info.HasCds))" ($info.Jars -gt 10)
     } else {
         Write-Host "  skip  reading the built app image (none at $built)"
     }
     $links = Save-SystemLinks
-    Check "reading the octo:// link and Start with Windows (read only)" ($null -ne $links)
+    Check "reading the soulcold:// link and Start with Windows (read only)" ($null -ne $links)
 
-    $folder = Join-Path ([IO.Path]::GetTempPath()) "octo-measure-selftest"
+    $folder = Join-Path ([IO.Path]::GetTempPath()) "soulcold-measure-selftest"
     New-TestProfile $folder $false
-    Check "a fresh test profile" ((Test-Path (Join-Path $folder "config")) -and (Test-Path (Join-Path $folder "Local\Octo\Cache")))
+    Check "a fresh test profile" ((Test-Path (Join-Path $folder "config")) -and (Test-Path (Join-Path $folder "Local\SoulCold\Cache")))
     Remove-Item -Recurse -Force $folder -Confirm:$false
 
     if ($script:failed) { throw "$($script:failed) self-test checks failed" }
@@ -434,37 +434,37 @@ if ($Msi) {
     if (Test-Path $unpacked) { Remove-Item -Recurse -Force $unpacked -Confirm:$false }
     $unpack = Start-Process msiexec.exe -ArgumentList "/a `"$Msi`" /qn TARGETDIR=`"$unpacked`"" -Wait -PassThru
     if ($unpack.ExitCode -ne 0) { throw "Unpacking the MSI failed ($($unpack.ExitCode))" }
-    $exe = Get-ChildItem -Recurse $unpacked -Filter Octo.exe | Select-Object -First 1
-    if (-not $exe) { throw "No Octo.exe in the MSI" }
+    $exe = Get-ChildItem -Recurse $unpacked -Filter SoulCold.exe | Select-Object -First 1
+    if (-not $exe) { throw "No SoulCold.exe in the MSI" }
     $App = $exe.DirectoryName
 }
-if (-not $App) { $App = Join-Path $root "desktop\build\compose\binaries\main\app\Octo" }
+if (-not $App) { $App = Join-Path $root "desktop\build\compose\binaries\main\app\SoulCold" }
 $App = (Resolve-Path $App).Path
-if (-not $ProfileDir) { $ProfileDir = Join-Path ([IO.Path]::GetTempPath()) "octo-measure" }
+if (-not $ProfileDir) { $ProfileDir = Join-Path ([IO.Path]::GetTempPath()) "soulcold-measure" }
 
 $info = Get-AppInfo $App
 Write-Host "App image: $App"
 Write-Host "  version $($info.Version), $($info.Jars) jars, JVM options: $($info.JvmOptions -join ' ')"
-Write-Host "  CDS archive in its runtime: $($info.HasCds); knows OCTO_PROFILE_DIR: $($info.KnowsProfile)"
-Write-Host "Test profile: $ProfileDir$(if ($WithLibrary) { ' (with the settings of the Octo in use, signed in)' } else { ' (signed out)' })"
+Write-Host "  CDS archive in its runtime: $($info.HasCds); knows SOULCOLD_PROFILE_DIR: $($info.KnowsProfile)"
+Write-Host "Test profile: $ProfileDir$(if ($WithLibrary) { ' (with the settings of the SoulCold in use, signed in)' } else { ' (signed out)' })"
 
-# The installed Octo's folder: OctoPlayer, or Octo for builds before the move.
-$installed = @("OctoPlayer", "Octo") | ForEach-Object { (Resolve-Path (Join-Path $env:LOCALAPPDATA $_) -ErrorAction SilentlyContinue).Path }
+# The installed SoulCold's folder: SoulColdPlayer, or SoulCold for builds before the move.
+$installed = @("SoulColdPlayer", "SoulCold") | ForEach-Object { (Resolve-Path (Join-Path $env:LOCALAPPDATA $_) -ErrorAction SilentlyContinue).Path }
 if (-not $info.KnowsProfile -and ($installed -contains $App) -and -not $AllowInstalled) {
-    # The installed program shares the jump list of the Octo in use, which
+    # The installed program shares the jump list of the SoulCold in use, which
     # an older build signed out would clear.
-    throw "This is the installed Octo, and it does not know OCTO_PROFILE_DIR. Measure an unpacked copy (-Msi) instead, or pass -AllowInstalled."
+    throw "This is the installed SoulCold, and it does not know SOULCOLD_PROFILE_DIR. Measure an unpacked copy (-Msi) instead, or pass -AllowInstalled."
 }
 $links = $null
 if (-not $info.KnowsProfile) {
     $links = Save-SystemLinks
-    Write-Host "This build does not know OCTO_PROFILE_DIR: the octo:// link and Start with Windows are saved and put back after each start."
+    Write-Host "This build does not know SOULCOLD_PROFILE_DIR: the soulcold:// link and Start with Windows are saved and put back after each start."
 }
 
 $results = @()
 New-TestProfile $ProfileDir $WithLibrary.IsPresent
 if ($DryRun) {
-    Write-Host "Dry run: the profile is ready and Octo was not started."
+    Write-Host "Dry run: the profile is ready and SoulCold was not started."
     return
 }
 for ($run = 0; $run -le $Warm; $run++) {
@@ -479,7 +479,7 @@ for ($run = 0; $run -le $Warm; $run++) {
 }
 
 Write-Host ""
-Write-Host "Octo $($info.Version), idle $IdleSeconds s shown and $IdleSeconds s minimised per start ($(if ($WithLibrary) { 'signed in' } else { 'signed out' }))"
+Write-Host "SoulCold $($info.Version), idle $IdleSeconds s shown and $IdleSeconds s minimised per start ($(if ($WithLibrary) { 'signed in' } else { 'signed out' }))"
 $results | Format-Table -AutoSize Start, WindowS, SettledS, IdleWorkingSetMB, IdlePrivateMB, IdleCpuPctCore, IdleCpuPeakPct, Threads, Handles, MinWorkingSetMB, MinPrivateMB, MinCpuPctCore | Out-String -Width 200 | Write-Host
 Write-Host "WindowS: seconds to a visible window. SettledS: seconds until the processor stayed under 2% of a core for $QuietSeconds s. IdleCpuPeakPct: the busiest second while idle."
 Write-Host "WorkingSet: memory in RAM. Private: memory committed to the app (Task Manager's Commit size). CpuPctCore: share of one core."

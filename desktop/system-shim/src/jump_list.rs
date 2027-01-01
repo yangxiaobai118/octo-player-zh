@@ -1,6 +1,6 @@
 //! Windows: the jump list, the menu on the app's taskbar button and Start
-//! entry. Octo fills it with albums and lists to play; each is a link that
-//! starts Octo with an octo:// address, which a running Octo is handed.
+//! entry. SoulCold fills it with albums and lists to play; each is a link that
+//! starts SoulCold with an soulcold:// address, which a running SoulCold is handed.
 //!
 //! Every call runs on a short-lived thread of its own with a
 //! single-threaded apartment, which the shell's list objects are made for.
@@ -25,7 +25,7 @@ use windows::core::{GUID, HSTRING, Interface, PWSTR};
 
 use crate::{BAD_ARGUMENT, PANICKED};
 
-/// One entry: the heading it goes under, its name, the command line Octo
+/// One entry: the heading it goes under, its name, the command line SoulCold
 /// is started with, the tip shown over it, and its icon.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct JumpItem {
@@ -86,7 +86,7 @@ fn on_own_thread<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, i32> + Send + 'static,
 ) -> Result<T, i32> {
     thread::Builder::new()
-        .name("octo-jump-list".into())
+        .name("soulcold-jump-list".into())
         .spawn(move || unsafe {
             let apartment = CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
             let result =
@@ -245,10 +245,10 @@ mod tests {
 
     #[test]
     fn items_are_read_from_lines_of_tabs() {
-        let text = "Pinned albums\tOK Computer\tocto://play/album/1\tPlay OK Computer\tC:\\o.ico\t2\n\
+        let text = "Pinned albums\tOK Computer\tsoulcold://play/album/1\tPlay OK Computer\tC:\\o.ico\t2\n\
                     \n\
-                    Recently played\tKid A\tocto://play/album/2\n\
-                    Recently played\t\tocto://play/album/3\n\
+                    Recently played\tKid A\tsoulcold://play/album/2\n\
+                    Recently played\t\tsoulcold://play/album/3\n\
                     Recently played\tNo command\n";
         let items = parse_items(text);
         assert_eq!(items.len(), 2);
@@ -256,18 +256,18 @@ mod tests {
         assert_eq!(items[0].tip, "Play OK Computer");
         assert_eq!(items[0].icon, "C:\\o.ico");
         assert_eq!(items[0].icon_index, 2);
-        assert_eq!(items[1], item("Recently played", "Kid A", "octo://play/album/2"));
+        assert_eq!(items[1], item("Recently played", "Kid A", "soulcold://play/album/2"));
     }
 
     #[test]
     fn removed_entries_stay_out_and_the_first_ones_fit() {
         let items = vec![
-            item("Pinned", "A", "octo://play/album/a"),
-            item("Recent", "B", "octo://play/album/b"),
-            item("Recent", "C", "octo://play/album/c"),
-            item("Recent", "D", "octo://play/album/d"),
+            item("Pinned", "A", "soulcold://play/album/a"),
+            item("Recent", "B", "soulcold://play/album/b"),
+            item("Recent", "C", "soulcold://play/album/c"),
+            item("Recent", "D", "soulcold://play/album/d"),
         ];
-        let kept = fitting(&items, &["octo://play/album/b".to_string()], 2);
+        let kept = fitting(&items, &["soulcold://play/album/b".to_string()], 2);
         assert_eq!(kept.iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), vec!["A", "C"]);
     }
 
@@ -284,11 +284,11 @@ mod tests {
     // A list of the test's own, under an id no app uses, removed after.
     #[test]
     fn a_list_of_our_own_is_set_read_and_removed() {
-        let id = format!("Octo.JumpListTest.{}", std::process::id());
+        let id = format!("SoulCold.JumpListTest.{}", std::process::id());
         let program = std::env::current_exe().unwrap().to_string_lossy().into_owned();
         let items = vec![
-            item("Pinned albums", "Test album", "octo://play/album/test-1"),
-            item("Recently played", "Test list", "octo://play/playlist/test-2"),
+            item("Pinned albums", "Test album", "soulcold://play/album/test-1"),
+            item("Recently played", "Test list", "soulcold://play/playlist/test-2"),
         ];
         let removed = set(Some(id.clone()), program, items).expect("set");
         assert!(removed.is_empty(), "nothing was taken out of a new list: {removed:?}");

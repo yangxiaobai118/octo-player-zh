@@ -69,7 +69,7 @@ def main() -> int:
 
 
 def newest_crate(name: str) -> str | None:
-    request = urllib.request.Request(f"https://crates.io/api/v1/crates/{name}", headers={"User-Agent": "octo-check-deps"})
+    request = urllib.request.Request(f"https://crates.io/api/v1/crates/{name}", headers={"User-Agent": "soulcold-check-deps"})
     crate = json.load(urllib.request.urlopen(request, timeout=20))["crate"]
     return crate.get("max_stable_version") or crate.get("newest_version")
 

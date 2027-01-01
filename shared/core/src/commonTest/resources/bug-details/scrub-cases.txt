@@ -25,7 +25,7 @@ profile: known
 server: music.example.com
 server: Den Server
 server: The "Den"
-server: Octo
+server: SoulCold
 user: brandon_w
 user: bw
 user: Zoë
@@ -44,7 +44,7 @@ out: <address>
 in: "OkHttp https://music.example.com/..." prio=5
 out: "OkHttp <address>" prio=5
 
-in: content://app.winters.octo.art/512/a
+in: content://app.soulcold.art/512/a
 out: <address>
 
 in: file:///storage/emulated/0/Music/x.flac
@@ -137,15 +137,15 @@ out: <path>
 in: /private/var/mobile/Library/Song Title.m4a
 out: <path>
 
-in: at app.winters.octo.playback.QueueWindow.trim(QueueWindow.kt:1365)
-out: at app.winters.octo.playback.QueueWindow.trim(QueueWindow.kt:1365)
+in: at app.soulcold.playback.QueueWindow.trim(QueueWindow.kt:1365)
+out: at app.soulcold.playback.QueueWindow.trim(QueueWindow.kt:1365)
 
-# The known value "Octo" is a code word, so it is dropped and the frame keeps app.winters.octo.
-in: at app.winters.octo.MainActivity.onResume(MainActivity.kt:231)
-out: at app.winters.octo.MainActivity.onResume(MainActivity.kt:231)
+# The known value "SoulCold" is a code word, so it is dropped and the frame keeps app.soulcold.
+in: at app.soulcold.MainActivity.onResume(MainActivity.kt:231)
+out: at app.soulcold.MainActivity.onResume(MainActivity.kt:231)
 
-in: Octo 1.13.0 (1130)
-out: Octo 1.13.0 (1130)
+in: SoulCold 1.13.0 (1130)
+out: SoulCold 1.13.0 (1130)
 
 in: 0x1a2b3c 4F1E2D3C-5B6A-4789-8ABC-DEF012345678
 out: 0x1a2b3c 4F1E2D3C-5B6A-4789-8ABC-DEF012345678
@@ -175,7 +175,7 @@ out:    at ./src/audio/mix.rs:12:5
 in:    at ./src/audio/mix.rs:12
 out:    at ./src/audio/mix.rs:12
 
-in:    at /home/brandon_w/octo/src/mix.rs:12:5
+in:    at /home/brandon_w/soulcold/src/mix.rs:12:5
 out:    at <path>
 
 in: at libfoo.so!brandon_w_fn+0x1c
@@ -187,14 +187,14 @@ out: at libfoo.so+0x1c
 in: at libart.so!art::Runtime::Abort(char const*)+0x4ac
 out: at libart.so!art::Runtime::Abort(char const*)+0x4ac
 
-in: at Octo Type.method + 0x1c
-out: at Octo Type.method + 0x1c
+in: at SoulCold Type.method + 0x1c
+out: at SoulCold Type.method + 0x1c
 
 in: at UIKitCore + 0x1a2b
 out: at UIKitCore + 0x1a2b
 
-in:   7: octo_audio::deck::Worker::run
-out:   7: octo_audio::deck::Worker::run
+in:   7: soulcold_audio::deck::Worker::run
+out:   7: soulcold_audio::deck::Worker::run
 
 in:   8: <T as core::ops::function::FnOnce<Args>>::call_once
 out:   8: <T as core::ops::function::FnOnce<Args>>::call_once
@@ -202,8 +202,8 @@ out:   8: <T as core::ops::function::FnOnce<Args>>::call_once
 in:   9: 0x7ff6a1b2c3d4 - std::rt::lang_start::<()>
 out:   9: 0x7ff6a1b2c3d4 - std::rt::lang_start::<()>
 
-in:  10: <octo_audio::deck::Worker>::brandon_w_parse
-out:  10: <octo_audio::deck::Worker>::brandon_w_parse
+in:  10: <soulcold_audio::deck::Worker>::brandon_w_parse
+out:  10: <soulcold_audio::deck::Worker>::brandon_w_parse
 
 # Prose lines are not frames: the known values run.
 in: at home
@@ -262,10 +262,10 @@ out: failed <path>)
 in: failed /srv/media/Song.flac
 out: failed <path>
 
-in: failed /root/.config/octo/x.json
+in: failed /root/.config/soulcold/x.json
 out: failed <path>
 
-in: failed /var/containers/Bundle/Application/AB12/x.app/Octo
+in: failed /var/containers/Bundle/Application/AB12/x.app/SoulCold
 out: failed <path>
 
 in: failed %2FUsers%2Fmary%2FMusic%2Fx.flac
@@ -456,13 +456,13 @@ filter-server: 192.168.1.20
 filter-server: ab
 filter-user: brandon_w
 filter-user: bw
-filter-user: Octo
+filter-user: SoulCold
 filter-user: Admin
 filter-user: BRANDON_W
 filter-device: Pixel 8
 filter-device: Brandon's Pixel
-filter-device: Octo device
-filter-device: Octo for Linux
+filter-device: SoulCold device
+filter-device: SoulCold for Linux
 filter-device: iPhone
 filter-device: Android phone
 filter-computer: fedora
@@ -496,7 +496,7 @@ keep-user: homes
 profile: desktop
 user: mary
 folder: C:\Users\Mary O'Brien
-folder: /opt/Octo Player
+folder: /opt/SoulCold Player
 folder: D:\Kept Songs\
 
 in: failed C:\Users\Mary O'Brien\Music\Guns N' Roses\x.flac
@@ -508,20 +508,20 @@ out: failed <path>
 in: failed C:\\Users\\Mary O'Brien\\x.flac
 out: failed <path>
 
-in: loading /opt/Octo Player/lib/app/octo.jar
+in: loading /opt/SoulCold Player/lib/app/soulcold.jar
 out: loading <path>
 
-in: loading \/opt\/Octo Player\/lib"
+in: loading \/opt\/SoulCold Player\/lib"
 out: loading <path>"
 
-in: loading %2Fopt%2FOcto Player%2Flib
+in: loading %2Fopt%2FSoulCold Player%2Flib
 out: loading <path>
 
-in: loading /x/opt/Octo Player/lib
-out: loading /x/opt/Octo Player/lib
+in: loading /x/opt/SoulCold Player/lib
+out: loading /x/opt/SoulCold Player/lib
 
 in: song D:\Kept Songs\Artist\Song.flac (gone)
 out: song <path>)
 
-in: mary opened /opt/Octo Player/x
+in: mary opened /opt/SoulCold Player/x
 out: <user> opened <path>

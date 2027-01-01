@@ -1,20 +1,20 @@
 [package]
-name = "octo-audio"
+name = "soulcold-audio"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-description = "The audio engine for the Octo desktop app: decoding, gapless, crossfade, sound shaping and output."
+description = "The audio engine for the SoulCold desktop app: decoding, gapless, crossfade, sound shaping and output."
 license = "PolyForm-Noncommercial-1.0.0"
 publish = false
 
 [lib]
-name = "octo_audio"
+name = "soulcold_audio"
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-# Keeps NVIDIA's game overlay off Octo; Octo runs it as an administrator.
-name = "octo-nvidia"
-path = "src/bin/octo-nvidia.rs"
+# Keeps NVIDIA's game overlay off SoulCold; SoulCold runs it as an administrator.
+name = "soulcold-nvidia"
+path = "src/bin/soulcold-nvidia.rs"
 
 [[bin]]
 # Writes the Kotlin bindings from the built library.
@@ -94,7 +94,7 @@ flacenc = "0.5.1"
 rcgen = { version = "0.14.10", default-features = false, features = ["crypto", "ring"] }
 
 [patch.crates-io]
-# cpal 0.18.2 with two leak fixes; see vendor/cpal/OCTO-PATCHES.md.
+# cpal 0.18.2 with two leak fixes; see vendor/cpal/SOULCOLD-PATCHES.md.
 cpal ={ path = "vendor/cpal" }
 
 # opus-decoder 0.1.1 shifts its one-byte band mask by up to 15 places (celt/vq.rs

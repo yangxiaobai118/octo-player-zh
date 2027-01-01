@@ -21,7 +21,7 @@ kotlin { jvmToolchain(25) }
 
 // The Android design files that compile unchanged on the desktop. A file
 // added here must not import anything from Android; the build fails loudly
-// if one does. OctoType.kt is not among them: the desktop keeps the same
+// if one does. SoulColdType.kt is not among them: the desktop keeps the same
 // type names at its own sizes, in DesktopMetrics.kt.
 val sharedDesignFiles = listOf(
     "AccentButton.kt",
@@ -45,11 +45,11 @@ val sharedDesignFiles = listOf(
     "LookKit.kt",
     "Materials.kt",
     "NowPlayingBars.kt",
-    "OctoColors.kt",
-    "OctoMotion.kt",
-    "OctoPalette.kt",
-    "OctoSwitch.kt",
-    "OctoTokens.kt",
+    "SoulColdColors.kt",
+    "SoulColdMotion.kt",
+    "SoulColdPalette.kt",
+    "SoulColdSwitch.kt",
+    "SoulColdTokens.kt",
     "PlaylistArt.kt",
     "Scrubber.kt",
     "Sliders.kt",
@@ -58,39 +58,39 @@ val sharedDesignFiles = listOf(
 )
 
 val shareDesign by tasks.registering(Sync::class) {
-    from(rootProject.file("design/src/main/java/app/winters/octo/design")) { include(sharedDesignFiles) }
+    from(rootProject.file("design/src/main/java/app/soulcold/design")) { include(sharedDesignFiles) }
     into(layout.buildDirectory.dir("generated/sharedDesign/kotlin"))
 }
 
 // The phone app's icon vectors (Phosphor Icons), packaged as resources
-// under octo-icons/ with their licence, and the list they are made from
+// under soulcold-icons/ with their licence, and the list they are made from
 // (each file's Phosphor weight and scale, from which its stroke width is
 // known).
 val shareIcons by tasks.registering(Sync::class) {
     from(rootProject.file("design/src/main/res/drawable")) {
         include("sym_*.xml")
-        into("octo-icons")
+        into("soulcold-icons")
     }
     from(rootProject.file("tools/icons")) {
         include("icons.json")
-        into("octo-icons")
+        into("soulcold-icons")
     }
     from(rootProject.file("design/licenses")) {
         include("Phosphor-MIT.txt")
-        into("octo-icons")
+        into("soulcold-icons")
     }
     into(layout.buildDirectory.dir("generated/sharedDesign/resources"))
 }
 
 // The fonts playlist covers are set in (Inter Display, OFL) and the one
 // codes are set in (JetBrains Mono, OFL), from the phone's font resources,
-// packaged under octo-fonts/ with their licences.
+// packaged under soulcold-fonts/ with their licences.
 val shareFonts by tasks.registering(Sync::class) {
     from(rootProject.file("design/src/main/res/font")) {
         include("*.ttf")
-        into("octo-fonts")
+        into("soulcold-fonts")
     }
-    from(rootProject.file("design/licenses")) { into("octo-fonts") }
+    from(rootProject.file("design/licenses")) { into("soulcold-fonts") }
     into(layout.buildDirectory.dir("generated/sharedFonts/resources"))
 }
 

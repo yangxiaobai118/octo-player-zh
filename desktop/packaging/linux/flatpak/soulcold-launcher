@@ -1,0 +1,4 @@
+#!/bin/sh
+# Starts SoulCold inside its Flatpak, handing on the files and soulcold:// links it
+# was opened with. The app's Java runtime and libraries are under /app/soulcold.
+exec /app/soulcold/bin/SoulCold "$@"

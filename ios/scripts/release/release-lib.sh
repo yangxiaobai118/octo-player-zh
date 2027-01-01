@@ -68,9 +68,9 @@ release_symbol_check_ipa() {
   local ipa=$1 label=$2 scratch rc
   [ -f "$ipa" ] || { echo "release check: $label is not at $ipa" >&2; return 1; }
   scratch=$(mktemp -d)
-  unzip -q -o -j "$ipa" 'Payload/Octo.app/Octo' -d "$scratch" || { rm -rf "$scratch"; echo "release check: $label has no Payload/Octo.app/Octo" >&2; return 1; }
+  unzip -q -o -j "$ipa" 'Payload/SoulCold.app/SoulCold' -d "$scratch" || { rm -rf "$scratch"; echo "release check: $label has no Payload/SoulCold.app/SoulCold" >&2; return 1; }
   rc=0
-  release_symbol_check "$scratch/Octo" "$label" || rc=$?
+  release_symbol_check "$scratch/SoulCold" "$label" || rc=$?
   rm -rf "$scratch"
   return $rc
 }
@@ -82,6 +82,6 @@ release_table_check() {
   [ -f "$bin" ] || { echo "release check: no binary at $bin for the table build" >&2; return 1; }
   [ -f "$tree/../scripts/i18n_guard.py" ] || { echo "release check: the exported tree has no scripts/i18n_guard.py" >&2; return 1; }
   python3 -I "$tree/../scripts/i18n_guard.py" --ios-only || { echo "release check: new English text outside the catalog" >&2; return 1; }
-  ( cd "$tree" && export PATH=/root/.local/share/swiftly/bin:$PATH && OCTO_KIT_ONLY=1 OCTO_RELEASE_BINARY="$bin" swift test --filter ReleaseBinaryTests ) \
+  ( cd "$tree" && export PATH=/root/.local/share/swiftly/bin:$PATH && SOULCOLD_KIT_ONLY=1 SOULCOLD_RELEASE_BINARY="$bin" swift test --filter ReleaseBinaryTests ) \
     || { echo "release check: the table build over $bin failed" >&2; return 1; }
 }

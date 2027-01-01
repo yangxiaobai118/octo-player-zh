@@ -9,7 +9,7 @@
     "picked.by": "Picked by {name}",
     "picked.someone": "Picked by someone on this server",
     "picked.earlier": "A pick from before",
-    "picked.octo": "Octo's pick",
+    "picked.soulcold": "SoulCold's pick",
     "nextStart": "Plays from your next start",
     "kind.release": "Official audio",
     "kind.musicVideo": "Music video",
@@ -26,7 +26,7 @@
     "playsFrom.file": "This song plays from a file in your library, so its version can't be chosen here.",
     "busy": "This song is being added to your library right now. You can choose its version once that finishes.",
     "footer.note": "The version you choose plays for everyone on this server, on every device.",
-    "footer.undo": "Go back to Octo's pick",
+    "footer.undo": "Go back to SoulCold's pick",
     "moreBelow": "More below",
     "pick.unreachable": "Could not reach your server. Try again.",
     "song.line": "{title} by {artist}"
@@ -54,8 +54,8 @@
     { "videoId": "v1", "picked": "person", "mine": false, "pickedBy": "ede", "heard": "v0", "text": "Picked by ede · Plays from your next start" },
     { "videoId": "v1", "picked": "person", "mine": false, "pickedBy": null, "heard": null, "text": "Picked by someone on this server" },
     { "videoId": "v1", "picked": "earlier", "mine": false, "pickedBy": null, "heard": null, "text": "A pick from before" },
-    { "videoId": "v1", "picked": "octo", "mine": false, "pickedBy": null, "heard": "v1", "text": "Octo's pick" },
-    { "videoId": "v1", "picked": "later", "mine": false, "pickedBy": null, "heard": null, "text": "Octo's pick" }
+    { "videoId": "v1", "picked": "octo", "mine": false, "pickedBy": null, "heard": "v1", "text": "SoulCold's pick" },
+    { "videoId": "v1", "picked": "later", "mine": false, "pickedBy": null, "heard": null, "text": "SoulCold's pick" }
   ],
   "answers": {
     "picked": {"id":"X","playsFrom":"stream","playing":{"videoId":"v1","title":"Song","channel":"Artist - Topic","duration":215,"kind":"release","picked":"person","pickedBy":"ede","mine":false,"pickedAt":"2026-11-14T10:00:00Z"},"heardVideoId":"v0","busy":false,"version":[{"videoId":"v2","title":"Song (Live)","channel":"Artist","duration":240,"kind":"video"}],"missed":["youtubeMusic"],"ids":["X","Y"]},
@@ -137,12 +137,12 @@
       ]
     },
     {
-      "name": "going back is a pick of Octo's own",
+      "name": "going back is a pick of SoulCold's own",
       "steps": [
         { "event": "open", "entry": "e1", "song": "X", "title": "Song", "artist": "Artist", "expect": {} },
         { "event": "listed", "answer": "picked", "expect": { "state": "shown", "playing": "v1", "rows": ["v2"], "canUndo": true, "message": "YouTube Music could not answer this time, so this list may be short." } },
         { "event": "undo", "entry": "e1", "song": "X", "expect": { "checking": "auto" } },
-        { "event": "pickFailed", "message": "Could not reach YouTube to find Octo's pick. Try again in a moment.", "expect": { "checking": null, "refused": "auto", "refusal": "Could not reach YouTube to find Octo's pick. Try again in a moment." } },
+        { "event": "pickFailed", "message": "Could not reach YouTube to find SoulCold's pick. Try again in a moment.", "expect": { "checking": null, "refused": "auto", "refusal": "Could not reach YouTube to find SoulCold's pick. Try again in a moment." } },
         { "event": "undo", "entry": "e1", "song": "X", "expect": { "checking": "auto", "refused": null } },
         { "event": "picked", "answer": "octo", "expect": { "playing": "v1", "canUndo": false, "checking": null, "rows": ["v2", "v3"], "message": null } }
       ]

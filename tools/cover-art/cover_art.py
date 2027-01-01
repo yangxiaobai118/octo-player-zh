@@ -1,4 +1,4 @@
-"""Octo's cover background library: renders the liquid and silk families,
+"""SoulCold's cover background library: renders the liquid and silk families,
 contact sheets for choosing, and the finished set with its index.
 
   python cover_art.py candidates --family liquid --count 120 --out DIR [--blur 0.09]
@@ -26,7 +26,7 @@ from render import FAMILIES, soften
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-LIBRARY = REPO / "shared/core/src/commonMain/resources/app/winters/octo/covers/backgrounds"
+LIBRARY = REPO / "shared/core/src/commonMain/resources/app/soulcold/covers/backgrounds"
 RENDER_SIZE = 1600
 FINAL_SIZE = 1200
 # Where the title sits (cover-design.json: margin 0.08, title top 0.1, up to
@@ -213,7 +213,7 @@ def cmd_finals(args):
             print(f"{pick['file']}  {size // 1024} KB", flush=True)
     index = dict(
         version=1,
-        about=("Octo's cover backgrounds, made by tools/cover-art (python cover_art.py finals). "
+        about=("SoulCold's cover backgrounds, made by tools/cover-art (python cover_art.py finals). "
                f"Each is {FINAL_SIZE}x{FINAL_SIZE} WebP. Hues are OKLCH (l 0..1, c, h degrees), strongest first. "
                "textArea measures the box (shares of the side: x0, y0, x1, y1) where the title sits: "
                "darkness is 1 minus its mean OKLab lightness; whiteContrastP50 and P95 are white text against the "

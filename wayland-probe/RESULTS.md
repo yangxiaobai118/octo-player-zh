@@ -41,8 +41,8 @@ and used `wl-copy`, `wl-paste` and a native GTK 4 drag source.
 
 | Check | Result |
 | --- | --- |
-| Native key text and BackSpace | `octo` typed and independently read from clipboard |
-| Clipboard both directions | Exact round trip of `octo · Привет 🌊` |
+| Native key text and BackSpace | `soulcold` typed and independently read from clipboard |
+| Clipboard both directions | Exact round trip of `soulcold · Привет 🌊` |
 | Compose pointer input | Click counter advanced on both output scales |
 | Move between outputs | Screen-change events and 1.0 → 1.5 → 1.0 scale changes |
 | Resize | Framebuffer changed from 750×572 to 1050×858 at 150% |
@@ -61,7 +61,7 @@ hotplug or every display driver. In that untraced input run, 218 post-warm-up
   reconversion; the append-only inspector is not a complete Compose adapter.
 - The small second window checks GPU/window lifetime rather than the real
   mini-player's controls. Clipboard and GTK text-drop checks exercise the
-  diagnostic surface rather than Octo's library/import UI.
+  diagnostic surface rather than SoulCold's library/import UI.
 - KDT 0.0.90 requests a compositor frame even when the callback draws nothing.
   The short probe timings do not establish full-player idle power consumption
   or long-session GPU/cache behavior.

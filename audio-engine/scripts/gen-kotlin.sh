@@ -7,9 +7,9 @@ cd "$(dirname "$0")/.."
 cargo build --release --lib
 
 case "$(uname -s)" in
-    Darwin) lib=target/release/libocto_audio.dylib ;;
-    MINGW* | MSYS* | CYGWIN*) lib=target/release/octo_audio.dll ;;
-    *) lib=target/release/libocto_audio.so ;;
+    Darwin) lib=target/release/libsoulcold_audio.dylib ;;
+    MINGW* | MSYS* | CYGWIN*) lib=target/release/soulcold_audio.dll ;;
+    *) lib=target/release/libsoulcold_audio.so ;;
 esac
 
 cargo run --release --features bindgen --bin uniffi-bindgen -- \

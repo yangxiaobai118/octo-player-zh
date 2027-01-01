@@ -1,5 +1,5 @@
 # Makes the two things only Apple's Mac tools can for the iPhone app's store build: the compiled
-# icon and launch screen catalog (actool), and the App Intents metadata that lists Octo's
+# icon and launch screen catalog (actool), and the App Intents metadata that lists SoulCold's
 # Shortcuts actions, App Shortcuts and widget buttons (written by an unsigned Release build).
 # Everything else is built, signed and uploaded on Linux (ios/scripts/release). Run it by hand
 # when the icon or the App Intents change, then commit the two artifacts under
@@ -78,8 +78,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project Octo.xcodeproj \
-            -scheme Octo \
+            -project SoulCold.xcodeproj \
+            -scheme SoulCold \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/dd" \
@@ -89,7 +89,7 @@ jobs:
             2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
 
       - name: Collect the App Intents metadata
-        run: python3 ios/scripts/release/store_inputs.py collect . "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Octo.app" out "$XCODE_BUILD"
+        run: python3 ios/scripts/release/store_inputs.py collect . "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/SoulCold.app" out "$XCODE_BUILD"
 
       - uses: actions/upload-artifact@v7
         with:

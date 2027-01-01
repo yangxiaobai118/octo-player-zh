@@ -364,7 +364,7 @@ impl LoopVideo {
         let (sizes, size) = std::sync::mpsc::sync_channel::<Result<(u32, u32), Failure>>(1);
         let (shares, shared_rx) = std::sync::mpsc::sync_channel::<Arc<Shared>>(1);
         let thread = thread::Builder::new()
-            .name("octo-video".into())
+            .name("soulcold-video".into())
             .spawn(move || {
                 let source = match opener() {
                     Ok(source) => source,

@@ -10,15 +10,15 @@ use std::time::{Duration, Instant};
 
 use flacenc::component::BitRepr;
 use flacenc::error::Verify;
-use octo_audio::deck::Deck;
-use octo_audio::decode::Decoder;
-use octo_audio::lane::Lane;
-use octo_audio::mixer::{MixState, Mixer, Transition};
-use octo_audio::pace::Pace;
-use octo_audio::sound::model::{EqMode, EqSettings, SoundSettings, eq_presets};
-use octo_audio::sound::replaygain::Loudness;
-use octo_audio::sound::shaper::SoundShaper;
-use octo_audio::source::{self, http::HttpOptions};
+use soulcold_audio::deck::Deck;
+use soulcold_audio::decode::Decoder;
+use soulcold_audio::lane::Lane;
+use soulcold_audio::mixer::{MixState, Mixer, Transition};
+use soulcold_audio::pace::Pace;
+use soulcold_audio::sound::model::{EqMode, EqSettings, SoundSettings, eq_presets};
+use soulcold_audio::sound::replaygain::Loudness;
+use soulcold_audio::sound::shaper::SoundShaper;
+use soulcold_audio::source::{self, http::HttpOptions};
 
 const SECONDS: usize = 60;
 const RATE: u32 = 44_100;

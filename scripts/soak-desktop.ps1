@@ -1,10 +1,10 @@
 # Plays the packaged desktop app by itself for a long while and watches its
 # memory: the app runs from an app image with a test profile of its own (as
-# measure-desktop.ps1 makes it, signed in to the server of the Octo in use),
+# measure-desktop.ps1 makes it, signed in to the server of the SoulCold in use),
 # the soak plan of desktop/.../system/Soak.kt playing silently with the full
 # player open, and every minute this samples the app process from outside:
 # private bytes (Task Manager's Commit size), working set, threads, handles,
-# the octo-video threads, the graphics card's memory for the process, the
+# the soulcold-video threads, the graphics card's memory for the process, the
 # Java heap (jcmd GC.heap_info) and the JVM's own native memory (jcmd
 # VM.native_memory summary, with Native Memory Tracking on). What the JVM
 # does not track (private bytes less the JVM's committed total) is Skia, the
@@ -48,7 +48,7 @@
 #                     draw lock)
 #   -ToggleMiniEvery <s> hands over to the mini player and back every that many
 #                     seconds (0, never)
-#   -SwitchOutputs <s> moves the music to the next output (Octo's own
+#   -SwitchOutputs <s> moves the music to the next output (SoulCold's own
 #                     choice, not Windows') every that many seconds
 #   -CycleResize <s>  from minute 2, switches the window between two sizes
 #                     every that many seconds
@@ -98,7 +98,7 @@
 #   -RestoreDisplays  only puts back what a display run left changed, then
 #                     exits
 #   -Marker <file>    where a display run notes what it changed (default
-#                     %USERPROFILE%\.octo-soak\display-changed.json)
+#                     %USERPROFILE%\.soulcold-soak\display-changed.json)
 #   -Compare <before>,<after> compares two finished runs (labels or folders):
 #                     prints STEPS, PRIVATE, NATIVE and COMMITTED and exits 3
 #                     unless all three of those pass. NATIVE and COMMITTED
@@ -181,7 +181,7 @@ $root = Split-Path -Parent $PSScriptRoot
 # Outside any build folder, so a clean or a sweep never deletes it, and
 # outside %LOCALAPPDATA%, which a shell inside a packaged app sees as its own
 # private copy, so the guard (started outside it) would never find it.
-if (-not $Marker) { $Marker = Join-Path $env:USERPROFILE ".octo-soak\display-changed.json" }
+if (-not $Marker) { $Marker = Join-Path $env:USERPROFILE ".soulcold-soak\display-changed.json" }
 
 # Private bytes growth in MB an hour from minute 26 (Get-Slope, regular
 # samples) of 1.10.0's own runs, which a gated run may exceed by 60. The
@@ -191,12 +191,12 @@ if (-not $Marker) { $Marker = Join-Path $env:USERPROFILE ".octo-soak\display-cha
 #   tray      tray-45
 #   minimized min-45
 #   radio     radio-still (ran 30 min, so its slope rests on minutes 26 to 29)
-# The saved runs are in C:\Users\Brandon\.claude\plans\octo-player-issue-10-ram\evidence\soaks.
+# The saved runs are in C:\Users\Brandon\.claude\plans\soulcold-player-issue-10-ram\evidence\soaks.
 $GateBaselines = @{ full = 203.7; still = 81.5; tray = 130.8; minimized = 47.4; radio = 107.7 }
 if ($Gate -and $Minutes -lt 40 -and -not $SelfTest) { throw "-Gate needs -Minutes of at least 40" }
 
-if (-not ("OctoSoak.Win" -as [type])) {
-    Add-Type -Namespace OctoSoak -Name Win -MemberDefinition @'
+if (-not ("SoulColdSoak.Win" -as [type])) {
+    Add-Type -Namespace SoulColdSoak -Name Win -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr hWnd, int nCmdShow);
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr hWnd);
 [DllImport("kernel32.dll", SetLastError = true)] public static extern System.IntPtr OpenThread(int access, bool inherit, int id);
@@ -222,12 +222,12 @@ public static string ThreadName(int id) {
 
 # The screens' modes, the monitors' power, the graphics driver restart key
 # and whether a window answers, for the display options.
-if (-not ("OctoSoak.Display" -as [type])) {
+if (-not ("SoulColdSoak.Display" -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-namespace OctoSoak {
+namespace SoulColdSoak {
 public static class Display {
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct DEVMODE {
@@ -381,7 +381,7 @@ function Format-Mode($Mode) { if ($Mode) { "$($Mode.Width)x$($Mode.Height)x$($Mo
 
 # The screens, physical pixels: each one's device and work area.
 function Get-Screens {
-    [void][OctoSoak.Win]::SetProcessDPIAware()
+    [void][SoulColdSoak.Win]::SetProcessDPIAware()
     Add-Type -AssemblyName System.Windows.Forms
     @([System.Windows.Forms.Screen]::AllScreens | ForEach-Object { [pscustomobject]@{ Device = $_.DeviceName; Left = $_.WorkingArea.Left; Top = $_.WorkingArea.Top; Width = $_.WorkingArea.Width; Height = $_.WorkingArea.Height } })
 }
@@ -389,39 +389,39 @@ function Get-Screens {
 # Every call the display options make on the machine, so the self-test can
 # put fakes in their place.
 $DisplaySeams = @{
-    GetMode = { param([string]$Device) ConvertTo-Mode ([OctoSoak.Display]::Current($Device)) }
-    GetModes = { param([string]$Device) @([OctoSoak.Display]::Modes($Device) | ForEach-Object { ConvertTo-Mode $_ }) }
-    SetMode = { param([string]$Device, $Mode) [OctoSoak.Display]::Set($Device, [int]$Mode.Width, [int]$Mode.Height, [int]$Mode.Bits, [int]$Mode.Hz) }
-    MonitorPower = { param([bool]$On) [OctoSoak.Display]::MonitorPower($On) }
-    WatchInput = { param([bool]$On) [OctoSoak.Display]::WatchInput($On) }
-    DrainInput = { @([OctoSoak.Display]::DrainInput()) }
+    GetMode = { param([string]$Device) ConvertTo-Mode ([SoulColdSoak.Display]::Current($Device)) }
+    GetModes = { param([string]$Device) @([SoulColdSoak.Display]::Modes($Device) | ForEach-Object { ConvertTo-Mode $_ }) }
+    SetMode = { param([string]$Device, $Mode) [SoulColdSoak.Display]::Set($Device, [int]$Mode.Width, [int]$Mode.Height, [int]$Mode.Bits, [int]$Mode.Hz) }
+    MonitorPower = { param([bool]$On) [SoulColdSoak.Display]::MonitorPower($On) }
+    WatchInput = { param([bool]$On) [SoulColdSoak.Display]::WatchInput($On) }
+    DrainInput = { @([SoulColdSoak.Display]::DrainInput()) }
     # Gives a woken display the time to come on, at most 5 s.
     SettleDisplay = { Start-Sleep -Seconds 3 }
-    SendResetKeys = { [OctoSoak.Display]::SendResetKeys() }
-    Answers = { param([IntPtr]$Handle) [OctoSoak.Display]::Answers($Handle, 5000) }
+    SendResetKeys = { [SoulColdSoak.Display]::SendResetKeys() }
+    Answers = { param([IntPtr]$Handle) [SoulColdSoak.Display]::Answers($Handle, 5000) }
     Screens = { Get-Screens }
     PrimaryDevice = {
-        [void][OctoSoak.Win]::SetProcessDPIAware()
+        [void][SoulColdSoak.Win]::SetProcessDPIAware()
         Add-Type -AssemblyName System.Windows.Forms
         [System.Windows.Forms.Screen]::PrimaryScreen.DeviceName
     }
     ScreenOf = {
         param([IntPtr]$Handle)
-        [void][OctoSoak.Win]::SetProcessDPIAware()
+        [void][SoulColdSoak.Win]::SetProcessDPIAware()
         Add-Type -AssemblyName System.Windows.Forms
         [System.Windows.Forms.Screen]::FromHandle($Handle).DeviceName
     }
     GetWindowRect = {
         param([IntPtr]$Handle)
-        [void][OctoSoak.Win]::SetProcessDPIAware()
-        $rect = New-Object OctoSoak.Win+Rect
-        [void][OctoSoak.Win]::GetWindowRect($Handle, [ref]$rect)
+        [void][SoulColdSoak.Win]::SetProcessDPIAware()
+        $rect = New-Object SoulColdSoak.Win+Rect
+        [void][SoulColdSoak.Win]::GetWindowRect($Handle, [ref]$rect)
         [pscustomobject]@{ Left = $rect.Left; Top = $rect.Top; Right = $rect.Right; Bottom = $rect.Bottom }
     }
     MoveWindow = {
         param([IntPtr]$Handle, $Rect)
-        [void][OctoSoak.Win]::SetProcessDPIAware()
-        [OctoSoak.Win]::SetWindowPos($Handle, [IntPtr]::Zero, [int]$Rect.Left, [int]$Rect.Top, [int]$Rect.Right - [int]$Rect.Left, [int]$Rect.Bottom - [int]$Rect.Top, 0x0014)
+        [void][SoulColdSoak.Win]::SetProcessDPIAware()
+        [SoulColdSoak.Win]::SetWindowPos($Handle, [IntPtr]::Zero, [int]$Rect.Left, [int]$Rect.Top, [int]$Rect.Right - [int]$Rect.Left, [int]$Rect.Bottom - [int]$Rect.Top, 0x0014)
     }
 }
 
@@ -429,14 +429,14 @@ $DisplaySeams = @{
 # takes a window drawn by the graphics card too).
 function Save-WindowShot([IntPtr]$Handle, [string]$Path) {
     Add-Type -AssemblyName System.Drawing
-    [void][OctoSoak.Win]::SetProcessDPIAware()
-    $rect = New-Object OctoSoak.Win+Rect
-    [void][OctoSoak.Win]::GetWindowRect($Handle, [ref]$rect)
+    [void][SoulColdSoak.Win]::SetProcessDPIAware()
+    $rect = New-Object SoulColdSoak.Win+Rect
+    [void][SoulColdSoak.Win]::GetWindowRect($Handle, [ref]$rect)
     $bitmap = New-Object System.Drawing.Bitmap ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     try {
         $hdc = $graphics.GetHdc()
-        try { [void][OctoSoak.Win]::PrintWindow($Handle, $hdc, 2) } finally { $graphics.ReleaseHdc($hdc) }
+        try { [void][SoulColdSoak.Win]::PrintWindow($Handle, $hdc, 2) } finally { $graphics.ReleaseHdc($hdc) }
         $bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
     } finally {
         $graphics.Dispose()
@@ -521,8 +521,8 @@ function Get-Sample([int]$ProcessId, [double]$Minute, [string]$Note = "") {
     $committedAfter = Get-GpuCommittedMB $ProcessId
     $video = 0
     foreach ($thread in $p.Threads) {
-        $name = [OctoSoak.Win]::ThreadName($thread.Id)
-        if ($name -and $name.StartsWith("octo-video")) { $video++ }
+        $name = [SoulColdSoak.Win]::ThreadName($thread.Id)
+        if ($name -and $name.StartsWith("soulcold-video")) { $video++ }
     }
     $gpu = Get-GpuMB $ProcessId
     $row = [ordered]@{
@@ -682,7 +682,7 @@ function Get-FastRows([string]$Folder) {
     })
 }
 
-# Where the app writes memory.log under OCTO_PROFILE_DIR on Windows: beside
+# Where the app writes memory.log under SOULCOLD_PROFILE_DIR on Windows: beside
 # the profile's cache folder.
 function Get-AppLogFolder([string]$ProfileDir) { Join-Path $ProfileDir "logs" }
 
@@ -1146,7 +1146,7 @@ $RunLookup = { param([int]$Id) Get-RunStartText $Id }
 # start time that cannot be read counts as running.
 function Get-LiveRuns([string]$Folder, $Lookup) {
     $live = @()
-    foreach ($file in @(Get-ChildItem -Path $Folder -Filter "octo-soak-*.running" -ErrorAction SilentlyContinue)) {
+    foreach ($file in @(Get-ChildItem -Path $Folder -Filter "soulcold-soak-*.running" -ErrorAction SilentlyContinue)) {
         $run = $null
         try { $run = Get-Content -Raw $file.FullName | ConvertFrom-Json } catch {}
         $start = if ($run -and [int]$run.pid -ne $PID) { & $Lookup ([int]$run.pid) } else { $null }
@@ -1170,7 +1170,7 @@ function Test-RunLock([string]$Folder, [string]$Label, [bool]$Display, $Lookup) 
 }
 
 function Enter-RunLock([string]$Folder, [string]$Label, [bool]$Display) {
-    $file = Join-Path $Folder "octo-soak-$Label.running"
+    $file = Join-Path $Folder "soulcold-soak-$Label.running"
     $data = [pscustomobject]@{ label = $Label; pid = $PID; start = (Get-RunStartText $PID); display = $Display }
     [IO.File]::WriteAllText($file, ($data | ConvertTo-Json))
     $file
@@ -1198,7 +1198,7 @@ if ($SelfTest) {
     Check "heap used" ($heap.HeapUsedMB -eq 128)
     $heap = Read-HeapInfo " garbage-first heap   total reserved 1048576K, committed 262144K, used 131072K [0x00000000c0000000, 0x0000000100000000)"
     Check "heap committed and used on JDK 23+" ($heap.HeapMB -eq 256 -and $heap.HeapUsedMB -eq 128)
-    $listed = @('"Octo.exe","50884","Console","1","nvspcap64.dll"', '"zen.exe","1234","Console","1","nvspcap64.dll"')
+    $listed = @('"SoulCold.exe","50884","Console","1","nvspcap64.dll"', '"zen.exe","1234","Console","1","nvspcap64.dll"')
     Check "two hooked processes counted" ((Measure-HookedPids $listed) -eq 2)
     Check "no hooked process counted as none" ((Measure-HookedPids @("INFO: No tasks are running which match the specified criteria.")) -eq 0)
     $nvidia = Get-NvidiaSample
@@ -1228,7 +1228,7 @@ if ($SelfTest) {
     Check "a levelled mini run passes the plateau" ((Test-PlateauGate $level).Ok)
     Check "a mini run without samples fails the plateau" (-not (Test-PlateauGate @()).Ok)
     $own = Get-Process -Id $PID
-    $named = @($own.Threads | ForEach-Object { [OctoSoak.Win]::ThreadName($_.Id) } | Where-Object { $_ -ne $null })
+    $named = @($own.Threads | ForEach-Object { [SoulColdSoak.Win]::ThreadName($_.Id) } | Where-Object { $_ -ne $null })
     Check "reading thread names ($($named.Count) of $($own.Threads.Count) here)" ($named.Count -ge 0)
     # The harness's own checks, in a file of their own; -Only <group> runs
     # one group of them.
@@ -1268,7 +1268,7 @@ if ($Compare.Count) {
 
 # ---- The run ----
 
-if (-not $App) { $App = Join-Path $root "desktop\build\compose\binaries\main\app\Octo" }
+if (-not $App) { $App = Join-Path $root "desktop\build\compose\binaries\main\app\SoulCold" }
 $App = (Resolve-Path $App).Path
 if (-not (Test-Path (Join-Path $Jdk "bin\jcmd.exe"))) { throw "No jcmd in $Jdk; pass -Jdk <a full JDK 17>" }
 $displayEvery = @{ DisplaySleepEvery = $DisplaySleepEvery; DisplayModeEvery = $DisplayModeEvery; ScreenHopEvery = $ScreenHopEvery; DriverResetEvery = $DriverResetEvery }
@@ -1291,12 +1291,12 @@ $out = Join-Path $soak $Label
 if (Test-Path $out) { Remove-Item -Recurse -Force $out -Confirm:$false }
 New-Item -ItemType Directory -Force $out | Out-Null
 if (-not $Queue) { $Queue = Join-Path $soak "queue.txt" }
-$profileDir = Join-Path ([IO.Path]::GetTempPath()) "octo-soak-$Label"
+$profileDir = Join-Path ([IO.Path]::GetTempPath()) "soulcold-soak-$Label"
 
-# The profile: the settings of the Octo in use made safe (measure-desktop.ps1),
+# The profile: the settings of the SoulCold in use made safe (measure-desktop.ps1),
 # then this run's look, no volume and a fixed window.
 & (Join-Path $PSScriptRoot "measure-desktop.ps1") -App $App -ProfileDir $profileDir -WithLibrary -DryRun | Out-Null
-foreach ($place in "config\settings.json", "Roaming\Octo\settings.json") {
+foreach ($place in "config\settings.json", "Roaming\SoulCold\settings.json") {
     $file = Join-Path $profileDir $place
     $settings = Get-Content -Raw -Encoding UTF8 $file | ConvertFrom-Json
     foreach ($group in "appearance", "playback") { if (-not $settings.$group) { $settings | Add-Member -NotePropertyName $group -NotePropertyValue ([pscustomobject]@{}) } }
@@ -1321,17 +1321,17 @@ $planText = "source=$Source`nlyrics=$Lyrics`nfull=$Full`npauseAfter=$PauseAfter`
 
 $gcLog = Join-Path $out "gc.log"
 # A crash of the JVM writes its file into the run's folder.
-$options = "-XX:NativeMemoryTracking=summary -Xlog:gc*:file=$($gcLog -replace '\\', '/'):time,uptime -XX:ErrorFile=$($out -replace '\\', '/')/hs_err_%p.log -Docto.soak=$($plan -replace '\\', '/') $Jvm".Trim()
+$options = "-XX:NativeMemoryTracking=summary -Xlog:gc*:file=$($gcLog -replace '\\', '/'):time,uptime -XX:ErrorFile=$($out -replace '\\', '/')/hs_err_%p.log -Dsoulcold.soak=$($plan -replace '\\', '/') $Jvm".Trim()
 if ($options -match ' "') { throw "Paths with spaces cannot go in JAVA_TOOL_OPTIONS" }
 
-# Starts Octo on the test profile. A second start hands over to the one
+# Starts SoulCold on the test profile. A second start hands over to the one
 # running, which brings its window back (out of the tray too); it gets no
 # JVM options, so the first one's GC log is left alone.
-$exe = Join-Path $App "Octo.exe"
-function Start-Octo([string]$JavaOptions) {
-    $saved = @{ OCTO_PROFILE_DIR = $env:OCTO_PROFILE_DIR; APPDATA = $env:APPDATA; LOCALAPPDATA = $env:LOCALAPPDATA; JAVA_TOOL_OPTIONS = $env:JAVA_TOOL_OPTIONS }
+$exe = Join-Path $App "SoulCold.exe"
+function Start-SoulCold([string]$JavaOptions) {
+    $saved = @{ SOULCOLD_PROFILE_DIR = $env:SOULCOLD_PROFILE_DIR; APPDATA = $env:APPDATA; LOCALAPPDATA = $env:LOCALAPPDATA; JAVA_TOOL_OPTIONS = $env:JAVA_TOOL_OPTIONS }
     try {
-        $env:OCTO_PROFILE_DIR = $profileDir
+        $env:SOULCOLD_PROFILE_DIR = $profileDir
         $env:APPDATA = Join-Path $profileDir "Roaming"
         $env:LOCALAPPDATA = Join-Path $profileDir "Local"
         if ($JavaOptions) { $env:JAVA_TOOL_OPTIONS = $JavaOptions } else { Remove-Item Env:JAVA_TOOL_OPTIONS -ErrorAction SilentlyContinue }
@@ -1340,7 +1340,7 @@ function Start-Octo([string]$JavaOptions) {
         foreach ($name in $saved.Keys) { if ($saved[$name]) { Set-Item -Path "Env:$name" -Value $saved[$name] } else { Remove-Item "Env:$name" -ErrorAction SilentlyContinue } }
     }
 }
-$launcher = Start-Octo $options
+$launcher = Start-SoulCold $options
 
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $clockStartMs = [DateTimeOffset]::Now.ToUnixTimeMilliseconds()
@@ -1353,7 +1353,7 @@ $pidFile = Join-Path $out "pid.txt"
 
 # Closes the app as a person would, stops it if it has not ended in 15 s,
 # and notes in pid.txt when it began to close.
-function Close-Octo {
+function Close-SoulCold {
     if (-not $process) { return }
     $process.Refresh()
     if ($process.HasExited) { return }
@@ -1433,16 +1433,16 @@ function Invoke-DisplayStep([string]$Name, [bool]$Away) {
 }
 
 try {
-    # The launcher starts the app as a child Octo.exe; that is the one to watch.
+    # The launcher starts the app as a child SoulCold.exe; that is the one to watch.
     while (-not $process -and $clock.Elapsed.TotalSeconds -lt 90) {
-        $child = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($launcher.Id) AND Name='Octo.exe'" | Select-Object -First 1
+        $child = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($launcher.Id) AND Name='SoulCold.exe'" | Select-Object -First 1
         if ($child) { $process = Get-Process -Id $child.ProcessId -ErrorAction SilentlyContinue }
-        if (-not $process) { $launcher.Refresh(); if ($launcher.HasExited) { throw "Octo ended before starting" }; Start-Sleep -Milliseconds 200 }
+        if (-not $process) { $launcher.Refresh(); if ($launcher.HasExited) { throw "SoulCold ended before starting" }; Start-Sleep -Milliseconds 200 }
     }
-    if (-not $process) { throw "Octo did not start" }
+    if (-not $process) { throw "SoulCold did not start" }
     while ($clock.Elapsed.TotalSeconds -lt 120) {
         $process.Refresh()
-        if ($process.MainWindowHandle -ne [IntPtr]::Zero -and [OctoSoak.Win]::IsWindowVisible($process.MainWindowHandle)) { break }
+        if ($process.MainWindowHandle -ne [IntPtr]::Zero -and [SoulColdSoak.Win]::IsWindowVisible($process.MainWindowHandle)) { break }
         Start-Sleep -Milliseconds 200
     }
     "pid $($process.Id)", "clock $clockStartMs" | Set-Content -Path $pidFile
@@ -1482,7 +1482,7 @@ try {
         }
         New-Item -ItemType File -Force $displayLog | Out-Null
     }
-    if ($Minimized) { Start-Sleep -Seconds 20; [void][OctoSoak.Win]::ShowWindow($process.MainWindowHandle, 6) }
+    if ($Minimized) { Start-Sleep -Seconds 20; [void][SoulColdSoak.Win]::ShowWindow($process.MainWindowHandle, 6) }
     Write-Host "Soak $Label`: pid $($process.Id), art $Art, wash $Wash (moving $WashMotion), lyrics $Lyrics, full player $Full, $Source, $(if ($Minimized) { 'minimized' } else { 'shown' }), $Advance s a song, $Minutes min"
 
     $shown = $clock.Elapsed.TotalSeconds
@@ -1501,7 +1501,7 @@ try {
         if ($Calibrate -and (Test-Path "$plan.events") -and (Select-String -Path "$plan.events" -Pattern "calib done" -Quiet)) { break }
         if ($clock.Elapsed.TotalSeconds -ge $next) {
             $process.Refresh()
-            if ($process.HasExited) { throw "Octo ended during the soak (exit $($process.ExitCode))" }
+            if ($process.HasExited) { throw "SoulCold ended during the soak (exit $($process.ExitCode))" }
             $sample = Get-Sample $process.Id ($clock.Elapsed.TotalMinutes)
             $samples += $sample
             $sample | Export-Csv -NoTypeInformation -Append -Path $csv
@@ -1509,7 +1509,7 @@ try {
         }
         if ($MinimizeAfter -gt 0 -and -not $minimizedLate -and $clock.Elapsed.TotalMinutes -ge $MinimizeAfter) {
             $process.Refresh()
-            [void][OctoSoak.Win]::ShowWindow($process.MainWindowHandle, 6)
+            [void][SoulColdSoak.Win]::ShowWindow($process.MainWindowHandle, 6)
             $minimizedLate = $true
         }
         if ($TrayAfter -gt 0 -and -not $trayed -and $clock.Elapsed.TotalMinutes -ge $TrayAfter) {
@@ -1522,13 +1522,13 @@ try {
         foreach ($step in @(Step-Cycles $cycleState $clock.Elapsed.TotalSeconds)) {
             $process.Refresh()
             switch ($step.Name) {
-                "tray" { if ($step.Away) { [void](Start-Octo "") } else { [void]$process.CloseMainWindow() } }
+                "tray" { if ($step.Away) { [void](Start-SoulCold "") } else { [void]$process.CloseMainWindow() } }
                 "resize" {
                     $w = if ($step.Away) { $Width } else { [int]($Width * 0.7) }
                     $h = if ($step.Away) { $Height } else { [int]($Height * 0.7) }
-                    [void][OctoSoak.Win]::SetWindowPos($process.MainWindowHandle, [IntPtr]::Zero, $X, $Y, $w, $h, 0x0014)
+                    [void][SoulColdSoak.Win]::SetWindowPos($process.MainWindowHandle, [IntPtr]::Zero, $X, $Y, $w, $h, 0x0014)
                 }
-                "minimize" { [void][OctoSoak.Win]::ShowWindow($process.MainWindowHandle, $(if ($step.Away) { 9 } else { 6 })) }
+                "minimize" { [void][SoulColdSoak.Win]::ShowWindow($process.MainWindowHandle, $(if ($step.Away) { 9 } else { 6 })) }
                 default { Invoke-DisplayStep $step.Name $step.Away }
             }
             $cycles++
@@ -1563,7 +1563,7 @@ try {
 
     # The app closes before the summary, so its log and the 5 s samples are
     # whole when they are read.
-    Close-Octo
+    Close-SoulCold
     if ($gpuJob) { Stop-Job $gpuJob -ErrorAction SilentlyContinue; Remove-Job $gpuJob -Force -ErrorAction SilentlyContinue; $gpuJob = $null }
     $logFound = Copy-AppLog $profileDir $out
     $exitText = if ($appStopped) { "stopped after 15 s" } else { try { "$($process.ExitCode)" } catch { "?" } }
@@ -1575,7 +1575,7 @@ try {
         "Soak $Label ($((Get-Date).ToString('yyyy-MM-dd HH:mm'))): art $Art, wash $Wash (moving $WashMotion), lyrics $Lyrics, full player $Full, $Source, $(if ($Minimized) { 'minimized' } elseif ($MinimizeAfter) { "minimized after $MinimizeAfter min" } else { 'shown' }), $(if ($PauseAfter) { "paused after $PauseAfter min, " })$Advance s a song, $Minutes min, $(if ($cycles) { "$cycles tray or minimize steps, " })JVM extra '$Jvm'",
         "Private MB: start $($regular[0].PrivateMB), 15 min $($mark.PrivateMB), end $($last.PrivateMB), most $(($regular | Measure-Object PrivateMB -Maximum).Maximum), after GC $($after.PrivateMB) (drop $([math]::Round($before.PrivateMB - $after.PrivateMB, 1)))",
         "Growth MB/h from 15 min: private $(Get-Slope $samples 'PrivateMB'), working set $(Get-Slope $samples 'WorkingSetMB'), outside the JVM $(Get-Slope $samples 'OutsideJvmMB'), JVM total $(Get-Slope $samples 'NmtMB'), heap used $(Get-Slope $samples 'HeapUsedMB'), GPU dedicated $(Get-Slope $samples 'GpuDedicatedMB'), GPU committed $(Get-Slope $samples 'GpuCommittedMB'), NVIDIA overlay processes $(Get-Slope $samples 'NvidiaMB')",
-        "End: working set $($last.WorkingSetMB), threads $($last.Threads), octo-video threads $($last.VideoThreads), handles $($last.Handles), heap $($last.HeapUsedMB)/$($last.HeapMB), JVM total $($last.NmtMB), outside the JVM $($last.OutsideJvmMB), GPU dedicated $($last.GpuDedicatedMB)",
+        "End: working set $($last.WorkingSetMB), threads $($last.Threads), soulcold-video threads $($last.VideoThreads), handles $($last.Handles), heap $($last.HeapUsedMB)/$($last.HeapMB), JVM total $($last.NmtMB), outside the JVM $($last.OutsideJvmMB), GPU dedicated $($last.GpuDedicatedMB)",
         "After GC: working set $($after.WorkingSetMB), heap $($after.HeapUsedMB)/$($after.HeapMB), JVM total $($after.NmtMB), outside the JVM $($after.OutsideJvmMB)",
         "Within 300 MB of the 15-minute mark at the end: $([math]::Abs($last.PrivateMB - $mark.PrivateMB) -le 300)"
     )
@@ -1615,7 +1615,7 @@ try {
     $summary | Set-Content -Path (Join-Path $out "summary.txt")
     $summary | ForEach-Object { Write-Host $_ }
 } finally {
-    Close-Octo
+    Close-SoulCold
     if ($gpuJob) { Stop-Job $gpuJob -ErrorAction SilentlyContinue; Remove-Job $gpuJob -Force -ErrorAction SilentlyContinue }
     if (-not $launcher.WaitForExit(5000)) { Stop-Process -Id $launcher.Id -Force -Confirm:$false -ErrorAction SilentlyContinue }
     if (Test-Path "$plan.events") { Copy-Item "$plan.events" (Join-Path $out "events.log") }

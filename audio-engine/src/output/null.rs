@@ -117,7 +117,7 @@ impl Driver for NullDriver {
         let period = rate as usize / 100; // 10 ms buffers
         let wait = Duration::from_secs_f64(0.01 / speed);
         thread::Builder::new()
-            .name("octo-null-output".into())
+            .name("soulcold-null-output".into())
             .spawn(move || {
                 let mut buf = vec![0f32; period * channels];
                 let mut next = Instant::now();

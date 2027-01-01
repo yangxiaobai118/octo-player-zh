@@ -31,8 +31,8 @@
     "imports.keep.own_no_limit": "They go into your space.",
     "imports.keep.shared": "They go into the family library, so everyone in the family can play them.",
     "imports.keep.full": "Your space is full ({used} of {limit}). Ask {owner} for more room.",
-    "imports.keep.approval": "{approver} approves keeping copies first. Ask, and Octo starts as soon as they say yes.",
-    "imports.keep.asked": "Asked {approver} on {date}. Octo starts once they say yes.",
+    "imports.keep.approval": "{approver} approves keeping copies first. Ask, and SoulCold starts as soon as they say yes.",
+    "imports.keep.asked": "Asked {approver} on {date}. SoulCold starts once they say yes.",
     "imports.keep.progress": "{saving} still to keep",
     "imports.keep.progress_eta": "at least {eta} left",
     "imports.keep.done": "Done: {onServer} on this server, {noCopy} with no copy found.",
@@ -54,12 +54,12 @@
       "other": "Keep all {count}"
     },
     "imports.keep.own": {
-      "one": "They go into your space ({used} of {limit} used), which has room for about {count} more. Octo stops when it’s full.",
-      "other": "They go into your space ({used} of {limit} used), which has room for about {count} more. Octo stops when it’s full."
+      "one": "They go into your space ({used} of {limit} used), which has room for about {count} more. SoulCold stops when it’s full.",
+      "other": "They go into your space ({used} of {limit} used), which has room for about {count} more. SoulCold stops when it’s full."
     },
     "imports.keep.eta": {
-      "one": "Octo keeps up to {count} an hour, so this takes at least {eta}. You can listen meanwhile.",
-      "other": "Octo keeps up to {count} an hour, so this takes at least {eta}. You can listen meanwhile."
+      "one": "SoulCold keeps up to {count} an hour, so this takes at least {eta}. You can listen meanwhile.",
+      "other": "SoulCold keeps up to {count} an hour, so this takes at least {eta}. You can listen meanwhile."
     },
     "imports.time.hours": {
       "one": "{count} hour",

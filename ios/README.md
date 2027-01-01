@@ -1,6 +1,6 @@
-# Octo for iPhone
+# SoulCold for iPhone
 
-A native SwiftUI player for Octo and any Subsonic server, built and installed
+A native SwiftUI player for SoulCold and any Subsonic server, built and installed
 from Windows or Linux with [xtool](https://github.com/xtool-org/xtool). No Mac
 is needed.
 
@@ -11,9 +11,9 @@ mini player in its accessory, the player's controls and the icon.
 
 | Path | What it is |
 | --- | --- |
-| `Sources/OctoKit` | Talking to the server: signing, the models, stream and cover addresses, play rules. Foundation only. |
-| `Sources/Octo` | The app: SwiftUI screens, the player (AVFoundation), lock screen and remote controls. |
-| `Tests/OctoKitTests` | OctoKit's tests. They run on Linux. |
+| `Sources/SoulColdKit` | Talking to the server: signing, the models, stream and cover addresses, play rules. Foundation only. |
+| `Sources/SoulCold` | The app: SwiftUI screens, the player (AVFoundation), lock screen and remote controls. |
+| `Tests/SoulColdKitTests` | SoulColdKit's tests. They run on Linux. |
 | `AppIcon.icon` | The Icon Composer icon, written by `tools/appicon/make_app_icon.py ios`. |
 | `Resources/AppIcon.png` | The flat icon for builds without the compiled `Assets.car`. |
 | `Info.plist`, `xtool.yml` | What xtool adds to the app bundle. |
@@ -52,16 +52,16 @@ USBMUXD_SOCKET_ADDRESS=127.0.0.1:27015 xtool dev
 
 ```bash
 cd ios
-OCTO_KIT_ONLY=1 swift test
+SOULCOLD_KIT_ONLY=1 swift test
 ```
 
-`OCTO_KIT_ONLY=1` leaves the app target out, since SwiftUI does not exist on
+`SOULCOLD_KIT_ONLY=1` leaves the app target out, since SwiftUI does not exist on
 Linux.
 
 ## The icon
 
 `python tools/appicon/make_app_icon.py ios` writes `AppIcon.icon`, the flat
-`Resources/AppIcon.png`, and the octopus's paths the app draws itself. Liquid
+`Resources/AppIcon.png`, and the snowflake's paths the app draws itself. Liquid
 Glass needs the `.icon` compiled into `Assets.car` by Apple's `actool`, which
 only runs on macOS. The `iOS store assets` workflow does that on a GitHub
 macOS runner, and also writes the App Intents metadata for Shortcuts, App
@@ -72,5 +72,5 @@ run it again whenever the icon or the App Intents change.
 
 TestFlight builds and the IPA for sideloading are built, signed and uploaded
 on Linux with the tools in `scripts/release` (`testflight.sh`,
-`octo_asc.py`). Nothing there holds a secret: the App Store Connect key and
+`soulcold_asc.py`). Nothing there holds a secret: the App Store Connect key and
 the signing identity stay on the build machine.

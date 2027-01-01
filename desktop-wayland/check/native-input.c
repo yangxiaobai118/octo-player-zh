@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "octo-fake-input.h"
+#include "soulcold-fake-input.h"
 static struct org_kde_kwin_fake_input *input;
 static void global(void *data, struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version) {
     if (strcmp(interface, "org_kde_kwin_fake_input") == 0)
@@ -28,7 +28,7 @@ int main(int argc, char **argv) {
     wl_registry_add_listener(registry, &listener, NULL);
     wl_display_roundtrip(d);
     if (!input) { fprintf(stderr, "No KWin fake-input protocol\n"); return 3; }
-    org_kde_kwin_fake_input_authenticate(input, "Octo Wayland acceptance", "Verify keyboard and pointer input in an isolated test session");
+    org_kde_kwin_fake_input_authenticate(input, "SoulCold Wayland acceptance", "Verify keyboard and pointer input in an isolated test session");
     wl_display_roundtrip(d);
     if (argc == 2 && !strcmp(argv[1], "--stdin")) {
         /* Keep one virtual keyboard/pointer for the whole acceptance session;

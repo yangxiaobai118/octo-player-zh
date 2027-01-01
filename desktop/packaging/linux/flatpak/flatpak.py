@@ -1,14 +1,14 @@
-"""Octo for Linux as a Flatpak, from the same app image as the DEB and RPM.
+"""SoulCold for Linux as a Flatpak, from the same app image as the DEB and RPM.
 
   flatpak.py bundle --image DIR --version 1.12.0 --out DIR
-      Builds Octo-<version>-linux-x64.flatpak from createDistributable's
-      Octo folder (run through ./gradlew :desktop:packageFlatpak). Needs
+      Builds SoulCold-<version>-linux-x64.flatpak from createDistributable's
+      SoulCold folder (run through ./gradlew :desktop:packageFlatpak). Needs
       flatpak and flatpak-builder, and the Flathub remote for the runtime:
         flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
         flatpak install --user -y flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08
 
-  flatpak.py flathub --version 1.12.0 --zip Octo-1.12.0-linux-x64-portable.zip --out DIR
-      Writes the folder a Flathub submission is: app.winters.octo.json with
+  flatpak.py flathub --version 1.12.0 --zip SoulCold-1.12.0-linux-x64-portable.zip --out DIR
+      Writes the folder a Flathub submission is: app.soulcold.json with
       the released portable zip's address and SHA-256, and the files beside
       it. Flathub builds from that zip; after the first submission its
       x-checker-data lets Flathub's checker bring each new desktop release in.
@@ -16,7 +16,7 @@
   flatpak.py self-test
       Checks the manifest, desktop entry and metainfo agree, with no tools.
 
-The sandbox (finish-args in app.winters.octo.json):
+The sandbox (finish-args in app.soulcold.json):
   - network, ipc; x11 for the window (Java's toolkit draws through X11, by
     XWayland on a Wayland desktop) and wayland beside it; dri for drawing;
   - pulseaudio, which PipeWire answers too: the audio engine plays through
@@ -24,7 +24,7 @@ The sandbox (finish-args in app.winters.octo.json):
   - home: the file dialogs (Java's own, not the portal's) open and save
     lists, presets and the offline folder anywhere in it; /media, /run/media
     and /mnt read only, for music on other drives;
-  - the media controls' bus name (org.mpris.MediaPlayer2.octo), the desktop's
+  - the media controls' bus name (org.mpris.MediaPlayer2.soulcold), the desktop's
     notices, the password store (libsecret), logind's sleep and wake, and
     Discord's sockets for the listening status.
 Inside the Flatpak the app's own updater is off (Flatpak updates it), and it
@@ -45,14 +45,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-APP_ID = "app.winters.octo"
+APP_ID = "app.soulcold"
 MANIFEST = HERE / f"{APP_ID}.json"
 DESKTOP = HERE / f"{APP_ID}.desktop"
 METAINFO = HERE / f"{APP_ID}.metainfo.xml"
-LAUNCHER = HERE / "octo-launcher"
-ICON = ROOT / "desktop/icons/octo.png"
+LAUNCHER = HERE / "soulcold-launcher"
+ICON = ROOT / "desktop/icons/soulcold.png"
 FLATHUB_REPO = "https://dl.flathub.org/repo/flathub.flatpakrepo"
-RELEASES = "https://github.com/winters27/octo/releases/download"
+RELEASES = "https://github.com/yangxiaobai118/soulcold/releases/download"
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?")
 
 
@@ -87,7 +87,7 @@ def metainfo_for(version: str, today: datetime.date) -> str:
 
 
 # The files that go beside the manifest: the launcher, the desktop entry, the
-# metainfo for this version and the icon (drawn from the vector octopus by
+# metainfo for this version and the icon (drawn from the vector snowflake by
 # :desktop:makeIcons).
 def write_beside(folder: Path, version: str) -> None:
     shutil.copyfile(LAUNCHER, folder / LAUNCHER.name)
@@ -108,18 +108,18 @@ def with_source(base: dict, source: dict, branch: str | None = None) -> dict:
 
 
 def bundle(image: Path, version: str, out: Path) -> Path:
-    if not (image / "bin/Octo").is_file():
-        fail(f"{image} is not createDistributable's Octo folder (no bin/Octo)")
+    if not (image / "bin/SoulCold").is_file():
+        fail(f"{image} is not createDistributable's SoulCold folder (no bin/SoulCold)")
     out.mkdir(parents=True, exist_ok=True)
     # An early version installs on its own branch, as the release is marked early.
     branch = "beta" if "-" in version else "stable"
-    target = out / f"Octo-{version}-linux-x64.flatpak"
+    target = out / f"SoulCold-{version}-linux-x64.flatpak"
     with tempfile.TemporaryDirectory(prefix="flatpak-", dir=out.parent) as temp:
         work = Path(temp)
-        shutil.copytree(image, work / "octo", symlinks=True)
+        shutil.copytree(image, work / "soulcold", symlinks=True)
         write_beside(work, version)
         config = work / f"{APP_ID}.json"
-        config.write_text(json.dumps(with_source(manifest(), {"type": "dir", "path": "octo", "dest": "octo"}, branch), indent=2) + "\n", encoding="utf-8")
+        config.write_text(json.dumps(with_source(manifest(), {"type": "dir", "path": "soulcold", "dest": "soulcold"}, branch), indent=2) + "\n", encoding="utf-8")
         repo = work / "repo"
         run("flatpak-builder", "--user", "--install-deps-from=flathub", "--force-clean", "--disable-rofiles-fuse",
             f"--repo={repo}", work / "build", config, cwd=work)
@@ -130,7 +130,7 @@ def bundle(image: Path, version: str, out: Path) -> Path:
 def flathub(version: str, zip_file: Path, out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     source = copy.deepcopy(manifest()["modules"][0]["sources"][0])
-    source["url"] = f"{RELEASES}/desktop-v{version}/Octo-{version}-linux-x64-portable.zip"
+    source["url"] = f"{RELEASES}/desktop-v{version}/SoulCold-{version}-linux-x64-portable.zip"
     source["sha256"] = sha256(zip_file)
     target = out / f"{APP_ID}.json"
     target.write_text(json.dumps(with_source(manifest(), source), indent=2) + "\n", encoding="utf-8")
@@ -140,8 +140,8 @@ def flathub(version: str, zip_file: Path, out: Path) -> Path:
 
 # What the app's code names, read from it, so the sandbox and entry follow it.
 def code_names() -> dict:
-    payloads = (ROOT / "desktop/src/main/kotlin/app/winters/octo/desktop/system/MediaPayloads.kt").read_text(encoding="utf-8")
-    links = (ROOT / "desktop/src/main/kotlin/app/winters/octo/desktop/system/LinkRegistration.kt").read_text(encoding="utf-8")
+    payloads = (ROOT / "desktop/src/main/kotlin/app/soulcold/desktop/system/MediaPayloads.kt").read_text(encoding="utf-8")
+    links = (ROOT / "desktop/src/main/kotlin/app/soulcold/desktop/system/LinkRegistration.kt").read_text(encoding="utf-8")
     bus = re.search(r'BUS_NAME = "([^"]+)"', payloads).group(1)
     types = re.findall(r'"(audio/[a-z0-9.+-]+)"', re.search(r"AUDIO_TYPES = listOf\(([^)]*)\)", links).group(1))
     return {"bus": bus, "types": types}
@@ -152,8 +152,8 @@ def problems() -> list[str]:
     data = manifest()
     if data.get("app-id") != APP_ID:
         found.append("the manifest's app-id is not " + APP_ID)
-    if data.get("command") != "octo":
-        found.append("the manifest's command is not octo")
+    if data.get("command") != "soulcold":
+        found.append("the manifest's command is not soulcold")
     args = data.get("finish-args", [])
     names = code_names()
     for needed in ["--share=network", "--share=ipc", "--socket=x11", "--socket=wayland", "--socket=pulseaudio", "--device=dri",
@@ -174,19 +174,19 @@ def problems() -> list[str]:
         if name != f"{APP_ID}.png" and not (HERE / name).is_file():
             found.append(f"{name} is missing beside the manifest")
     commands = " ".join(module["build-commands"])
-    for installed in ["/app/bin/octo", f"/app/share/applications/{APP_ID}.desktop", f"/app/share/metainfo/{APP_ID}.metainfo.xml",
-                      f"/app/share/icons/hicolor/512x512/apps/{APP_ID}.png", "octo-portable"]:
+    for installed in ["/app/bin/soulcold", f"/app/share/applications/{APP_ID}.desktop", f"/app/share/metainfo/{APP_ID}.metainfo.xml",
+                      f"/app/share/icons/hicolor/512x512/apps/{APP_ID}.png", "soulcold-portable"]:
         if installed not in commands:
             found.append(f"the build commands never name {installed}")
     entry = dict(line.split("=", 1) for line in DESKTOP.read_text(encoding="utf-8").splitlines() if "=" in line)
     if entry.get("Icon") != APP_ID:
         found.append("the desktop entry's icon is not the app id")
-    if not entry.get("Exec", "").startswith("octo "):
-        found.append("the desktop entry does not start octo")
+    if not entry.get("Exec", "").startswith("soulcold "):
+        found.append("the desktop entry does not start soulcold")
     mimes = [m for m in entry.get("MimeType", "").split(";") if m]
-    if mimes != names["types"] + ["x-scheme-handler/octo"]:
+    if mimes != names["types"] + ["x-scheme-handler/soulcold"]:
         found.append("the desktop entry's types differ from the app's own (LinkRegistration.kt)")
-    if entry.get("StartupWMClass") != "app-winters-octo-desktop-MainKt":
+    if entry.get("StartupWMClass") != "app-winters-soulcold-desktop-MainKt":
         found.append("the desktop entry's window class is not the app's main class")
     info = ET.parse(METAINFO).getroot()
     if info.findtext("id") != APP_ID or info.findtext("launchable") != f"{APP_ID}.desktop":
@@ -212,7 +212,7 @@ def self_test() -> None:
     assert '<release version="9.9.9" date="2030-01-02"/>' in text
     assert text.count('version="9.9.9"') == 1
     assert metainfo_for("1.12.0", datetime.date(2030, 1, 2)).count('version="1.12.0"') == 1
-    local = with_source(manifest(), {"type": "dir", "path": "octo", "dest": "octo"}, "beta")
+    local = with_source(manifest(), {"type": "dir", "path": "soulcold", "dest": "soulcold"}, "beta")
     assert local["branch"] == "beta" and local["modules"][0]["sources"][0]["type"] == "dir"
     assert manifest()["modules"][0]["sources"][0]["type"] == "archive", "with_source changed the original"
     print("flatpak self-test passed")

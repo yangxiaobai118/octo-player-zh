@@ -6,7 +6,7 @@
 # Linux. Run by hand from the Actions tab, the installers are kept as the
 # run's artifacts. On a desktop-v<version> tag (desktop-v1.2.0, or
 # desktop-v1.3.0-beta.1 for an early version) they are also published,
-# signed, as a release on the public Octo repository, where the installed
+# signed, as a release on the public SoulCold repository, where the installed
 # apps find them (publish-player-release.yml). A release goes out with
 # every system's files or not at all.
 #
@@ -183,9 +183,9 @@ jobs:
           CERTIFICATE: ${{ secrets.MACOS_SIGNING_CERTIFICATE }}
           CERTIFICATE_PASSWORD: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
         run: |
-          keychain="$RUNNER_TEMP/octo-signing.keychain-db"
+          keychain="$RUNNER_TEMP/soulcold-signing.keychain-db"
           password=$(openssl rand -base64 30)
-          certificate="$RUNNER_TEMP/octo-signing.p12"
+          certificate="$RUNNER_TEMP/soulcold-signing.p12"
           trap 'rm -f "$certificate"' EXIT
           printf '%s' "$CERTIFICATE" | base64 --decode > "$certificate"
           security create-keychain -p "$password" "$keychain"
@@ -223,7 +223,7 @@ jobs:
 
       - name: Build number
         shell: bash
-        run: echo "OCTO_BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+        run: echo "SOULCOLD_BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
 
       - name: Tests
         # 汉化版：手动出包时不跑整包测试（本仓库的 Windows 测试有界面/网络相关的已知不稳定用例）。
@@ -235,13 +235,13 @@ jobs:
         # A tag's version (none when run by hand) goes into the app and its
         # installers, and on the Mac the signing identity. Each package is
         # its own build, so a retry (Linux) builds only the one that failed.
-        # Bash on every system: PowerShell splits -PoctoDesktopVersion=1.1.0 at its first dot.
+        # Bash on every system: PowerShell splits -PsoulcoldDesktopVersion=1.1.0 at its first dot.
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          options=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
-          if [ -n "$VERSION" ]; then options+=(-PoctoDesktopVersion="$VERSION"); fi
+          options=(-PsoulcoldBuild="$SOULCOLD_BUILD" --no-daemon)
+          if [ -n "$VERSION" ]; then options+=(-PsoulcoldDesktopVersion="$VERSION"); fi
           if [ "$RUNNER_OS" = macOS ]; then
             options+=(-Pcompose.desktop.mac.sign=true -Pcompose.desktop.mac.signing.identity="$MAC_IDENTITY" -Pcompose.desktop.mac.signing.keychain="$MAC_KEYCHAIN")
           fi
@@ -268,7 +268,7 @@ jobs:
           if [ "${#dmgs[@]}" -ne 1 ]; then echo "::error::Expected one DMG, found ${#dmgs[@]}."; exit 1; fi
           dmg="${dmgs[0]}"
           key="$RUNNER_TEMP/notary-key.p8"
-          mount="$RUNNER_TEMP/octo-dmg"
+          mount="$RUNNER_TEMP/soulcold-dmg"
           trap 'rm -f "$key"; hdiutil detach "$mount" -quiet 2> /dev/null || true' EXIT
           umask 077
           printf '%s\n' "$NOTARY_KEY" > "$key"
@@ -276,8 +276,8 @@ jobs:
           # Verify the packed app's signature before uploading to Apple so a
           # broken seal fails in seconds instead of after a notary round-trip.
           hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount" -quiet
-          codesign --verify --deep --strict --verbose=2 "$mount/Octo.app"
-          codesign --display --verbose=2 "$mount/Octo.app" 2>&1 | grep -q 'flags=.*runtime' || { echo "::error::Octo.app is not signed with the hardened runtime."; exit 1; }
+          codesign --verify --deep --strict --verbose=2 "$mount/SoulCold.app"
+          codesign --display --verbose=2 "$mount/SoulCold.app" 2>&1 | grep -q 'flags=.*runtime' || { echo "::error::SoulCold.app is not signed with the hardened runtime."; exit 1; }
           hdiutil detach "$mount" -quiet
           xcrun notarytool submit "$dmg" --key "$key" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" \
             --wait --timeout 1h --output-format json > "$RUNNER_TEMP/notary.json" || true
@@ -294,9 +294,9 @@ jobs:
           codesign --verify --strict --verbose=2 "$dmg"
           spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
           hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount" -quiet
-          codesign --verify --deep --strict --verbose=2 "$mount/Octo.app"
-          codesign --display --verbose=2 "$mount/Octo.app" 2>&1 | grep -q 'flags=.*runtime' || { echo "::error::Octo.app is not signed with the hardened runtime."; exit 1; }
-          spctl --assess --type execute --verbose=2 "$mount/Octo.app"
+          codesign --verify --deep --strict --verbose=2 "$mount/SoulCold.app"
+          codesign --display --verbose=2 "$mount/SoulCold.app" 2>&1 | grep -q 'flags=.*runtime' || { echo "::error::SoulCold.app is not signed with the hardened runtime."; exit 1; }
+          spctl --assess --type execute --verbose=2 "$mount/SoulCold.app"
 
       - name: Mac signing keychain removed
         if: always() && runner.os == 'macOS'
@@ -306,7 +306,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           # The system and chip, which name the files in the release.
-          name: octo-desktop-${{ runner.os }}-${{ runner.arch }}
+          name: soulcold-desktop-${{ runner.os }}-${{ runner.arch }}
           path: |
             desktop/build/compose/binaries/main/msi/*.msi
             desktop/build/compose/binaries/main/dmg/*.dmg
@@ -327,32 +327,32 @@ jobs:
       - name: Download the Mac installer
         uses: actions/download-artifact@v4
         with:
-          name: octo-desktop-macOS-ARM64
+          name: soulcold-desktop-macOS-ARM64
           path: installer
       - name: Open the disk image
         run: |
           dmg="$(find installer -name '*.dmg' | head -1)"
           test -n "$dmg"
-          hdiutil attach "$dmg" -mountpoint /Volumes/OctoCrashTest -nobrowse -quiet
+          hdiutil attach "$dmg" -mountpoint /Volumes/SoulColdCrashTest -nobrowse -quiet
       - name: The packed engine is signed
         run: |
-          lib="$(find /Volumes/OctoCrashTest/Octo.app -name 'libocto_audio.dylib' -not -path '*.jar' | head -1)"
+          lib="$(find /Volumes/SoulColdCrashTest/SoulCold.app -name 'libsoulcold_audio.dylib' -not -path '*.jar' | head -1)"
           test -n "$lib"
           codesign --verify --strict "$lib"
       - name: The engine's panic names its own frames
         run: |
           out="$RUNNER_TEMP/engine-panic.txt"
-          /Volumes/OctoCrashTest/Octo.app/Contents/MacOS/Octo --crash-test engine-panic > "$out" 2>&1 &
+          /Volumes/SoulColdCrashTest/SoulCold.app/Contents/MacOS/SoulCold --crash-test engine-panic > "$out" 2>&1 &
           pid=$!
           for i in $(seq 1 60); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
           if kill -0 "$pid" 2>/dev/null; then kill -9 "$pid"; echo "crash test ran past 60 seconds"; exit 1; fi
           note="$(sed -n 's/^note=//p' "$out" | head -1)"
           test -n "$note"
           test -f "$note"
-          grep -E '^\s*[0-9]+: .*octo_audio::' "$note"
+          grep -E '^\s*[0-9]+: .*soulcold_audio::' "$note"
       - name: Close the disk image
         if: ${{ always() }}
-        run: hdiutil detach /Volumes/OctoCrashTest -quiet || true
+        run: hdiutil detach /Volumes/SoulColdCrashTest -quiet || true
 
   publish:
     needs: [version, package]
@@ -361,11 +361,11 @@ jobs:
     with:
       app: desktop
       tag: ${{ github.ref_name }}
-      artifacts: octo-desktop-*
+      artifacts: soulcold-desktop-*
       platforms: ${{ needs.version.outputs.platforms }}
     secrets:
-      OCTO_RELEASES_TOKEN: ${{ secrets.OCTO_RELEASES_TOKEN }}
-      OCTO_UPDATE_SIGNING_KEY: ${{ secrets.OCTO_UPDATE_SIGNING_KEY }}
+      SOULCOLD_RELEASES_TOKEN: ${{ secrets.SOULCOLD_RELEASES_TOKEN }}
+      SOULCOLD_UPDATE_SIGNING_KEY: ${{ secrets.SOULCOLD_UPDATE_SIGNING_KEY }}
 
   mirror:
     needs: publish
