@@ -105,10 +105,10 @@ fi
 grep -q "No --bundle-entitlements for $app.widgets" z3.log && ok "a bundle without an entry stops the signing"
 
 if "$zsign" -k id.p12 -p test "${profiles[@]}" "${all_profile[@]}" \
-    --bundle-entitlements "app.winters.other=$app.profile.entitlements" -z 1 -o x.ipa "$ipa" > z4.log 2>&1; then
+    --bundle-entitlements "app.soulcold.other=$app.profile.entitlements" -z 1 -o x.ipa "$ipa" > z4.log 2>&1; then
   fail "an unknown id was accepted"
 fi
-grep -q "names app.winters.other, which is not a bundle" z4.log && ok "an id that is no bundle stops the signing"
+grep -q "names app.soulcold.other, which is not a bundle" z4.log && ok "an id that is no bundle stops the signing"
 
 if "$zsign" -k id.p12 -p test "${profiles[@]}" --bundle-entitlements "$app=missing.entitlements" \
     -z 1 -o x.ipa "$ipa" > z5.log 2>&1; then

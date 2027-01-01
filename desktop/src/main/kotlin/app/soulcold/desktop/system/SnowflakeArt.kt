@@ -66,7 +66,7 @@ object SnowflakeArt {
     // The mark's picture in the rectangle from (left, top), `width` by `height`.
     private fun drawMark(canvas: Canvas, left: Float, top: Float, width: Float, height: Float) {
         val source = Rect.makeWH(mark.width.toFloat(), mark.height.toFloat())
-        canvas.drawImageRect(mark, source, Rect.makeXYWH(left, top, width, height), SamplingMode.CUBIC, null, true)
+        canvas.drawImageRect(mark, source, Rect.makeXYWH(left, top, width, height), SamplingMode.CATMULL_ROM, null, true)
     }
 
     // The mark centred in the square from (0, 0) to `side`, its ink reaching `share` of the

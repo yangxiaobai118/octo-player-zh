@@ -44,6 +44,19 @@ on:
       - "ios/Resources/AppIcon.png"
       - "ios/Launch.xcassets/**"
       - "scripts/release/**"
+      - "app/src/main/**"
+      - "desktop/src/main/**"
+      - "desktop/build.gradle.kts"
+      - "desktop-design/src/main/**"
+      - "desktop-wayland/src/main/**"
+      - "design/src/main/**"
+      - "shared/core/src/commonMain/**"
+      - "subsonic/src/main/**"
+      - "audio-engine/src/**"
+      - "ios/Sources/**"
+      - "ios/project.yml"
+      - "ios/Package.swift"
+      - "ios/xtool.yml"
 
 permissions:
   contents: read

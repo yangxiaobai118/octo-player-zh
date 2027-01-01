@@ -4,7 +4,7 @@
 # extensions compile their own folders here; the shared modules come from Package.swift.
 name: SoulCold
 options:
-  bundleIdPrefix: app.winters
+  bundleIdPrefix: app.soulcold
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
