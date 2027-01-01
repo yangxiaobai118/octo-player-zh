@@ -975,7 +975,7 @@ def self_test() -> None:
         dmgs = sorted((a["os"], a["arch"], a["name"]) for a in manifest["assets"] if a["kind"] == "dmg")
         assert dmgs == [("macos", "arm64", "SoulCold-1.2.0-macos-arm64.dmg"), ("macos", "x64", "SoulCold-1.2.0-macos-x64.dmg")], dmgs
         msi = next(a for a in manifest["assets"] if a["kind"] == "msi")
-        assert msi == {"name": "SoulCold-1.2.0-windows-x64.msi", "sha256": hashlib.sha256(b"msi/SoulCold-1.0.0.msi").hexdigest(), "size": 18, "os": "windows", "arch": "x64", "kind": "msi"}
+        assert msi == {"name": "SoulCold-1.2.0-windows-x64.msi", "sha256": hashlib.sha256(b"msi/SoulCold-1.0.0.msi").hexdigest(), "size": len(b"msi/SoulCold-1.0.0.msi"), "os": "windows", "arch": "x64", "kind": "msi"}
         sums = (out / SUMS).read_text()
         assert sums.count("\n") == 10 and "SoulCold-1.2.0-macos-x64.dmg" in sums and "SoulCold-1.2.0-linux-x64.AppImage" in sums
         # A file of the wrong system, or a portable one that isn't the zip, is never described.

@@ -36,6 +36,14 @@ on:
       - ".github/workflows/zh-all-packages.yml"
       - "fixtures/i18n/zh.json"
       - "fixtures/i18n/en.json"
+      - "tools/appicon/**"
+      - "desktop/icons/**"
+      - "app/src/main/ic_launcher-playstore.png"
+      - "fdroid/soulcold.png"
+      - "ios/AppIcon.icon/**"
+      - "ios/Resources/AppIcon.png"
+      - "ios/Launch.xcassets/**"
+      - "scripts/release/**"
 
 permissions:
   contents: read

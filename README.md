@@ -90,6 +90,8 @@ A sideloaded iPhone copy stops opening when its signing ends (every 7 days with 
 
 ## 简体中文汉化（本仓库）
 
+本仓库是把 Octo Player 汉化并改名为 **SoulCold** 的分支：包名、桌面端与移动端应用名、图标、深链 scheme 都是 SoulCold；与 Octo 服务器通信的格式（扩展名、请求头）保持不变，下面的上游说明与署名照旧。
+
 本仓库在上游基础上做了简体中文汉化，Android、iPhone、Windows、macOS、Linux 五个客户端共用同一份语言包：
 
 - **语言包**：`fixtures/i18n/zh.json`（2163 条字符串 + 75 组复数）。改完运行 `python scripts/sync-i18n.py` 同步到 `shared/core/src/commonMain/resources/.../i18n/` 和 `ios/Sources/OctoWords/Locales/`；`python scripts/sync-i18n.py --check` 会检查键集合、占位符与禁用标点，`python scripts/i18n_guard.py` 守着代码里没进语言包的英文。
