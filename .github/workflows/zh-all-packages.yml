@@ -123,9 +123,13 @@ jobs:
           if [ -z "${OCTO_ANDROID_KEYSTORE:-}" ]; then
             unset OCTO_ANDROID_KEYSTORE_PASSWORD OCTO_ANDROID_KEY_ALIAS OCTO_ANDROID_KEY_PASSWORD
           fi
-          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
+          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon --console=plain)
           if [ -n "$VERSION" ]; then args+=(-PoctoAndroidVersion="$VERSION"); fi
-          ./gradlew :app:assembleDebug :app:assembleRelease "${args[@]}"
+          set -o pipefail
+          if ! ./gradlew :app:assembleDebug :app:assembleRelease "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle-android.log"; then
+            bash scripts/ci/annotate-gradle-failure.sh "$RUNNER_TEMP/gradle-android.log" "Android 构建失败"
+            exit 1
+          fi
 
       - name: 清掉签名密钥
         if: always()
@@ -177,9 +181,13 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           OCTO_BUILD: ${{ needs.version.outputs.build }}
         run: |
-          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
+          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon --console=plain)
           if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
-          ./gradlew :desktop:packageMsi :desktop:packagePortableZip "${args[@]}"
+          set -o pipefail
+          if ! ./gradlew :desktop:packageMsi :desktop:packagePortableZip "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle-windows.log"; then
+            bash scripts/ci/annotate-gradle-failure.sh "$RUNNER_TEMP/gradle-windows.log" "Windows 构建失败"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v7
         with:
@@ -237,11 +245,14 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           OCTO_BUILD: ${{ needs.version.outputs.build }}
         run: |
-          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon)
+          args=(-PoctoBuild="$OCTO_BUILD" --no-daemon --console=plain)
           if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
           for task in :desktop:packageDeb :desktop:packageRpm :desktop:packagePortableZip :desktop:packageFlatpak :desktop:packageAppImage :desktop:packagePacman; do
             # 每个包单独构建，失败的重试一次只重跑那一个。
-            python3 scripts/release/release_assets.py retry --what "$task" --tries 2 -- ./gradlew "$task" "${args[@]}"
+            if ! python3 scripts/release/release_assets.py retry --what "$task" --tries 2 -- ./gradlew "$task" "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle-linux.log"; then
+              bash scripts/ci/annotate-gradle-failure.sh "$RUNNER_TEMP/gradle-linux.log" "Linux 打包失败：$task"
+              exit 1
+            fi
           done
 
       - name: native Wayland 便携包
@@ -250,9 +261,13 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           OCTO_BUILD: ${{ needs.version.outputs.build }}
         run: |
-          args=(-PoctoBuild="$OCTO_BUILD" -Poctowayland=true --no-daemon)
+          args=(-PoctoBuild="$OCTO_BUILD" -Poctowayland=true --no-daemon --console=plain)
           if [ -n "$VERSION" ]; then args+=(-PoctoDesktopVersion="$VERSION"); fi
-          ./gradlew :desktop-wayland:packagePortable "${args[@]}"
+          set -o pipefail
+          if ! ./gradlew :desktop-wayland:packagePortable "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle-wayland.log"; then
+            bash scripts/ci/annotate-gradle-failure.sh "$RUNNER_TEMP/gradle-wayland.log" "Wayland 构建失败"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v7
         with:
@@ -351,7 +366,11 @@ jobs:
           if [ -n "${MAC_IDENTITY:-}" ]; then
             args+=(-Pcompose.desktop.mac.sign=true -Pcompose.desktop.mac.signing.identity="$MAC_IDENTITY" -Pcompose.desktop.mac.signing.keychain="$MAC_KEYCHAIN")
           fi
-          ./gradlew :desktop:packageDmg "${args[@]}"
+          set -o pipefail
+          if ! ./gradlew :desktop:packageDmg "${args[@]}" --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle-macos.log"; then
+            bash scripts/ci/annotate-gradle-failure.sh "$RUNNER_TEMP/gradle-macos.log" "macOS 构建失败"
+            exit 1
+          fi
           echo "built=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
