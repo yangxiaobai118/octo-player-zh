@@ -817,8 +817,8 @@ listOf("AppImage" to "appimage", "Pacman" to "pacman").forEach { (title, kind) -
 val signsForMac = providers.gradleProperty("compose.desktop.mac.sign").orNull == "true"
 tasks.matching { it.name == "packageDmg" || it.name == "packageReleaseDmg" }.configureEach {
     doFirst {
-        if (releaseVersion != null && !signsForMac) {
-            throw GradleException("A release DMG must be signed: pass -Pcompose.desktop.mac.sign=true with the signing identity, as desktop-installers.yml does.")
+        if (releaseVersion != null && !signsForMac && providers.gradleProperty("soulcoldUnsignedDmg").orNull != "true") {
+            throw GradleException("A release DMG must be signed: pass -Pcompose.desktop.mac.sign=true with the signing identity, as desktop-installers.yml does, or -PsoulcoldUnsignedDmg=true for an unsigned test DMG.")
         }
     }
 }

@@ -383,15 +383,13 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          if [ -z "${MAC_IDENTITY:-}" ] && [ -n "$VERSION" ]; then
-            echo "::notice::没有签名证书又指定了版本号：release DMG 只允许签名出包，已跳过。version 留空可出未签名测试版 DMG。"
-            echo "built=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           args=(-PsoulcoldBuild="$SOULCOLD_BUILD" --no-daemon)
           if [ -n "$VERSION" ]; then args+=(-PsoulcoldDesktopVersion="$VERSION"); fi
           if [ -n "${MAC_IDENTITY:-}" ]; then
             args+=(-Pcompose.desktop.mac.sign=true -Pcompose.desktop.mac.signing.identity="$MAC_IDENTITY" -Pcompose.desktop.mac.signing.keychain="$MAC_KEYCHAIN")
+          else
+            args+=(-PsoulcoldUnsignedDmg=true)
+            echo "::notice::没有 Mac 签名证书：DMG 以未签名方式构建（首次打开需右键→打开，或 xattr -dr com.apple.quarantine）。"
           fi
           set -o pipefail
           if ! ./gradlew :desktop:packageDmg "${args[@]}" --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle-macos.log"; then
@@ -511,3 +509,93 @@ jobs:
             echo
             echo "所有包都在本次 run 的 Artifacts 里下载。"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    name: 发布 Release
+    needs: [version, android, windows, linux, macos]
+    # 只在 zh-v<版本> 标签上发布；Android/Windows/Linux 必须有包，macOS 可有可无。
+    if: >-
+      startsWith(github.ref, 'refs/tags/zh-v') &&
+      needs.android.result == 'success' && needs.windows.result == 'success' &&
+      needs.linux.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 下载全部产物
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: SoulCold-*
+          merge-multiple: true
+
+      - name: 规范文件名并生成校验和
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd dist
+          ls -la
+          for f in *; do
+            [ -f "$f" ] || continue
+            case "$f" in
+              SHA256SUMS) continue ;;
+              app-debug*.apk) target="SoulCold-$VERSION-android-debug.apk" ;;
+              *unsigned*.apk) target="SoulCold-$VERSION-android-release-unsigned.apk" ;;
+              *.apk) target="SoulCold-$VERSION-android-release.apk" ;;
+              *.msi) target="SoulCold-$VERSION-windows-x64.msi" ;;
+              *win32*.zip|*windows*.zip) target="SoulCold-$VERSION-windows-x64-portable.zip" ;;
+              *linux*.zip) target="SoulCold-$VERSION-linux-x64-portable.zip" ;;
+              *.dmg) target="SoulCold-$VERSION-macos-arm64.dmg" ;;
+              *.deb) target="SoulCold-$VERSION-linux-x64.deb" ;;
+              *.rpm) target="SoulCold-$VERSION-linux-x64.rpm" ;;
+              *.flatpak) target="SoulCold-$VERSION-linux-x64.flatpak" ;;
+              *.AppImage) target="SoulCold-$VERSION-linux-x64.AppImage" ;;
+              *.pkg.tar.zst) target="SoulCold-$VERSION-linux-x64.pkg.tar.zst" ;;
+              *Wayland*.tar.gz) target="SoulCold-$VERSION-wayland-linux-x64.tar.gz" ;;
+              *) continue ;;
+            esac
+            if [ "$f" != "$target" ]; then mv -f "$f" "$target"; fi
+          done
+          sha256sum * > SHA256SUMS
+          ls -la
+          cat SHA256SUMS
+
+      - name: 发布到 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cd dist
+          {
+            echo "## SoulCold $VERSION"
+            echo
+            echo "Octo Player 的简体中文汉化改名版（SoulCold），本次标签构建的五端安装包。"
+            echo
+            echo "### 文件"
+            echo
+            echo "| 文件 | 大小 |"
+            echo "| --- | --- |"
+            for f in *; do [ -f "$f" ] && [ "$f" != SHA256SUMS ] && echo "| \`$f\` | $(du -h "$f" | cut -f1) |"; done
+            echo
+            echo "### 安装说明"
+            echo
+            echo "- Android：\`-debug.apk\` 可直接安装（与 release 版并存）；\`-release-unsigned.apk\` 未经签名，需要自签（apksigner / Uber-apk-signer）后才能安装。"
+            echo "- Windows：MSI 安装包未签名，SmartScreen 提示时选“仍要运行”；也可解压 portable zip 直接运行。"
+            echo "- Linux：deb / rpm / AppImage / pacman / Flatpak 任选，或解压 portable zip；Wayland 便携包需要原生 Wayland 会话。"
+            echo "- macOS（Apple 芯片）：DMG 未签名，首次打开请右键点图标选“打开”，或执行 \`xattr -dr com.apple.quarantine /Applications/SoulCold.app\`。"
+            echo "- iPhone：标签构建默认不出 iOS；用带 Xcode 的 macOS 或 \`xcode-27\` runner 手动运行 \`zh-all-packages\` 并勾选 \`ios\`，可得到未签名 IPA（再用 AltStore / SideStore 签名安装）。"
+            echo
+            echo "校验和见 \`SHA256SUMS\`。与 Octo 服务器通信的扩展名/请求头保持不变。"
+          } > "$RUNNER_TEMP/notes.md"
+          pre=()
+          if [[ "$VERSION" == *-* ]]; then pre=(--prerelease); fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" * --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" * --repo "$GITHUB_REPOSITORY" --title "SoulCold $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${pre[@]}"
+          fi
+          echo "发布完成：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
