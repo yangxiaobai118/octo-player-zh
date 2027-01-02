@@ -535,6 +535,11 @@ jobs:
         run: |
           set -euo pipefail
           cd dist
+          # 每个产物都保留了自己 artifact 里的目录结构（debug/ release/ msi/ zip/ desktop/ …），
+          # 先全部拍平到当前目录，目录留在后面删掉。
+          mapfile -d '' files < <(find . -mindepth 2 -type f -print0)
+          for f in "${files[@]}"; do mv -f "$f" .; done
+          find . -mindepth 1 -type d -empty -delete
           ls -la
           for f in *; do
             [ -f "$f" ] || continue
