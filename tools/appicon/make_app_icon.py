@@ -34,6 +34,7 @@ ICONS = ROOT / "desktop/icons"
 IOS_ICON_FILE = ROOT / "ios/AppIcon.icon"
 IOS_FLAT = ROOT / "ios/Resources/AppIcon.png"
 IOS_LAUNCH = ROOT / "ios/Launch.xcassets/LaunchSnowflake.imageset"
+IOS_MARK = ROOT / "ios/Launch.xcassets/SoulColdMark.imageset"
 IOS_SIZE = 1024
 
 # Shapes the desktop icons are cut to (the same numbers as IconShape in SnowflakeArt.kt).
@@ -293,7 +294,18 @@ def ios(colours=None, mark_image: Image.Image | None = None) -> None:
     IOS_LAUNCH.mkdir(parents=True, exist_ok=True)
     for name, side in (("LaunchSnowflake@2x.png", 576), ("LaunchSnowflake@3x.png", 864)):
         placed(mark_image, side, LAUNCH_REACH).save(IOS_LAUNCH / name, optimize=True)
-    print("Wrote", IOS_ICON_FILE.relative_to(ROOT), IOS_FLAT.relative_to(ROOT), "and the launch art")
+    # The mark in the app itself (SnowflakeMark, the sign-in horizon): the same picture, the
+    # mark's box filling the asset so a caller sizes it by the box it lays out.
+    IOS_MARK.mkdir(parents=True, exist_ok=True)
+    images = []
+    for name, side in (("SoulColdMark.png", 288), ("SoulColdMark@2x.png", 576), ("SoulColdMark@3x.png", 864)):
+        mark_image.resize((side, side), Image.LANCZOS).save(IOS_MARK / name, optimize=True)
+        images.append({"filename": name, "idiom": "universal", "scale": f"{side // 288}x"})
+    (IOS_MARK / "Contents.json").write_text(
+        json.dumps({"images": images, "info": {"author": "xcode", "version": 1}}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print("Wrote", IOS_ICON_FILE.relative_to(ROOT), IOS_FLAT.relative_to(ROOT), "and the launch and mark art")
 
 
 def logo(out: Path) -> None:

@@ -147,12 +147,33 @@ private struct HorizonArt: @unchecked Sendable {
     init(_ order: Order) {
         self.order = order
         let look = HorizonLook.of(light: order.light)
-        let snowflake = HorizonSnowflake(parts: SnowflakeArt.parts.map {
-            HorizonSnowflake.Part(top: $0.top, bottom: $0.bottom, from: Double($0.from), to: Double($0.to), path: $0.path)
-        })
         scene = Placed(HorizonPaint.scene(order.geometry, look: look, page: RGBA(argb: order.page), scale: order.scale, grain: HorizonGrain()),
                        opaque: true)
-        self.snowflake = Placed(HorizonPaint.snowflake(snowflake, order.geometry, look: look, scale: order.scale), opaque: false)
+        self.snowflake = Placed(Self.mark(order.geometry, scale: order.scale), opaque: false)
+    }
+
+    /// The mark's picture for the backdrop: its image set drawn into the box the scene gives it,
+    /// at the screen's scale, so it stays sharp on every display. The image is the icon script's
+    /// transparent snowflake (tools/appicon/snowflake.png, bundled as the `SoulColdMark` set).
+    private static func mark(_ geometry: HorizonGeometry, scale: Double) -> HorizonPicture {
+        let width = max(1, Int((geometry.snowflakeWidth * scale).rounded(.up)))
+        let height = max(1, Int((geometry.snowflakeHeight * scale).rounded(.up)))
+        let x = (geometry.snowflakeLeft * scale).rounded() / scale
+        let y = (geometry.snowflakeTop * scale).rounded() / scale
+        var pixels = [UInt32](repeating: 0, count: width * height)
+        if let image = UIImage(named: SnowflakeArt.assetName)?.cgImage {
+            let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+            pixels.withUnsafeMutableBytes { buffer in
+                guard let context = CGContext(
+                    data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                    bytesPerRow: width * 4, space: space,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+                ) else { return }
+                context.interpolationQuality = .high
+                context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            }
+        }
+        return HorizonPicture(width: width, height: height, scale: scale, x: x, y: y, pixels: pixels)
     }
 }
 

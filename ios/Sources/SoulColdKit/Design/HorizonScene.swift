@@ -53,7 +53,8 @@ public struct HorizonGeometry: Sendable, Equatable, Hashable {
     /// The rim comes down with the screen's height, so a short one still shows the button.
     private static func least(_ height: Double, most: Double) -> Double { min(most, max(112, (height * 0.35 - 44).rounded())) }
 
-    public var snowflakeHeight: Double { snowflakeWidth * HorizonSnowflake.artHeight / HorizonSnowflake.artWidth }
+    /// The sign-in mark is the square picture (tools/appicon/snowflake.png), so its box is as tall as it is wide.
+    public var snowflakeHeight: Double { snowflakeWidth }
     public var snowflakeLeft: Double { (width - snowflakeWidth) / 2 }
     public var snowflakeTop: Double { horizon - Self.footGap - snowflakeHeight }
 

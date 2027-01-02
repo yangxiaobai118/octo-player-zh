@@ -15,6 +15,17 @@ public struct HorizonPicture: Sendable, Equatable {
     public let x: Double
     public let y: Double
     public let pixels: [UInt32]
+
+    /// A picture built outside this kit, such as the app's own bitmap of its mark: `pixels` is
+    /// one ARGB word per pixel (premultiplied first, 32-bit little-endian), top row first.
+    public init(width: Int, height: Int, scale: Double, x: Double, y: Double, pixels: [UInt32]) {
+        self.width = width
+        self.height = height
+        self.scale = scale
+        self.x = x
+        self.y = y
+        self.pixels = pixels
+    }
 }
 
 /// The fine grain: a square tile of opacities, the same on every app and the web sign-in.
