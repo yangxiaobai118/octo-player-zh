@@ -37,7 +37,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-APP_ID = "app.soulcold"
+APP_ID = "app.soulcold.player"
 # The entry name the deb and rpm install and the app writes for itself
 # (system/LinkRegistration.kt); the media controls name it too.
 ENTRY = "soulcold-SoulCold.desktop"

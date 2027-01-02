@@ -26,6 +26,6 @@ package() {
     cp -a --no-preserve=ownership "$srcdir/SoulCold/." "$pkgdir/opt/soulcold-player/"
     ln -s /opt/soulcold-player/bin/SoulCold "$pkgdir/usr/bin/soulcold"
     install -Dm644 "$srcdir/soulcold-SoulCold.desktop" "$pkgdir/usr/share/applications/soulcold-SoulCold.desktop"
-    install -Dm644 "$srcdir/app.soulcold.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/app.soulcold.png"
+    install -Dm644 "$srcdir/app.soulcold.player.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/app.soulcold.player.png"
     install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

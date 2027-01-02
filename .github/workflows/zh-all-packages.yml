@@ -47,6 +47,7 @@ on:
       - "app/src/main/**"
       - "desktop/src/main/**"
       - "desktop/build.gradle.kts"
+      - "desktop/packaging/**"
       - "desktop-design/src/main/**"
       - "desktop-wayland/src/main/**"
       - "design/src/main/**"

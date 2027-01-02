@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>app.soulcold</id>
+  <id>app.soulcold.player</id>
   <name>SoulCold</name>
   <summary>Play your music from SoulCold, Navidrome and Subsonic servers</summary>
   <metadata_license>CC0-1.0</metadata_license>
@@ -22,7 +22,7 @@
       <li>Live lists built from rules, Library health, a mini player and media keys</li>
     </ul>
   </description>
-  <launchable type="desktop-id">app.soulcold.desktop</launchable>
+  <launchable type="desktop-id">app.soulcold.player.desktop</launchable>
   <url type="homepage">https://github.com/yangxiaobai118/soulcold-player</url>
   <url type="bugtracker">https://github.com/yangxiaobai118/soulcold-player/issues</url>
   <url type="vcs-browser">https://github.com/yangxiaobai118/soulcold-player</url>

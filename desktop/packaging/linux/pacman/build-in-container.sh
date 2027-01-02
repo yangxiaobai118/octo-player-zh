@@ -19,7 +19,7 @@ pacman -U --noconfirm ./*.pkg.tar.zst
 pacman -Qkk soulcold-player
 test -x /usr/bin/soulcold
 test -f /usr/share/applications/soulcold-SoulCold.desktop
-test -f /usr/share/icons/hicolor/512x512/apps/app.soulcold.png
+test -f /usr/share/icons/hicolor/512x512/apps/app.soulcold.player.png
 # A release must upgrade its own early versions, numbered or named.
 test "$(vercmp "$EARLY_PKGVER" "$STABLE_PKGVER")" -lt 0
 test "$(vercmp 1.2.0pre.beta.1 1.2.0)" -lt 0

@@ -1,5 +1,5 @@
 {
-  "app-id": "app.soulcold",
+  "app-id": "app.soulcold.player",
   "runtime": "org.freedesktop.Platform",
   "runtime-version": "25.08",
   "sdk": "org.freedesktop.Sdk",
@@ -39,9 +39,9 @@
         "chmod 755 /app/soulcold/bin/SoulCold",
         "find /app/soulcold -type f \\( -name '*.so*' -o -path '*/runtime/bin/*' -o -name jspawnhelper -o -name jexec \\) -exec chmod 755 {} +",
         "install -Dm755 soulcold-launcher /app/bin/soulcold",
-        "install -Dm644 app.soulcold.desktop /app/share/applications/app.soulcold.desktop",
-        "install -Dm644 app.soulcold.metainfo.xml /app/share/metainfo/app.soulcold.metainfo.xml",
-        "install -Dm644 app.soulcold.png /app/share/icons/hicolor/512x512/apps/app.soulcold.png"
+        "install -Dm644 app.soulcold.player.desktop /app/share/applications/app.soulcold.player.desktop",
+        "install -Dm644 app.soulcold.player.metainfo.xml /app/share/metainfo/app.soulcold.player.metainfo.xml",
+        "install -Dm644 app.soulcold.player.png /app/share/icons/hicolor/512x512/apps/app.soulcold.player.png"
       ],
       "sources": [
         {
@@ -63,15 +63,15 @@
         },
         {
           "type": "file",
-          "path": "app.soulcold.desktop"
+          "path": "app.soulcold.player.desktop"
         },
         {
           "type": "file",
-          "path": "app.soulcold.metainfo.xml"
+          "path": "app.soulcold.player.metainfo.xml"
         },
         {
           "type": "file",
-          "path": "app.soulcold.png"
+          "path": "app.soulcold.player.png"
         }
       ]
     }

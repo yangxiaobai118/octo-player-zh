@@ -8,7 +8,7 @@
         flatpak install --user -y flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08
 
   flatpak.py flathub --version 1.12.0 --zip SoulCold-1.12.0-linux-x64-portable.zip --out DIR
-      Writes the folder a Flathub submission is: app.soulcold.json with
+      Writes the folder a Flathub submission is: app.soulcold.player.json with
       the released portable zip's address and SHA-256, and the files beside
       it. Flathub builds from that zip; after the first submission its
       x-checker-data lets Flathub's checker bring each new desktop release in.
@@ -16,7 +16,7 @@
   flatpak.py self-test
       Checks the manifest, desktop entry and metainfo agree, with no tools.
 
-The sandbox (finish-args in app.soulcold.json):
+The sandbox (finish-args in app.soulcold.player.json):
   - network, ipc; x11 for the window (Java's toolkit draws through X11, by
     XWayland on a Wayland desktop) and wayland beside it; dri for drawing;
   - pulseaudio, which PipeWire answers too: the audio engine plays through
@@ -45,7 +45,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-APP_ID = "app.soulcold"
+APP_ID = "app.soulcold.player"
 MANIFEST = HERE / f"{APP_ID}.json"
 DESKTOP = HERE / f"{APP_ID}.desktop"
 METAINFO = HERE / f"{APP_ID}.metainfo.xml"
@@ -186,7 +186,7 @@ def problems() -> list[str]:
     mimes = [m for m in entry.get("MimeType", "").split(";") if m]
     if mimes != names["types"] + ["x-scheme-handler/soulcold"]:
         found.append("the desktop entry's types differ from the app's own (LinkRegistration.kt)")
-    if entry.get("StartupWMClass") != "app-winters-soulcold-desktop-MainKt":
+    if entry.get("StartupWMClass") != "app-soulcold-desktop-MainKt":
         found.append("the desktop entry's window class is not the app's main class")
     info = ET.parse(METAINFO).getroot()
     if info.findtext("id") != APP_ID or info.findtext("launchable") != f"{APP_ID}.desktop":
